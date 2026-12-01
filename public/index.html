@@ -1364,7 +1364,7 @@
       acc_score_label:'Account score', acc_strengths:'Strengths', acc_weak:'Weaknesses',
       acc_actions:'Priority actions', acc_bio_new:'Bio rewrite', acc_pillars:'Content pillars', acc_week:'7-day plan',
       acc_running:'Auditing account…', acc_err:'Account audit failed',
-      pricing_kicker:'Pricing', pricing_h2:'Coins & plans', pricing_p:'1 analysis = 10 coins. New accounts get 10 free coins (1 audit). Login required to buy.',
+      pricing_kicker:'Pricing', pricing_h2:'Coins & plans', pricing_p:'1 analysis = 10 coins. Pay with Payme/Click; admin adds coins after transfer. Login required.',
       tab_coins:'Coin packs', tab_sub:'Subscription',
       pack1_name:'Starter pack', pack1_amt:'/ 50 coins', pack1_f1:'5 full audits', pack_f2:'Score breakdown by metric', pack1_f3:'No expiry', pack1_btn:'Buy 50 coins',
       best_value:'Best value', pack2_name:'Creator pack', pack2_amt:'/ 150 coins', pack2_f1:'15 full audits', pack2_f3:'Priority processing', pack2_btn:'Buy 150 coins',
@@ -1480,7 +1480,7 @@
       acc_score_label:'Оценка аккаунта', acc_strengths:'Сильные стороны', acc_weak:'Слабые стороны',
       acc_actions:'Приоритетные действия', acc_bio_new:'Вариант bio', acc_pillars:'Столпы контента', acc_week:'План на 7 дней',
       acc_running:'Анализируем аккаунт…', acc_err:'Не удалось сделать аудит аккаунта',
-      pricing_kicker:'Тарифы', pricing_h2:'Монеты и подписки', pricing_p:'1 анализ = 10 монет. Новому аккаунту — 10 монет (1 аудит). Для покупки нужен вход.',
+      pricing_kicker:'Тарифы', pricing_h2:'Монеты и подписки', pricing_p:'1 анализ = 10 монет. Оплата Payme/Click — монеты начисляет админ после перевода. Нужен вход.',
       tab_coins:'Пакеты монет', tab_sub:'Подписка',
       pack1_name:'Стартовый пакет', pack1_amt:'/ 50 монет', pack1_f1:'5 полных аудитов', pack_f2:'Разбор по метрикам', pack1_f3:'Без срока действия', pack1_btn:'Купить 50 монет',
       best_value:'Выгоднее всего', pack2_name:'Пакет для авторов', pack2_amt:'/ 150 монет', pack2_f1:'15 полных аудитов', pack2_f3:'Приоритетная обработка', pack2_btn:'Купить 150 монет',
@@ -4052,7 +4052,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var b = document.getElementById('authBtn'); if(b) b.click();
       return;
     }
-    showToast(LANG==='ru'?'Открываем оплату…':'Opening checkout…');
+    showToast(LANG==='ru'?'Готовим инструкцию оплаты…':'Preparing payment info…');
     try {
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/billing/checkout', {
         method: 'POST',
@@ -4064,13 +4064,35 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         showToast(js.error_ru || js.error || 'Checkout error');
         return;
       }
-      if(js.dev && js.user){
-        setCoinBadge(js.user.coins);
-        showToast(LANG==='ru'?'Тест: монеты начислены (Stripe не настроен)':'DEV: coins added (no Stripe yet)');
+      if(js.freeMode){
+        showToast(js.message_ru || js.message || 'Free mode');
         return;
       }
-      if(js.url){ window.location.href = js.url; return; }
-      showToast('No checkout URL');
+      if(js.dev && js.user){
+        showToast(LANG==='ru'?'Тест: монеты начислены':'DEV: coins added');
+        try { if(js.user.coins!=null) setCoinBadge(js.user.coins); } catch(e){}
+        refreshAccount && refreshAccount();
+        return;
+      }
+      // Manual Payme / Click
+      var text = (js.instructions && (LANG==='ru' ? js.instructions.ru : js.instructions.en)) || '';
+      text = String(text).replace(/\\n/g, '\n');
+      var box = document.getElementById('manualPayBox');
+      if(!box){
+        box = document.createElement('div');
+        box.id = 'manualPayBox';
+        box.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+        box.innerHTML = '<div style="max-width:440px;width:100%;background:#121218;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;color:#fff;font-size:14px;line-height:1.5">'+
+          '<div style="font-weight:700;margin-bottom:10px">Payme / Click</div>'+
+          '<pre id="manualPayText" style="white-space:pre-wrap;font-family:inherit;color:#cfcfd6;margin:0 0 14px;font-size:13px"></pre>'+
+          '<button type="button" id="manualPayClose" class="btn-primary" style="border:none;width:100%;padding:12px;cursor:pointer">OK</button></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', function(e){ if(e.target===box) box.style.display='none'; });
+        document.getElementById('manualPayClose').onclick = function(){ box.style.display='none'; };
+      }
+      document.getElementById('manualPayText').textContent = text + (js.orderId ? ('\n\nOrder: '+js.orderId) : '');
+      box.style.display = 'flex';
+      showToast(LANG==='ru'?'Оплата через Payme / Click':'Pay via Payme / Click');
     } catch(e){
       showToast(String(e.message||e));
     }

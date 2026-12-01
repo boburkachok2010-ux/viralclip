@@ -98,10 +98,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Token'],
   maxAge: 86400
 }));
-app.use((req, res, next) => {
-  if (req.originalUrl === '/api/billing/webhook' || req.path === '/api/billing/webhook') return next();
-  return express.json({ limit: '30mb' })(req, res, next);
-});
+app.use(express.json({ limit: '30mb' }));
 
 const buckets = new Map();
 
@@ -643,17 +640,6 @@ function updateUser(email, mutator) {
   return users[i];
 }
 
-function getStripe() {
-  const key = process.env.STRIPE_SECRET_KEY || '';
-  if (!key || key.includes('...')) return null;
-  try {
-    return require('stripe')(key);
-  } catch (e) {
-    console.warn('stripe load failed', e.message);
-    return null;
-  }
-}
-
 
 
 // Waitlist
@@ -861,11 +847,13 @@ app.get('/api/billing/catalog', (req, res) => {
     coinsPerAnalysis: COINS_PER_ANALYSIS,
     signupBonus: SIGNUP_BONUS_COINS,
     products: PRODUCTS,
-    stripeEnabled: !!(process.env.STRIPE_SECRET_KEY && !String(process.env.STRIPE_SECRET_KEY).includes('...'))
+    paymentProvider: 'manual',
+    paymeEnabled: true,
+    clickEnabled: true
   });
 });
 
-// ----- Checkout (Stripe) -----
+// ----- Manual billing (Payme / Click) — Stripe removed -----
 app.post('/api/billing/checkout', async (req, res) => {
   if (String(process.env.FREE_MODE || '1') !== '0') {
     return res.json({
@@ -890,241 +878,82 @@ app.post('/api/billing/checkout', async (req, res) => {
       return res.status(400).json({ error: 'Unknown product', error_ru: 'Неизвестный тариф' });
     }
 
-    const stripe = getStripe();
-    const base = (process.env.PUBLIC_URL || '').replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
-
-    if (!stripe) {
-      // Dev fallback: credit coins immediately (NO real charge) when Stripe not configured
-      if (process.env.ALLOW_DEV_PAYMENTS === '1') {
-        const updated = updateUser(user.email, (u) => {
-          u.coins = (Number(u.coins) || 0) + product.coins;
-          if (product.kind === 'sub') {
-            u.plan = productId;
-            u.planExpires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-          }
-        });
-        return res.json({
-          ok: true,
-          dev: true,
-          user: publicUser(updated),
-          message: 'DEV payment: coins added (Stripe not configured)'
-        });
-      }
-      return res.status(503).json({
-        error: 'Payments not configured',
-        error_ru: 'Оплата ещё не настроена: добавьте STRIPE_SECRET_KEY на сервере',
-        setup: 'https://dashboard.stripe.com/apikeys'
-      });
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      mode: product.kind === 'sub' ? 'subscription' : 'payment',
-      customer_email: user.email,
-      line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            unit_amount: Math.round(product.amountUsd * 100),
-            product_data: { name: product.name },
-            ...(product.kind === 'sub'
-              ? { recurring: { interval: 'month' } }
-              : {})
-          },
-          quantity: 1
-        }
-      ],
-      metadata: {
-        userId: user.id,
-        email: user.email,
-        productId,
-        coins: String(product.coins),
-        kind: product.kind
-      },
-      success_url: `${base}/?paid=1&product=${productId}`,
-      cancel_url: `${base}/?paid=0`
+    const orderId = 'vc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    const orders = readJson('payment_orders.json', []);
+    orders.push({
+      id: orderId,
+      email: user.email,
+      productId,
+      coins: product.coins,
+      kind: product.kind || 'pack',
+      amountUsd: product.priceUsd || product.price || null,
+      status: 'pending',
+      createdAt: new Date().toISOString()
     });
+    writeJson('payment_orders.json', orders.slice(-500));
 
-    res.json({ ok: true, url: session.url, sessionId: session.id });
+    const paymeId = process.env.PAYME_ID || process.env.PAYME_MERCHANT_ID || '';
+    const clickExtra = process.env.CLICK_EXTRA || '';
+    const telegram = process.env.PAYMENT_TELEGRAM || process.env.ADMIN_TELEGRAM || '';
+
+    res.json({
+      ok: true,
+      manual: true,
+      orderId,
+      productId,
+      coins: product.coins,
+      instructions: {
+        ru:
+          'Оплата через Payme или Click.\\n' +
+          '1) Переведите сумму за тариф «' + productId + '».\\n' +
+          '2) В комментарии укажите: ' + orderId + ' и ваш email (' + user.email + ').\\n' +
+          '3) Напишите админу — монеты начислят вручную.\\n' +
+          (telegram ? ('Telegram: ' + telegram + '\\n') : '') +
+          (paymeId ? ('Payme: ' + paymeId + '\\n') : 'Реквизиты Payme/Click уточните у админа.\\n'),
+        en:
+          'Pay via Payme or Click.\\n' +
+          '1) Transfer for plan «' + productId + '».\\n' +
+          '2) Comment: ' + orderId + ' + your email (' + user.email + ').\\n' +
+          '3) Message admin — coins are added manually.\\n' +
+          (telegram ? ('Telegram: ' + telegram + '\\n') : '')
+      },
+      telegram: telegram || null,
+      payme: paymeId || null,
+      click: clickExtra || null
+    });
   } catch (err) {
-    console.error('[checkout]', err.message);
+    console.error('[checkout-manual]', err.message);
     res.status(500).json({ error: err.message || 'Checkout failed' });
   }
 });
 
-// Stripe webhook — add coins after successful payment
-app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), (req, res) => {
-  const stripe = getStripe();
-  if (!stripe) return res.status(503).send('stripe off');
-
-  const sig = req.headers['stripe-signature'];
-  const whsec = String(process.env.STRIPE_WEBHOOK_SECRET || '').trim();
-  if (!whsec) {
-    console.error('[webhook] STRIPE_WEBHOOK_SECRET missing — refusing event');
-    return res.status(503).send('webhook secret not configured');
-  }
-  if (!sig) {
-    return res.status(400).send('Missing stripe-signature');
-  }
-
-  let event;
-  try {
-    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
-    event = stripe.webhooks.constructEvent(raw, sig, whsec);
-  } catch (err) {
-    console.error('[webhook] signature', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
-
-  try {
-    // Idempotency: never credit the same Stripe event twice
-    const seen = readJson('stripe_events.json', []);
-    if (event.id && seen.includes(event.id)) {
-      return res.json({ received: true, duplicate: true });
-    }
-
-    if (event.type === 'checkout.session.completed') {
-      const session = event.data.object;
-      const email = (session.metadata && session.metadata.email) || session.customer_email;
-      const productId = session.metadata && session.metadata.productId;
-      const coins = Number((session.metadata && session.metadata.coins) || 0);
-      const kind = (session.metadata && session.metadata.kind) || 'pack';
-      if (email && coins > 0) {
-        updateUser(String(email).toLowerCase(), (u) => {
-          u.coins = (Number(u.coins) || 0) + coins;
-          if (kind === 'sub' && productId) {
-            u.plan = productId;
-            u.planExpires = new Date(Date.now() + 32 * 24 * 3600 * 1000).toISOString();
-          }
-        });
-        console.log('[webhook] credited', email, coins, productId);
-      }
-    }
-
-    if (event.id) {
-      seen.push(event.id);
-      writeJson('stripe_events.json', seen.slice(-500));
-    }
-  } catch (e) {
-    console.error('[webhook] handler', e);
-    return res.status(500).json({ error: 'handler failed' });
-  }
-  res.json({ received: true });
+// Admin: list pending manual payment orders
+app.get('/api/admin/payment-orders', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const orders = readJson('payment_orders.json', []);
+  res.json({ ok: true, orders: orders.slice().reverse().slice(0, 100) });
 });
 
-
-
-
-async function fetchInstagramProfile(username) {
-  const token = String(process.env.APIFY_TOKEN || process.env.APIFY_API_TOKEN || '').trim();
-  if (!token) return null;
-  const actor = String(process.env.APIFY_IG_ACTOR || 'apify/instagram-profile-scraper').replace('/', '~');
-  const u = String(username || '').replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30);
-  if (!u) return null;
-
-  const url = `https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items?timeout=120`;
-  const body = {
-    usernames: [u],
-    username: [u],
-    directUrls: [`https://www.instagram.com/${u}/`],
-    resultsType: 'details',
-    resultsLimit: 12,
-    includeLatestPosts: true,
-    includeRecentPosts: true
-  };
-
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 110000);
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl.signal
-    });
-    if (!res.ok) {
-      const t = await res.text().catch(() => '');
-      console.warn('[apify] status', res.status, t.slice(0, 300));
-      return { error: `Apify ${res.status}`, raw: t.slice(0, 200) };
+app.post('/api/admin/payment-orders/complete', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const orderId = String((req.body && req.body.orderId) || '');
+  const orders = readJson('payment_orders.json', []);
+  const i = orders.findIndex((o) => o.id === orderId);
+  if (i < 0) return res.status(404).json({ error: 'Order not found' });
+  const o = orders[i];
+  if (o.status === 'completed') return res.json({ ok: true, already: true });
+  updateUser(String(o.email).toLowerCase(), (u) => {
+    u.coins = (Number(u.coins) || 0) + (Number(o.coins) || 0);
+    if (o.kind === 'sub' && o.productId) {
+      u.plan = o.productId;
+      u.planExpires = new Date(Date.now() + 32 * 24 * 3600 * 1000).toISOString();
     }
-    const data = await res.json();
-    const row = Array.isArray(data) ? data[0] : data;
-    if (!row || typeof row !== 'object') return { error: 'empty' };
-
-    const posts = row.latestPosts || row.recentPosts || row.latest_posts || row.posts || row.latestIgtvVideos || [];
-    function pickImage(p) {
-      if (!p || typeof p !== 'object') return null;
-      const candidates = [
-        p.displayUrl, p.display_url, p.thumbnailUrl, p.thumbnail_url,
-        p.imageUrl, p.image_url, p.url,
-        p.images && p.images[0],
-        p.childPosts && p.childPosts[0] && (p.childPosts[0].displayUrl || p.childPosts[0].thumbnailUrl),
-        p.videoUrl // last resort — may not render as img
-      ];
-      for (const c of candidates) {
-        if (typeof c === 'string' && /^https?:\/\//i.test(c) && !c.includes('instagram.com/p/')) return c;
-      }
-      return null;
-    }
-    const postsArr = (Array.isArray(posts) ? posts : []).slice(0, 9).map((p, i) => {
-      const cap = (p.caption || p.text || '').toString().replace(/\s+/g, ' ').slice(0, 180);
-      const likes = p.likesCount ?? p.likeCount ?? p.likes ?? '?';
-      const comments = p.commentsCount ?? p.commentCount ?? p.comments ?? '?';
-      const typ = p.type || p.productType || (p.isVideo || p.videoUrl ? 'video' : 'post');
-      const link = p.url || p.inputUrl || (p.shortCode ? `https://www.instagram.com/p/${p.shortCode}/` : '');
-      return {
-        index: i + 1,
-        type: typ,
-        likes,
-        comments,
-        link,
-        caption: cap,
-        imageUrl: pickImage(p)
-      };
-    });
-    const postLines = postsArr.map((p) =>
-      `${p.index}. [${p.type}] likes=${p.likes} comments=${p.comments} img=${p.imageUrl ? 'yes' : 'no'} ${p.link}\n   ${p.caption}`
-    );
-    const profilePic =
-      row.profilePicUrlHD || row.profilePicUrl || row.profile_pic_url_hd || row.profile_pic_url ||
-      row.profilePic || row.profilePicture || row.profile_image || row.profilePhoto || null;
-
-    return {
-      source: 'apify',
-      username: row.username || u,
-      fullName: row.fullName || row.full_name || '',
-      biography: row.biography || row.bio || '',
-      followers: row.followersCount ?? row.followers ?? row.edge_followed_by?.count,
-      following: row.followsCount ?? row.followingCount ?? row.following,
-      postsCount: row.postsCount ?? row.mediaCount ?? row.posts_count,
-      isVerified: !!(row.verified || row.isVerified),
-      isPrivate: !!(row.private || row.isPrivate),
-      isBusiness: !!(row.isBusinessAccount || row.is_business_account),
-      externalUrl: row.externalUrl || row.external_url || '',
-      profileUrl: row.url || `https://www.instagram.com/${u}/`,
-      profilePic: typeof profilePic === 'string' ? profilePic : null,
-      postsMedia: postsArr,
-      postsText: postLines.join('\n'),
-      rawSummary: JSON.stringify({
-        username: row.username || u,
-        fullName: row.fullName || row.full_name,
-        followers: row.followersCount ?? row.followers,
-        following: row.followsCount ?? row.followingCount,
-        postsCount: row.postsCount ?? row.mediaCount,
-        verified: row.verified || row.isVerified,
-        private: row.private || row.isPrivate,
-        business: row.isBusinessAccount,
-        bio: (row.biography || '').slice(0, 300),
-        profilePic: !!profilePic,
-        postsWithImages: postsArr.filter((p) => p.imageUrl).length
-      })
-    };
-  } catch (e) {
-    console.warn('[apify] error', e.message);
-    return { error: e.message || 'apify failed' };
-  } finally {
-    clearTimeout(timer);
-  }
-}
+  });
+  orders[i].status = 'completed';
+  orders[i].completedAt = new Date().toISOString();
+  writeJson('payment_orders.json', orders);
+  res.json({ ok: true, order: orders[i] });
+});
 
 
 // ----- Instagram / account audit (Studio premium) -----
