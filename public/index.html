@@ -122,13 +122,13 @@
   .lang-toggle:hover{color:var(--ink);}
 
   .nav-burger{
-    display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
-    background:rgba(255,255,255,0.04);color:var(--ink);align-items:center;justify-content:center;
-    cursor:pointer;padding:0;flex-shrink:0;
+    display:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,59,92,0.55);
+    background:rgba(255,59,92,0.12);color:#fff;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;flex-shrink:0;z-index:520;position:relative;
   }
   .nav-burger span{display:block;width:18px;height:2px;background:currentColor;margin:3px auto;border-radius:2px;}
   .mobile-drawer{
-    display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);
+    display:none;position:fixed;inset:0;z-index:800;background:rgba(0,0,0,0.62);backdrop-filter:blur(6px);
   }
   .mobile-drawer.open{display:block;}
   .mobile-drawer-panel{
@@ -149,14 +149,46 @@
     border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer;
   }
 
+  /* Always-visible section tabs on phones */
+  .mobile-tabs{
+    display:none;
+    position:fixed;left:0;right:0;z-index:490;
+    top:calc(62px + var(--safe-top));
+    padding:8px 10px 10px;
+    background:rgba(10,10,13,0.92);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    gap:8px;
+    scrollbar-width:none;
+  }
+  .mobile-tabs::-webkit-scrollbar{display:none;}
+  .mobile-tabs a{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:9px 14px;border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink);text-decoration:none;
+    font-size:12.5px;font-weight:600;white-space:nowrap;
+  }
+  .mobile-tabs a:active{background:rgba(255,59,92,0.15);border-color:rgba(255,59,92,0.4);}
+
   @media (max-width:900px){
     .nav-links{display:none !important;}
-    .nav-burger{display:inline-flex;}
-    nav{padding-left:14px;padding-right:14px;gap:10px;}
-    .nav-right{gap:8px;}
-    .nav-cta{display:none;} /* avoid crowding; CTA is in drawer */
-    .lang-switch{transform:scale(0.92);transform-origin:right center;}
-    .hero{padding:calc(96px + var(--safe-top)) 18px 48px !important;}
+    .nav-burger{display:inline-flex !important;}
+    nav{
+      padding-left:12px !important;padding-right:12px !important;gap:8px;
+      overflow:visible !important;
+    }
+    nav.hide-nav{transform:none !important;} /* never hide top bar on phone */
+    .nav-right{gap:6px;min-width:0;flex-shrink:1;}
+    .nav-cta{display:none !important;}
+    .lang-switch{transform:scale(0.88);transform-origin:right center;}
+    #authBtn{padding:8px 10px !important;font-size:12px !important;max-width:72px;overflow:hidden;text-overflow:ellipsis;}
+    .mobile-tabs{display:flex !important;}
+    body{padding-top:0;}
+    .hero{padding:calc(128px + var(--safe-top)) 18px 48px !important;}
     .hero h1{font-size:clamp(28px,9.2vw,40px) !important;line-height:1.08 !important;letter-spacing:-0.02em;}
     .hero-sub{font-size:14.5px !important;line-height:1.55 !important;max-width:100% !important;margin-top:16px !important;}
     .hero-actions{margin-top:22px !important;gap:10px;}
@@ -167,13 +199,16 @@
     h2{font-size:clamp(22px,6.5vw,32px)!important;line-height:1.15!important;}
     .wrap{padding-left:16px!important;padding-right:16px!important;}
     .login-warn{font-size:12.5px;}
-    #authBtn{padding:8px 12px!important;font-size:12px!important;}
+    section.wrap, #analyzer, #account-audit, #pricing, #page-scripts{
+      scroll-margin-top: calc(120px + var(--safe-top));
+    }
   }
   @media (max-width:480px){
     .logo span{font-size:15px;}
     .logo-img{width:28px;height:28px;}
     .hero h1{font-size:clamp(26px,8.8vw,34px)!important;}
     .lang-btn{padding:4px 6px!important;font-size:11px!important;}
+    .mobile-tabs a{padding:8px 12px;font-size:12px;}
   }
 
   .magnetic{display:inline-block;will-change:transform;}
@@ -815,6 +850,13 @@
     <a href="#analyze" data-page="analyze" data-i18n="nav_try" style="margin-top:12px;background:var(--accent);color:#fff;text-align:center;">Try it free</a>
   </div>
 </div>
+<nav class="mobile-tabs" id="mobileTabs" aria-label="Sections">
+  <a href="#analyze" data-page="analyze" data-i18n="nav_analyze">Analyze</a>
+  <a href="#account" data-page="account" data-i18n="nav_account_audit">IG Account</a>
+  <a href="#scripts" data-page="scripts" data-i18n="nav_scripts">Scripts</a>
+  <a href="#pricing" data-page="pricing" data-i18n="nav_pricing">Pricing</a>
+  <a href="#home" data-page="home" data-i18n="nav_home">Home</a>
+</nav>
 
 <header class="hero">
   <!-- Side phones with scrolling reels -->
@@ -4304,14 +4346,27 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var closeBtn = document.getElementById('mobileDrawerClose');
     function open(){ if(!drawer) return; drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
     function close(){ if(!drawer) return; drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
-    if(burger) burger.addEventListener('click', function(e){ e.preventDefault(); open(); });
+    if(burger){
+      burger.style.display = '';
+      burger.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); open(); });
+    }
     if(closeBtn) closeBtn.addEventListener('click', function(e){ e.preventDefault(); close(); });
     if(drawer){
       drawer.addEventListener('click', function(e){ if(e.target === drawer) close(); });
       drawer.querySelectorAll('a[data-page]').forEach(function(a){
-        a.addEventListener('click', function(){
+        a.addEventListener('click', function(e){
           var p = a.getAttribute('data-page');
-          if(p){ location.hash = p; }
+          if(p){ e.preventDefault(); location.hash = p; }
+          close();
+        });
+      });
+    }
+    var tabs = document.getElementById('mobileTabs');
+    if(tabs){
+      tabs.querySelectorAll('a[data-page]').forEach(function(a){
+        a.addEventListener('click', function(e){
+          var p = a.getAttribute('data-page');
+          if(p){ e.preventDefault(); location.hash = p; }
           close();
         });
       });

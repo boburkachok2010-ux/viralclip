@@ -1,5 +1,5 @@
 /* ViralClip service worker — network-first for HTML so deploys actually show up */
-const CACHE = 'viralclip-shell-v3';
+const CACHE = 'viralclip-shell-v4';
 const SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
