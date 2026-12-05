@@ -354,36 +354,26 @@ app.post(
       const systemRu = REELS_PROMPT_RU;
       const systemEn = REELS_PROMPT_EN;
 
-      const hardRu = `ЖЁСТКИЕ ТРЕБОВАНИЯ (REELS INTELLIGENCE / genre-aware):
-0) Сначала жанр и замысел, потом критика. Не применяй рекламные шаблоны к мемам/cinematic/ASMR.
-
-1) overall_comment: 4–7 предложений — жанр, что УЖЕ хорошо, 1–2 главные проблемы, вердикт. Без воды.
-2) genre: коротко (например «expert talking-head / education»).
-3) Ровно 6–8 tips. Каждый advice ОБЯЗАТЕЛЬНО 3–5 предложений в структуре:
-   НАБЛЮДЕНИЕ: что видно на кадре / слышно в речи в эту секунду (конкретика: лицо, текст на экране, жест, пауза).
-   ПРОБЛЕМА: почему это мешает (понятность / ритм / удержание / жанр).
-   ПРАВКА: точное действие в монтаже (вырезать X с–Y с, punch-in, перенести текст, B-roll какой именно, SFX где).
-   ЗАЧЕМ: какой эффект для зрителя.
-4) ЗАПРЕЩЕНО: однострочники без наблюдения; ЗАПРЕЩЕНО заканчивать каждый совет шаблоном «Это сделает/поможет/повысит...».
-5) Если на кадре всё ок по теме — не выдумывай проблему; возьми другой слабый момент.
-6) t привяжи к переданным кадрам.
-7) ПЕРЕД советом «добавь пояснение / кто это / контекст» — проверь следующие кадры и транскрипт. Если пояснение уже есть через 1–3 с — этот совет ЗАПРЕЩЁН.
+      const hardRu = `ЖЁСТКИЕ ТРЕБОВАНИЯ (SENIOR SHORT-FORM EDITOR):
+1) overall_comment: 2–5 предложений — вердикт просмотров, 1–2 главные причины, что уже работает. С цифрами оценок.
+2) score: взвешенный overall (hook 30%, pacing 25%, clarity 15%, share 15%, captions/audio/cta по 5%). Строго.
+3) Ровно 6–8 tips. Первые 3 — максимальный impact (priority:high). Каждый advice:
+   НАБЛЮДЕНИЕ (таймкод + что на кадре/в речи) → ПОЧЕМУ убивает досмотр/шер → ТОЧНАЯ ПРАВКА → пример фразы/текста в кавычках.
+4) ЗАПРЕЩЕНО: «улучши хук», «добавь динамику» без конкретики; шаблон «Это повысит...».
+5) Не выдумывай проблемы. t только из переданных кадров.
+6) Не советуй «кто это / контекст», если через 1–3с уже есть в видео.
+7) keep + hooks_rewrite желательны, если уместны.
 Только JSON.`;
 
-      const hardEn = `HARD REQUIREMENTS (REELS INTELLIGENCE / genre-aware):
-0) Genre + intent first. Never apply ad-template advice to memes/cinematic/ASMR without proof.
-
-1) overall_comment: 4–7 sentences — genre, what already works, 1–2 main issues, verdict.
-2) genre: short label.
-3) Exactly 6–8 tips. Each advice MUST be 3–5 sentences:
-   OBSERVATION: what is visible/heard at that second.
-   PROBLEM: why it hurts clarity/rhythm/retention.
-   FIX: concrete edit action.
-   WHY: viewer effect.
-4) Ban one-liners like "improve the hook" without observation.
-5) Do not invent problems; pick real weak moments.
-6) t must match provided frames.
-7) Before advising "add who this is / context", check the next 1–3s of frames/transcript. If already explained — ban that tip.
+      const hardEn = `HARD REQUIREMENTS (SENIOR SHORT-FORM EDITOR):
+1) overall_comment: 2–5 sentences — will it get views; top reasons; what works; cite scores.
+2) score: weighted overall (hook 30%, pacing 25%, clarity 15%, share 15%, captions/audio/cta 5% each). Be strict.
+3) Exactly 6–8 tips. First 3 = highest impact (priority:high). Each advice:
+   OBSERVATION (timestamp + frame/speech) → WHY it kills retention/share → EXACT FIX → example line/on-screen text in quotes.
+4) Ban generic "improve the hook" / "add energy".
+5) Do not invent issues. t from provided frames only.
+6) Do not ask to add context if next 1–3s already explain it.
+7) keep + hooks_rewrite when useful.
 JSON only.`;
 
       const content = [
@@ -467,6 +457,7 @@ JSON only.`;
       const sorted = tips.slice().sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1));
       let coinsLeft = null;
       let charged = 0;
+      let userOut = null;
       if (paidUser) {
         const adminFree = isAdminUser(paidUser);
         const after = updateUser(paidUser.email, (u) => {
@@ -477,6 +468,7 @@ JSON only.`;
         });
         coinsLeft = (freeMode || adminFree) ? null : (after ? after.coins : null);
         charged = (freeMode || adminFree) ? 0 : COINS_PER_ANALYSIS;
+        userOut = publicUser(after || paidUser);
       }
       const aiScore = Number(parsed.score);
       res.json({
@@ -495,7 +487,8 @@ JSON only.`;
         engine: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
         coinsLeft,
         charged,
-        guest: !paidUser
+        guest: !paidUser,
+        user: userOut
       });
     } catch (err) {
       const msg = err?.message || String(err);
@@ -551,9 +544,13 @@ function verifyPassword(password, salt, hash) {
   }
 }
 
-const TOKEN_SECRET = process.env.TOKEN_SECRET || OPENAI_API_KEY || 'viralclip-dev-secret';
+// Prefer dedicated TOKEN_SECRET so rotating OPENAI_API_KEY does not log everyone out
+const TOKEN_SECRET = process.env.TOKEN_SECRET || process.env.JWT_SECRET || OPENAI_API_KEY || 'viralclip-dev-secret';
 function signToken(payload) {
-  const body = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 30 * 24 * 3600 * 1000 })).toString('base64url');
+  const body = Buffer.from(JSON.stringify({
+    ...payload,
+    exp: Date.now() + 90 * 24 * 3600 * 1000 // 90 days
+  })).toString('base64url');
   const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(body).digest('base64url');
   return body + '.' + sig;
 }
@@ -576,13 +573,34 @@ function verifyToken(token) {
     return null;
   }
 }
+/** Resolve logged-in user; if token is valid but users.json lost (Render restart), rehydrate record */
 function authUser(req) {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : (req.headers['x-auth-token'] || '');
   const data = verifyToken(token);
   if (!data || !data.email) return null;
+  const email = String(data.email).toLowerCase().trim();
   const users = readJson('users.json', []);
-  return users.find((u) => u.email === data.email) || null;
+  let user = users.find((u) => String(u.email || '').toLowerCase() === email);
+  if (!user) {
+    // Ephemeral disk / multi-instance: keep session alive instead of hard logout
+    user = {
+      id: data.id || ('u_' + crypto.randomBytes(8).toString('hex')),
+      email,
+      name: (data.name || email.split('@')[0] || 'User').toString().slice(0, 80),
+      coins: typeof SIGNUP_BONUS_COINS !== 'undefined' ? SIGNUP_BONUS_COINS : 10,
+      plan: 'free',
+      planExpires: null,
+      analysesUsed: 0,
+      provider: 'rehydrated',
+      createdAt: new Date().toISOString(),
+      lastLoginAt: new Date().toISOString()
+    };
+    users.push(user);
+    try { writeJson('users.json', users); } catch (e) { console.warn('[authUser] rehydrate write failed', e.message); }
+    console.warn('[authUser] rehydrated missing user from valid token:', email);
+  }
+  return user;
 }
 
 // ========== Coins & billing ==========

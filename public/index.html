@@ -930,16 +930,16 @@
   </div>
   <div class="hero-grid">
     <div>
-      <span class="eyebrow" data-i18n="hero_eyebrow">AI video audit · free</span>
+      <span class="eyebrow" data-i18n="hero_eyebrow">Разбор Reels до публикации</span>
       <h1>
-        <div class="line"><span data-i18n="hero_h1_1">Your video is</span></div>
-        <div class="line"><span class="accent-text" data-i18n="hero_h1_2">bleeding views.</span></div>
-        <div class="line"><span data-i18n="hero_h1_3">Find out why.</span></div>
+        <div class="line"><span data-i18n="hero_h1_1">Загрузи клип.</span></div>
+        <div class="line"><span class="accent-text" data-i18n="hero_h1_2">Получи правки по секундам.</span></div>
+        <div class="line"><span data-i18n="hero_h1_3">Потом выкладывай.</span></div>
       </h1>
-      <p class="hero-sub" data-i18n="hero_sub">ViralClip scores your hook, pacing, captions and thumbnail before you post — so you catch the reason a cut flops while it's still an editable timeline, not a dead post.</p>
+      <p class="hero-sub" data-i18n="hero_sub">ViralClip показывает слабый хук, мёртвые куски и где нужен текст — с таймкодами. Первый разбор бесплатно. Без карты.</p>
       <div class="hero-actions">
-        <a href="#analyzer" class="btn-primary magnetic" data-i18n="hero_cta1">Get your free audit →</a>
-        <a href="#how" class="btn-ghost magnetic" data-i18n="hero_cta2">See how it works</a>
+        <a href="#analyzer" class="btn-primary magnetic" data-i18n="hero_cta1">Бесплатный разбор видео →</a>
+        <a href="#demo" class="btn-ghost magnetic" data-i18n="hero_cta2">Смотреть пример</a>
       </div>
     </div>
     <div class="hero-canvas-wrap"><canvas id="hero-canvas"></canvas></div>
@@ -953,6 +953,57 @@
     <span data-i18n-html="marquee_text"><b>Hook Strength</b> — Pacing Score — Caption Timing — Audio Clarity — CTA Placement — Thumbnail CTR — </span>
   </div>
 </div>
+
+<section class="wrap demo-audit" id="demo">
+  <div class="section-head">
+    <span class="kicker reveal" data-i18n="demo_kicker">Example audit</span>
+    <h2 class="reveal" data-i18n="demo_h2">What a frame-by-frame breakdown looks like</h2>
+    <p class="reveal" data-i18n="demo_p">Same style of tips you get after uploading your own clip — timestamp, screenshot zone, concrete edit action.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="demo-card reveal">
+      <div class="demo-thumb d1"><span class="t">0:00</span></div>
+      <div class="demo-body">
+        <div class="demo-meta" data-i18n="demo1_meta">0:00 · hook · high</div>
+        <div class="demo-title" data-i18n="demo1_title">Weak opening frame</div>
+        <div class="demo-txt" data-i18n="demo1_txt">First second is a static mid-shot with no on-screen promise. Cut the greeting, start on the strongest face/action, and put 3–5 bold words on screen by 0:00.5 so the clip works with sound off.</div>
+        <span class="demo-tag" data-i18n="demo1_tag">Move payoff to frame 1</span>
+      </div>
+    </div>
+    <div class="demo-card reveal">
+      <div class="demo-thumb d2"><span class="t">0:07</span></div>
+      <div class="demo-body">
+        <div class="demo-meta" data-i18n="demo2_meta">0:07 · pacing · high</div>
+        <div class="demo-title" data-i18n="demo2_title">Dead stretch — low motion</div>
+        <div class="demo-txt" data-i18n="demo2_txt">Same angle holds ~4s with no cut or text change. Add a jump cut, 10% punch-in, or a short text hit on the key word so the eye gets a new beat before the swipe reflex kicks in.</div>
+        <span class="demo-tag" data-i18n="demo2_tag">Pattern interrupt every 2–3s</span>
+      </div>
+    </div>
+    <div class="demo-card reveal">
+      <div class="demo-thumb d3"><span class="t">0:12</span></div>
+      <div class="demo-body">
+        <div class="demo-meta" data-i18n="demo3_meta">0:12 · captions · mid</div>
+        <div class="demo-title" data-i18n="demo3_title">Captions fight the face</div>
+        <div class="demo-txt" data-i18n="demo3_txt">Long line covers the mouth and sits too low (UI zone). Split into 3–5 word chunks, high contrast, center/upper third, synced to the spoken stress — not a full sentence dumped at once.</div>
+        <span class="demo-tag" data-i18n="demo3_tag">Safe zone + shorter lines</span>
+      </div>
+    </div>
+    <div class="demo-card reveal">
+      <div class="demo-thumb d4"><span class="t">0:18</span></div>
+      <div class="demo-body">
+        <div class="demo-meta" data-i18n="demo4_meta">0:18 · cta · high</div>
+        <div class="demo-title" data-i18n="demo4_title">No clear CTA after payoff</div>
+        <div class="demo-txt" data-i18n="demo4_txt">Clip ends on the last tip with no ask. After the main point, hold 1–2s with spoken + on-screen CTA (“save this” / “part 2”) — not “like and subscribe” in the first second.</div>
+        <span class="demo-tag" data-i18n="demo4_tag">CTA in last 15%</span>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:28px;" class="reveal">
+    <a href="#analyzer" class="btn-primary magnetic" data-i18n="demo_cta">Audit your clip →</a>
+  </div>
+</section>
+
+
 
 <section class="wrap" id="analyzer">
   <div class="section-head">
@@ -985,12 +1036,12 @@
       </div>
       <div class="analyzer-panel">
         <div id="preAnalyze">
-          <div class="cost-row"><span data-i18n="cost_label">Analysis</span><b data-i18n="cost_value">10 🪙</b></div>
+          <div class="cost-row"><span data-i18n="cost_label">Analysis</span><b data-i18n="cost_value">Бесплатно</b></div>
           <div class="file-meta" id="fileMeta" data-i18n="file_meta_default">Upload a clip to begin.</div>
 <div class="login-warn" id="loginWarnAnalyze">
-  <strong data-i18n="login_warn_title">Сначала войдите в аккаунт</strong>
-  <span data-i18n="login_warn_body"> Без входа анализ будет шаблонным. Нажмите «Войти» сверху, затем Analyze.</span>
-  <a id="loginWarnLink" data-i18n="login_warn_link">Войти сейчас</a>
+  <strong data-i18n="login_warn_title">Войдите для полного разбора</strong>
+  <span data-i18n="login_warn_body"> Без входа — превью. Полные таймкоды после бесплатной регистрации.</span>
+  <a id="loginWarnLink" data-i18n="login_warn_link">Создать аккаунт</a>
 </div>
 <button type="button" class="btn-primary btn-block magnetic" id="analyzeBtn" disabled data-i18n="analyze_btn">Analyze video</button>
           <div class="analyze-status" id="analyzeStatus"></div>
@@ -1078,65 +1129,16 @@
     <p class="reveal" data-i18n="scores_p">Every metric maps to something you can actually change in the edit — not vague advice, a specific timestamp.</p>
   </div>
   <div class="score-grid">
-    <div class="score-card reveal" data-score="91"><span class="label" data-i18n="sc1_label">Hook Strength</span><span class="desc" data-i18n="sc1_desc">Does the first second earn the second one?</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
-    <div class="score-card reveal" data-score="76"><span class="label" data-i18n="sc2_label">Pacing</span><span class="desc" data-i18n="sc2_desc">Where the cut drags, and where it should breathe.</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
-    <div class="score-card reveal" data-score="84"><span class="label" data-i18n="sc3_label">Caption Timing</span><span class="desc" data-i18n="sc3_desc">Text on screen exactly when the line lands.</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
-    <div class="score-card reveal" data-score="68"><span class="label" data-i18n="sc4_label">Audio Clarity</span><span class="desc" data-i18n="sc4_desc">Voice above the mix, no muddy intros.</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
-    <div class="score-card reveal" data-score="88"><span class="label" data-i18n="sc5_label">CTA Placement</span><span class="desc" data-i18n="sc5_desc">Follow, comment or link — asked at the right beat.</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
-    <div class="score-card reveal" data-score="79"><span class="label" data-i18n="sc6_label">Thumbnail CTR</span><span class="desc" data-i18n="sc6_desc">The freeze-frame someone sees before they tap.</span><div class="score-bar"><i></i></div><span class="score-pct mono">0/100</span></div>
+    <div class="score-card reveal" data-score="91"><span class="label" data-i18n="sc1_label">Hook Strength</span><span class="desc" data-i18n="sc1_desc">Does the first second earn the second one?</span><div class="score-bar"><i style="width:91%"></i></div><span class="score-pct mono">91/100</span></div>
+    <div class="score-card reveal" data-score="76"><span class="label" data-i18n="sc2_label">Pacing</span><span class="desc" data-i18n="sc2_desc">Where the cut drags, and where it should breathe.</span><div class="score-bar"><i style="width:76%"></i></div><span class="score-pct mono">76/100</span></div>
+    <div class="score-card reveal" data-score="84"><span class="label" data-i18n="sc3_label">Caption Timing</span><span class="desc" data-i18n="sc3_desc">Text on screen exactly when the line lands.</span><div class="score-bar"><i style="width:84%"></i></div><span class="score-pct mono">84/100</span></div>
+    <div class="score-card reveal" data-score="68"><span class="label" data-i18n="sc4_label">Audio Clarity</span><span class="desc" data-i18n="sc4_desc">Voice above the mix, no muddy intros.</span><div class="score-bar"><i style="width:68%"></i></div><span class="score-pct mono">68/100</span></div>
+    <div class="score-card reveal" data-score="88"><span class="label" data-i18n="sc5_label">CTA Placement</span><span class="desc" data-i18n="sc5_desc">Follow, comment or link — asked at the right beat.</span><div class="score-bar"><i style="width:88%"></i></div><span class="score-pct mono">88/100</span></div>
+    <div class="score-card reveal" data-score="79"><span class="label" data-i18n="sc6_label">Thumbnail CTR</span><span class="desc" data-i18n="sc6_desc">The freeze-frame someone sees before they tap.</span><div class="score-bar"><i style="width:79%"></i></div><span class="score-pct mono">79/100</span></div>
   </div>
 </section>
 
 
-
-<section class="wrap demo-audit" id="demo">
-  <div class="section-head">
-    <span class="kicker reveal" data-i18n="demo_kicker">Example audit</span>
-    <h2 class="reveal" data-i18n="demo_h2">What a frame-by-frame breakdown looks like</h2>
-    <p class="reveal" data-i18n="demo_p">Same style of tips you get after uploading your own clip — timestamp, screenshot zone, concrete edit action.</p>
-  </div>
-  <div class="demo-grid">
-    <div class="demo-card reveal">
-      <div class="demo-thumb d1"><span class="t">0:00</span></div>
-      <div class="demo-body">
-        <div class="demo-meta" data-i18n="demo1_meta">0:00 · hook · high</div>
-        <div class="demo-title" data-i18n="demo1_title">Weak opening frame</div>
-        <div class="demo-txt" data-i18n="demo1_txt">First second is a static mid-shot with no on-screen promise. Cut the greeting, start on the strongest face/action, and put 3–5 bold words on screen by 0:00.5 so the clip works with sound off.</div>
-        <span class="demo-tag" data-i18n="demo1_tag">Move payoff to frame 1</span>
-      </div>
-    </div>
-    <div class="demo-card reveal">
-      <div class="demo-thumb d2"><span class="t">0:07</span></div>
-      <div class="demo-body">
-        <div class="demo-meta" data-i18n="demo2_meta">0:07 · pacing · high</div>
-        <div class="demo-title" data-i18n="demo2_title">Dead stretch — low motion</div>
-        <div class="demo-txt" data-i18n="demo2_txt">Same angle holds ~4s with no cut or text change. Add a jump cut, 10% punch-in, or a short text hit on the key word so the eye gets a new beat before the swipe reflex kicks in.</div>
-        <span class="demo-tag" data-i18n="demo2_tag">Pattern interrupt every 2–3s</span>
-      </div>
-    </div>
-    <div class="demo-card reveal">
-      <div class="demo-thumb d3"><span class="t">0:12</span></div>
-      <div class="demo-body">
-        <div class="demo-meta" data-i18n="demo3_meta">0:12 · captions · mid</div>
-        <div class="demo-title" data-i18n="demo3_title">Captions fight the face</div>
-        <div class="demo-txt" data-i18n="demo3_txt">Long line covers the mouth and sits too low (UI zone). Split into 3–5 word chunks, high contrast, center/upper third, synced to the spoken stress — not a full sentence dumped at once.</div>
-        <span class="demo-tag" data-i18n="demo3_tag">Safe zone + shorter lines</span>
-      </div>
-    </div>
-    <div class="demo-card reveal">
-      <div class="demo-thumb d4"><span class="t">0:18</span></div>
-      <div class="demo-body">
-        <div class="demo-meta" data-i18n="demo4_meta">0:18 · cta · high</div>
-        <div class="demo-title" data-i18n="demo4_title">No clear CTA after payoff</div>
-        <div class="demo-txt" data-i18n="demo4_txt">Clip ends on the last tip with no ask. After the main point, hold 1–2s with spoken + on-screen CTA (“save this” / “part 2”) — not “like and subscribe” in the first second.</div>
-        <span class="demo-tag" data-i18n="demo4_tag">CTA in last 15%</span>
-      </div>
-    </div>
-  </div>
-  <div style="text-align:center;margin-top:28px;" class="reveal">
-    <a href="#analyzer" class="btn-primary magnetic" data-i18n="demo_cta">Audit your clip →</a>
-  </div>
-</section>
 
 <section class="wrap founder">
   <div class="founder-badge reveal"><span class="logo-dot"></span></div>
@@ -1362,7 +1364,7 @@
   gsap.registerPlugin(ScrollTrigger);
 
   /* ============ i18n ============ */
-  var LANG = (function(){ try{ var s=localStorage.getItem('viralclip_lang'); if(s==='en'||s==='ru'||s==='uz') return s; }catch(e){} var n=(navigator.language||'').toLowerCase(); if(n.indexOf('ru')===0)return 'ru'; if(n.indexOf('uz')===0)return 'uz'; return 'en'; })();
+  var LANG = (function(){ try{ var s=localStorage.getItem('viralclip_lang'); if(s==='en'||s==='ru'||s==='uz') return s; }catch(e){} var n=(navigator.language||'').toLowerCase(); if(n.indexOf('en')===0)return 'en'; if(n.indexOf('uz')===0)return 'uz'; return 'ru'; })();
   var I18N = {
     en: {
       nav_home:'Home', nav_analyze:'Analyze', nav_scripts:'Scripts', 
@@ -1371,9 +1373,9 @@
       auth_email:'Email', auth_pass:'Password', auth_name:'Name',
       auth_or:'or', auth_login_btn:'Log in', auth_reg_btn:'Create account',
       auth_note:'1 analysis = 10 coins. New accounts get 10 free coins.',
-      login_warn_title:'Log in first',
-      login_warn_body:' Without login, tips are template-only. Click Log in above, then Analyze.',
-      login_warn_link:'Log in now',
+      login_warn_title:'Log in for full timestamps',
+      login_warn_body:' Preview works without an account. Full second-by-second tips after a free signup.',
+      login_warn_link:'Create free account',
       scripts_kicker:'Script lab',
       scripts_h2:'Ideas & shoot-ready scripts',
       scripts_p:'Meme, sketch, cinematic, expert — format follows the idea. Pro/Studio when paid mode is on.',
@@ -1387,13 +1389,13 @@
       scripts_btn_full:'Full script',
       
 
-      hero_eyebrow:'AI video audit · free',
-      hero_h1_1:'Your video is', hero_h1_2:'bleeding views.', hero_h1_3:'Find out why.',
-      hero_sub:"ViralClip scores your hook, pacing, captions and thumbnail before you post — so you catch the reason a cut flops while it's still an editable timeline, not a dead post.",
-      hero_cta1:'Get your free audit →', hero_cta2:'See how it works', scroll_cue:'SCROLL',
+      hero_eyebrow:'Reel audit before you post',
+      hero_h1_1:'Upload a clip.', hero_h1_2:'Get second-by-second fixes.', hero_h1_3:'Then post.',
+      hero_sub:'ViralClip finds weak hook, dead pacing and missing text — with timestamps. First audit free. No card.',
+      hero_cta1:'Free video audit →', hero_cta2:'See an example', scroll_cue:'SCROLL',
       marquee_text:'<b>Hook Strength</b> — Pacing Score — Caption Timing — Audio Clarity — CTA Placement — Thumbnail CTR — ',
-      analyzer_kicker:'Analyze', analyzer_h2:'Upload a clip. Get the weak spots.',
-      analyzer_p:'Short-form video (Reels / Shorts / TikTok). AI checks frames, pacing and speech.',
+      analyzer_kicker:'Video audit', analyzer_h2:'Drop your Reel. Get timestamps to fix.',
+      analyzer_p:'For creators: what to cut, move, and put on screen — not tech jargon.',
       analyzer_nofile:'No file selected', dz_title:'Drag & drop your video', dz_sub:'or click to browse — MP4, MOV, up to 500MB',
       swap_btn:'Choose another', cost_label:'Cost', cost_value:'Free', file_meta_default:'MP4 or MOV · up to 2 minutes',
       analyze_btn:'Analyze video', need_coins_btn:'Analyze video', result_of:'/ 100 total', another_btn:'Analyze another clip',
@@ -1431,7 +1433,7 @@
       demo4_tag:'CTA in last 15%',
       demo_cta:'Audit your clip →',
       founder_quote:'"I\'ve been editing other people\'s channels since I was fourteen. ViralClip is the tool I wished I had then — made by an editor, for editors, not a committee."',
-      founder_attr:'— Founder, ViralClip',
+      founder_attr:'— Bobur · @viralclip_ru · ViralClip founder',
       nav_account_audit:'IG Account',
       acc_kicker:'Free · beta', acc_h2:'Instagram account audit',
       acc_p:'Not one video — the whole profile: bio, pillars, hooks, grid, CTA. Free for now.',
@@ -1442,7 +1444,7 @@
       acc_score_label:'Account score', acc_strengths:'Strengths', acc_weak:'Weaknesses',
       acc_actions:'Priority actions', acc_bio_new:'Bio rewrite', acc_pillars:'Content pillars', acc_week:'7-day plan',
       acc_running:'Auditing account…', acc_err:'Account audit failed',
-      pricing_kicker:'Pricing', pricing_h2:'Coins & plans', pricing_p:'1 analysis = 10 coins. Pay with Payme/Click; admin adds coins after transfer. Login required.',
+      pricing_kicker:'Plans (after beta)', pricing_h2:'Audits, not jargon', pricing_p:'Beta: try free audits first. Plans later: Starter ~10 audits, Pro ~20, Studio + IG account audit. Payme/Click.',
       tab_coins:'Coin packs', tab_sub:'Subscription',
       pack1_name:'Starter pack', pack1_amt:'/ 50 coins', pack1_f1:'5 full audits', pack_f2:'Score breakdown by metric', pack1_f3:'No expiry', pack1_btn:'Buy 50 coins',
       best_value:'Best value', pack2_name:'Creator pack', pack2_amt:'/ 150 coins', pack2_f1:'15 full audits', pack2_f3:'Priority processing', pack2_btn:'Buy 150 coins',
@@ -1488,10 +1490,10 @@
       auth_or:'или', auth_login_btn:'Войти', auth_reg_btn:'Создать аккаунт',
       auth_note:'Бесплатная бета. Оплаты пока нет.',
 
-      hero_eyebrow:'AI-аудит видео · бесплатно',
-      hero_h1_1:'Ваше видео', hero_h1_2:'теряет просмотры.', hero_h1_3:'Узнайте почему.',
-      hero_sub:'ViralClip оценивает хук, темп, субтитры и обложку до публикации — чтобы вы находили причину провала клипа, пока таймлайн ещё редактируется, а не после того как пост уже мёртв.',
-      hero_cta1:'Получить бесплатный аудит →', hero_cta2:'Как это работает', scroll_cue:'СКРОЛЛ',
+      hero_eyebrow:'Разбор Reels до публикации',
+      hero_h1_1:'Загрузи клип.', hero_h1_2:'Получи правки по секундам.', hero_h1_3:'Потом выкладывай.',
+      hero_sub:'ViralClip показывает слабый хук, мёртвые куски и где нужен текст — с таймкодами. Первый разбор бесплатно. Без карты.',
+      hero_cta1:'Бесплатный разбор видео →', hero_cta2:'Смотреть пример', scroll_cue:'ЛИСТАЙ',
       marquee_text:'<b>Сила хука</b> — Темп ролика — Тайминг субтитров — Чистота звука — Место CTA — CTR обложки — ',
       analyzer_kicker:'Попробуйте прямо сейчас', analyzer_h2:'Загрузите клип. Получите аудит.',
       analyzer_p:'Реальный локальный анализ: движение, склейки, аудио, речь — оценка по бенчмаркам short-form.',
@@ -1532,11 +1534,11 @@
       demo4_tag:'CTA в последние 15%',
       demo_cta:'Разобрать свой клип →',
       founder_quote:'«Я монтирую чужие каналы с четырнадцати лет. ViralClip — инструмент, который я хотел бы иметь тогда — сделан автором для авторов, а не комитетом».',
-      founder_attr:'— Основатель ViralClip',
+      founder_attr:'— Bobur · @viralclip_ru · основатель ViralClip',
       nav_account_audit:'IG аккаунт',
-      login_warn_title:'Сначала войдите в аккаунт',
-      login_warn_body:' Без входа советы будут шаблонными. Нажмите «Войти» сверху, затем Analyze.',
-      login_warn_link:'Войти сейчас',
+      login_warn_title:'Войдите для полного разбора',
+      login_warn_body:' Без входа можно посмотреть превью. Полные таймкоды и правки — после бесплатной регистрации.',
+      login_warn_link:'Создать аккаунт',
       scripts_kicker:'Сценарии',
       scripts_h2:'Идеи и готовые сценарии для съёмки',
       scripts_p:'Мем, скетч, cinematic, эксперт — формат под задачу. При оплате — Pro/Studio.',
@@ -1558,7 +1560,7 @@
       acc_score_label:'Оценка аккаунта', acc_strengths:'Сильные стороны', acc_weak:'Слабые стороны',
       acc_actions:'Приоритетные действия', acc_bio_new:'Вариант bio', acc_pillars:'Столпы контента', acc_week:'План на 7 дней',
       acc_running:'Анализируем аккаунт…', acc_err:'Не удалось сделать аудит аккаунта',
-      pricing_kicker:'Тарифы', pricing_h2:'Монеты и подписки', pricing_p:'1 анализ = 10 монет. Оплата Payme/Click — монеты начисляет админ после перевода. Нужен вход.',
+      pricing_kicker:'Тарифы (после беты)', pricing_h2:'Разборы, а не «монеты»', pricing_p:'Сейчас бета: сначала бесплатные разборы. Потом: Starter ~10 разборов, Pro ~20, Studio + аудит Instagram. Payme/Click.',
       tab_coins:'Пакеты монет', tab_sub:'Подписка',
       pack1_name:'Стартовый пакет', pack1_amt:'/ 50 монет', pack1_f1:'5 полных аудитов', pack_f2:'Разбор по метрикам', pack1_f3:'Без срока действия', pack1_btn:'Купить 50 монет',
       best_value:'Выгоднее всего', pack2_name:'Пакет для авторов', pack2_amt:'/ 150 монет', pack2_f1:'15 полных аудитов', pack2_f3:'Приоритетная обработка', pack2_btn:'Купить 150 монет',
