@@ -343,37 +343,34 @@ app.post(
       console.log('[analyze]', clientIp(req), 'frames=', frames.length, 'dur=', duration);
 
       const metricsBlock = [
-        `Duration: ${duration.toFixed(1)}s`,
-        `Scores: hook=${metrics.hook}, pacing=${metrics.pacing}, captions=${metrics.captions}, audio=${metrics.audio}, cta=${metrics.cta}, thumb=${metrics.thumb}`,
-        `Motion: mean=${Number(motion.meanMotion || 0).toFixed(3)}, hook=${Number(motion.hookMotion || 0).toFixed(3)}, cuts/s=${Number(motion.cutsPerSec || 0).toFixed(2)}, cuts=${JSON.stringify((motion.cuts || []).slice(0, 15))}`,
-        `Audio: silence=${Number(audio.silenceRatio || 0).toFixed(2)}, meanRms=${Number(audio.meanRms || 0).toFixed(3)}, hookRms=${Number(audio.hookRms || 0).toFixed(3)}`,
-        `Transcript: ${(transcript.text || '').slice(0, 900)}`,
-        `Segments: ${JSON.stringify((transcript.segments || []).slice(0, 14))}`
+        `DURATION: ${duration.toFixed(1)}s`,
+        `CLIENT_PRE_SCORES (optional hints, NOT final): hook=${metrics.hook}, pacing=${metrics.pacing}, captions=${metrics.captions}, audio=${metrics.audio}, cta=${metrics.cta}, thumb=${metrics.thumb}`,
+        `MOTION: mean=${Number(motion.meanMotion || 0).toFixed(3)}, hook=${Number(motion.hookMotion || 0).toFixed(3)}, cuts/s=${Number(motion.cutsPerSec || 0).toFixed(2)}, cuts=${JSON.stringify((motion.cuts || []).slice(0, 15))}`,
+        `AUDIO_DATA: silence=${Number(audio.silenceRatio || 0).toFixed(2)}, meanRms=${Number(audio.meanRms || 0).toFixed(3)}, hookRms=${Number(audio.hookRms || 0).toFixed(3)}`,
+        `TRANSCRIPT_WITH_TIMESTAMPS (ONLY source of spoken words): ${(transcript.text || '').slice(0, 1200)}`,
+        `TRANSCRIPT_SEGMENTS: ${JSON.stringify((transcript.segments || []).slice(0, 20))}`,
+        `FRAMES: image frames follow in this message — describe ONLY what is visible there.`
       ].join('\n');
 
       const systemRu = REELS_PROMPT_RU;
       const systemEn = REELS_PROMPT_EN;
 
-      const hardRu = `ЖЁСТКИЕ ТРЕБОВАНИЯ (SENIOR SHORT-FORM EDITOR):
-1) overall_comment: 2–5 предложений — вердикт просмотров, 1–2 главные причины, что уже работает. С цифрами оценок.
-2) score: взвешенный overall (hook 30%, pacing 25%, clarity 15%, share 15%, captions/audio/cta по 5%). Строго.
-3) Ровно 6–8 tips. Первые 3 — максимальный impact (priority:high). Каждый advice:
-   НАБЛЮДЕНИЕ (таймкод + что на кадре/в речи) → ПОЧЕМУ убивает досмотр/шер → ТОЧНАЯ ПРАВКА → пример фразы/текста в кавычках.
-4) ЗАПРЕЩЕНО: «улучши хук», «добавь динамику» без конкретики; шаблон «Это повысит...».
-5) Не выдумывай проблемы. t только из переданных кадров.
-6) Не советуй «кто это / контекст», если через 1–3с уже есть в видео.
-7) keep + hooks_rewrite желательны, если уместны.
+      const hardRu = `ViralClip Auditor v2 — GROUNDED ONLY:
+1) Используй ТОЛЬКО transcript + frames + audio. Не выдумывай оффер/цену/консультацию.
+2) Каждый tip: Quote из транскрипта (или «речи нет») + Frame из кадров + timestamp t.
+3) scores.* и критика согласованы: HIGH только если score метрики <55; при score≥70 — в keep, не в проблемы.
+4) overall score = 0.3*hook+0.25*pacing+0.15*clarity+0.15*shareability+0.05*captions+0.05*audio+0.05*cta. Поле calculation с формулой.
+5) Макс 3 priority:high. 6–8 tips. Без прогноза % роста.
+6) rewrite только из слов/темы этого видео.
 Только JSON.`;
 
-      const hardEn = `HARD REQUIREMENTS (SENIOR SHORT-FORM EDITOR):
-1) overall_comment: 2–5 sentences — will it get views; top reasons; what works; cite scores.
-2) score: weighted overall (hook 30%, pacing 25%, clarity 15%, share 15%, captions/audio/cta 5% each). Be strict.
-3) Exactly 6–8 tips. First 3 = highest impact (priority:high). Each advice:
-   OBSERVATION (timestamp + frame/speech) → WHY it kills retention/share → EXACT FIX → example line/on-screen text in quotes.
-4) Ban generic "improve the hook" / "add energy".
-5) Do not invent issues. t from provided frames only.
-6) Do not ask to add context if next 1–3s already explain it.
-7) keep + hooks_rewrite when useful.
+const hardEn = `ViralClip Auditor v2 — GROUNDED ONLY:
+1) ONLY transcript + frames + audio. Do not invent offers/prices/consultations.
+2) Every tip needs Quote + Frame + t.
+3) Score consistency: HIGH only if metric score <55; score≥70 goes to keep, never as a problem.
+4) overall = weighted formula; include calculation string.
+5) Max 3 priority:high. 6–8 tips. No % growth predictions.
+6) Rewrites must reuse this video's words/topic.
 JSON only.`;
 
       const content = [
@@ -444,7 +441,32 @@ JSON only.`;
         }
       }
 
-      let tips = Array.isArray(parsed.tips) ? parsed.tips : [];
+      let tips = Array.isArray(parsed.tips) ? parsed.tips.slice() : [];
+      // Map top_3_fixes → tips if model returned only fixes
+      if ((!tips.length) && Array.isArray(parsed.top_3_fixes)) {
+        tips = parsed.top_3_fixes.map((f, idx) => {
+          const ts = String(f.timestamp || '0:00');
+          let sec = Number(f.t);
+          if (!Number.isFinite(sec)) {
+            const m = ts.match(/(\d+):(\d+)/);
+            sec = m ? (Number(m[1]) * 60 + Number(m[2])) : 0;
+          }
+          return {
+            t: sec,
+            priority: idx < 3 ? 'high' : 'mid',
+            severity: 'hook',
+            title: String(f.problem || f.title || 'Fix').slice(0, 140),
+            advice: [
+              f.quote ? ('Quote: «' + f.quote + '»') : '',
+              f.frame ? ('Frame: ' + f.frame) : '',
+              f.problem ? ('Problem: ' + f.problem) : '',
+              f.why_it_kills_views ? ('Why: ' + f.why_it_kills_views) : '',
+              f.fix_action ? ('Fix: ' + f.fix_action) : '',
+              f.rewrite_exact ? ('Rewrite: ' + f.rewrite_exact) : ''
+            ].filter(Boolean).join(' | ')
+          };
+        });
+      }
       // Dedupe by rounded time + severity
       const seenTip = new Set();
       tips = tips.filter((tip) => {
@@ -453,8 +475,42 @@ JSON only.`;
         seenTip.add(key);
         return true;
       });
+      // Max 3 HIGH
+      let highCount = 0;
+      tips = tips.map((tip) => {
+        let p = String(tip.priority || 'mid');
+        if (p === 'high') {
+          highCount += 1;
+          if (highCount > 3) p = 'mid';
+        }
+        return Object.assign({}, tip, { priority: p });
+      });
       const order = { high: 0, mid: 1, low: 2 };
       const sorted = tips.slice().sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1));
+
+      // Weighted overall from scores object when present
+      let aiScore = Number(parsed.score != null ? parsed.score : parsed.overall_score);
+      const sc = parsed.scores || {};
+      const pick = (k) => {
+        const v = sc[k];
+        if (v == null) return null;
+        if (typeof v === 'number') return v;
+        if (typeof v === 'object' && v.score != null) return Number(v.score);
+        return null;
+      };
+      const weights = [
+        ['hook', 0.3], ['pacing', 0.25], ['clarity', 0.15], ['shareability', 0.15],
+        ['captions', 0.05], ['audio', 0.05], ['cta', 0.05]
+      ];
+      let wAcc = 0, wSum = 0;
+      for (const [k, w] of weights) {
+        const val = pick(k);
+        if (val == null || !Number.isFinite(val)) continue;
+        wAcc += Math.max(0, Math.min(100, val)) * w;
+        wSum += w;
+      }
+      if (wSum >= 0.5) aiScore = Math.round(wAcc / wSum);
+
       let coinsLeft = null;
       let charged = 0;
       let userOut = null;
@@ -470,11 +526,17 @@ JSON only.`;
         charged = (freeMode || adminFree) ? 0 : COINS_PER_ANALYSIS;
         userOut = publicUser(after || paidUser);
       }
-      const aiScore = Number(parsed.score);
+      const calcStr = parsed.calculation ? String(parsed.calculation).slice(0, 240) : '';
+      let overallComment = String(parsed.overall_comment || '');
+      if (calcStr && overallComment.indexOf(calcStr.slice(0, 12)) === -1) {
+        overallComment = (overallComment ? overallComment + '\n' : '') + 'Calculation: ' + calcStr;
+      }
       res.json({
-        overall_comment: parsed.overall_comment || '',
+        overall_comment: overallComment,
         genre: parsed.genre || '',
         score: Number.isFinite(aiScore) ? Math.max(0, Math.min(100, Math.round(aiScore))) : undefined,
+        calculation: calcStr || undefined,
+        scoresDetail: parsed.scores || undefined,
         tips: sorted.map((tip) => ({
           t: Number(tip.t) || 0,
           title: String(tip.title || '').slice(0, 140),
