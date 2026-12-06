@@ -2107,6 +2107,7 @@
       m.querySelectorAll('[data-close]').forEach(function(btn){
         btn.onclick = function(){ closeModal(m); };
       });
+      try { loadAuthConfig(); } catch(e){}
       m.onclick = function(e){ if(e.target === m) closeModal(m); };
       openModal(m);
       try { loadAuthConfig(); renderGoogleButton(); } catch(e){}
@@ -2192,39 +2193,75 @@
 
   /* ===== Google Sign-In + Admin ===== */
   var GOOGLE_CLIENT_ID = null;
+  var _googleRenderTries = 0;
+  function showGoogleFallback(msg){
+    var slot = document.getElementById('googleBtnSlot');
+    var hint = document.getElementById('googleAuthHint');
+    if(slot){
+      slot.innerHTML = '<button type="button" id="googleFallbackBtn" style="width:100%;max-width:280px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#fff;color:#111;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">'+
+        '<span style="font-size:16px;">G</span><span>'+(LANG==='ru'?'Войти через Google':'Continue with Google')+'</span></button>';
+      var fb = document.getElementById('googleFallbackBtn');
+      if(fb){
+        fb.onclick = function(){
+          if(GOOGLE_CLIENT_ID){ renderGoogleButton(); showToast(LANG==='ru'?'Загрузка Google…':'Loading Google…'); }
+          else showToast(LANG==='ru'?'Google не настроен: добавь GOOGLE_CLIENT_ID в Render':'Google not configured: set GOOGLE_CLIENT_ID on Render');
+        };
+      }
+    }
+    if(hint){
+      hint.textContent = msg || (LANG==='ru'
+        ? 'Если кнопки Google нет — в Render нужен GOOGLE_CLIENT_ID'
+        : 'If Google button is missing — set GOOGLE_CLIENT_ID on Render');
+    }
+  }
   async function loadAuthConfig(){
     try {
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/auth/config');
-      var js = await res.json();
+      var js = await res.json().catch(function(){ return {}; });
       GOOGLE_CLIENT_ID = js.googleClientId || null;
       var hint = document.getElementById('googleAuthHint');
-      if(hint && !GOOGLE_CLIENT_ID){
-        hint.textContent = (LANG==='ru')
-          ? 'Google-вход: добавьте GOOGLE_CLIENT_ID на сервере'
-          : 'Google login: set GOOGLE_CLIENT_ID on server';
+      if(!GOOGLE_CLIENT_ID){
+        showGoogleFallback(LANG==='ru'
+          ? 'На сервере нет GOOGLE_CLIENT_ID — Google-вход выключен'
+          : 'GOOGLE_CLIENT_ID missing on server — Google login off');
+        return;
       }
-      if(GOOGLE_CLIENT_ID) renderGoogleButton();
-    } catch(e){}
+      if(hint) hint.textContent = '';
+      _googleRenderTries = 0;
+      renderGoogleButton();
+    } catch(e){
+      showGoogleFallback(LANG==='ru'?'Не удалось загрузить настройки Google':'Failed to load Google config');
+    }
   }
   function renderGoogleButton(){
     var slot = document.getElementById('googleBtnSlot');
-    if(!slot || !GOOGLE_CLIENT_ID) return;
-    if(typeof google === 'undefined' || !google.accounts || !google.accounts.id){
-      setTimeout(renderGoogleButton, 400);
+    if(!slot) return;
+    if(!GOOGLE_CLIENT_ID){
+      showGoogleFallback();
       return;
     }
-    slot.innerHTML = '';
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: onGoogleCredential
-    });
-    google.accounts.id.renderButton(slot, {
-      theme: 'outline',
-      size: 'large',
-      shape: 'pill',
-      text: 'continue_with',
-      width: 280
-    });
+    if(typeof google === 'undefined' || !google.accounts || !google.accounts.id){
+      _googleRenderTries += 1;
+      if(_googleRenderTries < 20) setTimeout(renderGoogleButton, 400);
+      else showGoogleFallback(LANG==='ru'?'Скрипт Google не загрузился. Проверьте блокировщик рекламы.':'Google script blocked. Check adblocker.');
+      return;
+    }
+    try {
+      slot.innerHTML = '';
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onGoogleCredential
+      });
+      google.accounts.id.renderButton(slot, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        width: 280
+      });
+    } catch(e){
+      showGoogleFallback(LANG==='ru'?'Ошибка кнопки Google':'Google button error');
+    }
   }
   async function onGoogleCredential(resp){
     try {
@@ -3086,9 +3123,7 @@
     var trCheck = (transcript && transcript.text) ? String(transcript.text).trim() : '';
     var segsCheck = (transcript && transcript.segments) || [];
     if((!trCheck || trCheck.length < 8) && (!segsCheck || !segsCheck.length)){
-      throw new Error(LANG==='ru'
-        ? 'Речь не распознана — без транскрипта полный аудит невозможен. Проверьте звук и язык.'
-        : 'Speech not detected — cannot run grounded audit without transcript.');
+      console.warn('No transcript — AI will run in visual-grounded mode');
     }
     // spread up to 6 frames (cheaper + more reliable than 8)
     if(list.length > 7){
@@ -3134,7 +3169,7 @@
     if(!res.ok && res.status === 401){
       // Session may still be valid locally — one soft retry after /me
       try { await refreshAccount(); } catch(e){}
-      var res2 = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/analyze', {
+      var res2 = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/advise', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({

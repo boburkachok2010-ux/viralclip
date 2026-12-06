@@ -344,40 +344,32 @@ app.post(
 
       // ----- v3 DATA CONTRACT -----
       const segsIn = Array.isArray(transcript.segments) ? transcript.segments : [];
-      const transcriptArr = segsIn
+      let transcriptArr = segsIn
         .map((seg) => ({
           start: Number(seg.start) || 0,
           end: Number(seg.end != null ? seg.end : seg.start) || 0,
           text: String(seg.text || '').trim()
         }))
         .filter((seg) => seg.text && !/^(речи нет|no speech|\[silence\]|\[music\])$/i.test(seg.text));
-
       const fullText = String(transcript.text || '').trim();
-      const speechOk = transcriptArr.length > 0 || (fullText.length > 8 && !/^(речи нет|no speech)$/i.test(fullText));
-
+      if (!transcriptArr.length && fullText.length > 8 && !/^(речи нет|no speech)$/i.test(fullText)) {
+        transcriptArr = [{ start: 0, end: Math.min(duration || 8, 8), text: fullText.slice(0, 800) }];
+      }
+      const speechOk = transcriptArr.length > 0;
+      // Soft fail: still allow AI with visual-only note (don't hard-block product)
+      if (!speechOk) {
+        console.warn('[analyze] weak/no transcript — continuing visual-grounded mode');
+        transcriptArr = [{ start: 0, end: Math.min(duration || 3, 3), text: '[no reliable transcript]' }];
+      }
       if (!duration || duration <= 0) {
         return res.status(400).json({ error: 'no_duration', message: 'Duration missing.', error_ru: 'Нет длительности видео.' });
       }
       if (frames.length < 3) {
-        return res.status(400).json({ error: 'no_frames', message: 'Not enough frames to audit visuals.', error_ru: 'Мало кадров для анализа.' });
+        return res.status(400).json({ error: 'no_frames', message: 'Not enough frames.', error_ru: 'Мало кадров для анализа.' });
       }
-      if (!speechOk) {
-        return res.status(400).json({
-          error: 'no_transcript',
-          message: 'Speech not detected. Cannot audit without transcript.',
-          error_ru: 'Речь не распознана. Без транскрипта полный аудит невозможен — проверьте звук/язык.'
-        });
-      }
-
-      // If only fullText exists, synthesize one segment
-      const transcriptFinal = transcriptArr.length
-        ? transcriptArr.slice(0, 40)
-        : [{ start: 0, end: Math.min(duration, 8), text: fullText.slice(0, 500) }];
-
       const cutsArr = Array.isArray(motion.cuts)
         ? motion.cuts.slice(0, 30).map((t) => ({ time: Number(t) || 0, type: 'cut' }))
         : [];
-
       const silence = Number(audio.silenceRatio || 0);
       const meanRms = Number(audio.meanRms || 0);
       const contract = {
@@ -389,7 +381,7 @@ app.post(
           goal: String(body.goal || 'views'),
           output_language: language
         },
-        transcript: transcriptFinal,
+        transcript: transcriptArr.slice(0, 40),
         frames: frames.map((f, i) => ({
           time: typeof f.t === 'number' ? f.t : i,
           visual: 'see attached image #' + (i + 1),
@@ -398,7 +390,7 @@ app.post(
           motion_level: 'unknown'
         })),
         audio: {
-          speech_detected: true,
+          speech_detected: speechOk,
           speech_clarity: meanRms > 0.02 ? 'clear' : (meanRms > 0.008 ? 'muffled' : 'no_speech'),
           music_volume: silence > 0.35 ? 'low' : 'medium',
           long_pauses_sec: silence > 0.4 ? [Number((duration * 0.2).toFixed(1))] : [],
@@ -407,134 +399,6 @@ app.post(
         cuts: cutsArr
       };
 
-      const content = [
-        {
-          type: 'text',
-          text:
-            (language === 'en' ? hardEn : hardRu) +
-            (language === 'uz' ? '\n\nOUTPUT values in Uzbek only.\n' : '') +
-            '\n\nINPUT_CONTRACT_JSON:\n' +
-            JSON.stringify(contract) +
-            '\n\nAttached images are FRAMES in order. Describe only what you see. CTA window starts at ' +
-            (duration * 0.8).toFixed(1) +
-            's.'
-        }
-      ];
-
-      frames.forEach((f, i) => {
-        const t = typeof f.t === 'number' ? f.t : i;
-        let url = f.dataUrl || f.url || '';
-        if (!url) return;
-        if (!String(url).startsWith('data:')) url = 'data:image/jpeg;base64,' + url;
-        content.push({ type: 'text', text: `\nFRAME time=${Number(t).toFixed(2)}s index=${i + 1}` });
-        content.push({ type: 'image_url', image_url: { url, detail: 'low' } });
-      });
-
-            const openai = client();
-      const ext = guessExt(req.file.mimetype, req.file.originalname);
-      const filename = `clip.${ext}`;
-
-      console.log(
-        '[transcribe]',
-        clientIp(req),
-        'bytes=',
-        req.file.buffer.length,
-        'lang=',
-        language
-      );
-
-      let result;
-      try {
-        const file = await OpenAI.toFile(req.file.buffer, filename);
-        result = await openai.audio.transcriptions.create({
-          file,
-          model: 'whisper-1',
-          response_format: 'verbose_json',
-          language: language === 'auto' ? undefined : language
-        });
-      } catch (e1) {
-        console.warn('[transcribe] retry:', e1.message);
-        const file2 = await OpenAI.toFile(req.file.buffer, filename);
-        result = await openai.audio.transcriptions.create({
-          file: file2,
-          model: 'whisper-1',
-          response_format: 'verbose_json'
-        });
-      }
-
-      const segments = (result.segments || [])
-        .map((s) => ({
-          start: s.start,
-          end: s.end,
-          text: (s.text || '').trim()
-        }))
-        .filter((s) => s.text);
-
-      res.json({
-        text: (result.text || '').trim(),
-        segments,
-        language: result.language || language || null,
-        engine: 'openai-whisper-1'
-      });
-    } catch (err) {
-      const msg = err?.message || String(err);
-      console.error('[transcribe] error:', msg);
-      res.status(err?.status || 500).json({ error: msg });
-    }
-  }
-);
-
-app.post(
-  '/api/advise',
-  rateLimit('analyze_h', LIMIT_ANALYZE_PER_HOUR, 60 * 60 * 1000),
-  rateLimit('analyze_d', LIMIT_ANALYZE_PER_DAY, 24 * 60 * 60 * 1000),
-  async (req, res) => {
-    try {
-      if (!hasKey()) {
-        return res.status(503).json({
-          error: 'OPENAI_API_KEY missing. Put sk-... into .env and restart npm start'
-        });
-      }
-
-      const body = req.body || {};
-      const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
-      const duration = Number(body.duration) || 0;
-      const frames = Array.isArray(body.frames) ? body.frames.slice(0, 8) : [];
-      const metrics = body.metrics || {};
-      const motion = body.motion || {};
-      const audio = body.audio || {};
-      const transcript = body.transcript || {};
-
-      // FREE MODE: analysis is free for everyone (no login, no coins)
-      const paidUser = authUser(req);
-      const freeMode = String(process.env.FREE_MODE || '1') !== '0';
-      const devPay = freeMode || String(process.env.ALLOW_DEV_PAYMENTS || '') === '1';
-      if (!paidUser && !devPay) {
-        return res.status(401).json({
-          error: 'Login required',
-          error_ru: 'Войдите в аккаунт, чтобы запускать анализ',
-          code: 'AUTH'
-        });
-      }
-      // Coins: required when FREE_MODE=0 (admins always free)
-      if (!freeMode && paidUser && !isAdminUser(paidUser)) {
-        const coins = Number(paidUser.coins) || 0;
-        if (coins < COINS_PER_ANALYSIS) {
-          return res.status(402).json({
-            error: 'Not enough coins',
-            error_ru: 'Недостаточно монет. Нужно ' + COINS_PER_ANALYSIS + ', у вас ' + coins + '. Раздел Pricing или дождитесь начисления.',
-            code: 'COINS',
-            need: COINS_PER_ANALYSIS,
-            have: coins
-          });
-        }
-      }
-
-      if (!frames.length) {
-        return res.status(400).json({ error: 'frames[] required' });
-      }
-
-      console.log('[analyze]', clientIp(req), 'frames=', frames.length, 'dur=', duration);
 
       const metricsBlock = [
         `DURATION: ${duration.toFixed(1)}s`,
@@ -558,6 +422,8 @@ app.post(
           type: 'text',
           text:
             (language === 'en' ? hardEn : hardRu) +
+            '\n\nINPUT_CONTRACT_JSON:\n' + JSON.stringify(contract) +
+            '\nCTA window starts at ' + (duration * 0.8).toFixed(1) + 's.\n' +
             (language === 'uz' ? '\n\nJAVOB TILI: faqat o\'zbekcha. overall_comment, title, advice — o\'zbek tilida. Ruscha yozmang.\n' : '') +
             '\n\n' +
             metricsBlock +
