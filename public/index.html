@@ -2590,9 +2590,12 @@
   function pickFrameTimes(dur){
     dur = dur || 15;
     var times = [];
-    var step = dur <= 20 ? 0.35 : 0.5;
-    for(var t = 0.05; t < dur - 0.05; t += step) times.push(+t.toFixed(2));
-    times.push(+Math.max(0.1, dur - 0.15).toFixed(2));
+    // v3: start at 0.5s (avoid black first frame), every ~2s
+    var step = 2.0;
+    for(var t = 0.5; t < dur - 0.05; t += step) times.push(+t.toFixed(2));
+    if(!times.length) times.push(Math.min(0.5, Math.max(0.1, dur * 0.1)));
+    var last = +Math.max(times[times.length-1] || 0.5, dur - 0.35).toFixed(2);
+    if(times.indexOf(last) < 0 && last < dur) times.push(last);
     return times;
   }
 
@@ -3080,6 +3083,13 @@
   async function fetchAiAdvice(scores, motion, audio, transcript, frames){
     var list = (frames || []).filter(function(f){ return f && f.url; });
     if(!list.length) throw new Error(LANG==='ru' ? 'Нет кадров для AI' : 'No frames for AI');
+    var trCheck = (transcript && transcript.text) ? String(transcript.text).trim() : '';
+    var segsCheck = (transcript && transcript.segments) || [];
+    if((!trCheck || trCheck.length < 8) && (!segsCheck || !segsCheck.length)){
+      throw new Error(LANG==='ru'
+        ? 'Речь не распознана — без транскрипта полный аудит невозможен. Проверьте звук и язык.'
+        : 'Speech not detected — cannot run grounded audit without transcript.');
+    }
     // spread up to 6 frames (cheaper + more reliable than 8)
     if(list.length > 7){
       var out = [];
@@ -3144,7 +3154,10 @@
       if(res.status === 401) throw new Error(LANG==='ru' ? 'Сессия истекла — войдите снова (аккаунт не должен слетать после анализа; обновите страницу и войдите ещё раз)' : 'Session expired — log in again');
       if(res.status === 402) throw new Error(js.error_ru || js.error || (LANG==='ru'?'Недостаточно монет — раздел Pricing':'Not enough coins — see Pricing'));
       if(res.status === 429) throw new Error((js.error_ru || js.error || 'Слишком много запросов') + (js.retryAfterSec ? (' Подождите ~' + js.retryAfterSec + 'с.') : ''));
-      throw new Error(js.error || ('Advice API ' + res.status));
+      if(js.error === 'no_transcript' || js.error === 'no_frames' || js.error === 'no_duration'){
+        throw new Error(js.error_ru || js.message || js.error);
+      }
+      throw new Error(js.error_ru || js.error || ('Advice API ' + res.status));
     }
     if(typeof js.coinsLeft === 'number') setCoinBadge(js.coinsLeft);
     if(js.user){ try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){} }
