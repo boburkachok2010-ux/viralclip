@@ -69,8 +69,8 @@
   /* Antigravity-style cursor wave trail */
   #trail-canvas{
     position:fixed;inset:0;width:100%;height:100%;
-    pointer-events:none;z-index:3;
-    opacity:.85;
+    pointer-events:none;z-index:2;
+    opacity:1;
   }
   @media (hover:none),(pointer:coarse){
     #trail-canvas{display:none!important;}
@@ -2207,7 +2207,7 @@
   }
 
   
-  /* ===== Smooth cursor wave trail (Antigravity-style) ===== */
+  /* ===== MASSIVE cursor particle wave field (Antigravity-scale) ===== */
   (function(){
     var canvas = document.getElementById('trail-canvas');
     if(!canvas) return;
@@ -2218,12 +2218,23 @@
     var ctx = canvas.getContext('2d', { alpha: true });
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = 0, H = 0;
-    var mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
-    var points = []; // ribbon history
-    var MAX = 48;
-    var particles = [];
-    var lastT = 0;
+    var mx = -1, my = -1, smx = -1, smy = -1;
+    var parts = [];
+    var COUNT = 520; // massive field
+    var last = 0;
     var running = true;
+
+    // palette close to ViralClip + colorful Antigravity energy
+    var COLORS = [
+      [255, 59, 92],
+      [255, 120, 140],
+      [255, 200, 210],
+      [255, 255, 255],
+      [120, 160, 255],
+      [255, 180, 80],
+      [180, 100, 255],
+      [80, 220, 200]
+    ];
 
     function resize(){
       W = window.innerWidth;
@@ -2233,144 +2244,150 @@
       canvas.style.width = W + 'px';
       canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if(!parts.length) seed();
     }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
+
+    function seed(){
+      parts = [];
+      for(var i = 0; i < COUNT; i++){
+        parts.push(makePart(Math.random() * W, Math.random() * H, true));
+      }
+    }
+
+    function makePart(x, y, scatter){
+      var c = COLORS[(Math.random() * COLORS.length) | 0];
+      var ang = Math.random() * Math.PI * 2;
+      return {
+        x: x + (scatter ? (Math.random() - 0.5) * 80 : 0),
+        y: y + (scatter ? (Math.random() - 0.5) * 80 : 0),
+        vx: 0,
+        vy: 0,
+        ox: x,
+        oy: y,
+        ang: ang,
+        len: 6 + Math.random() * 16,
+        thick: 1.2 + Math.random() * 2.2,
+        life: 0.35 + Math.random() * 0.65,
+        spin: (Math.random() - 0.5) * 0.12,
+        col: c,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    window.addEventListener('resize', function(){
+      resize();
+    }, { passive: true });
 
     window.addEventListener('mousemove', function(e){
-      mouse.tx = e.clientX;
-      mouse.ty = e.clientY;
-      if(mouse.x < -1000){ mouse.x = mouse.tx; mouse.y = mouse.ty; }
-    }, { passive: true });
-    window.addEventListener('mouseleave', function(){
-      mouse.tx = -9999; mouse.ty = -9999;
+      mx = e.clientX;
+      my = e.clientY;
+      if(smx < 0){ smx = mx; smy = my; }
     }, { passive: true });
 
-    function spawnBurst(x, y, speed){
-      var n = speed > 18 ? 5 : (speed > 8 ? 3 : 1);
-      for(var i = 0; i < n; i++){
-        var a = Math.random() * Math.PI * 2;
-        var sp = 0.4 + Math.random() * 1.8;
-        particles.push({
-          x: x + (Math.random() - 0.5) * 6,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp,
-          life: 1,
-          decay: 0.016 + Math.random() * 0.02,
-          r: 1.2 + Math.random() * 2.2,
-          hue: Math.random() < 0.55 ? 0 : (Math.random() < 0.5 ? 340 : 200)
-        });
-      }
-      if(particles.length > 220) particles.splice(0, particles.length - 220);
-    }
+    window.addEventListener('mouseleave', function(){
+      mx = -1; my = -1;
+    }, { passive: true });
 
     function frame(t){
       if(!running) return;
       requestAnimationFrame(frame);
-      var dt = lastT ? Math.min(32, t - lastT) : 16;
-      lastT = t;
+      var dt = last ? Math.min(34, t - last) / 16.67 : 1;
+      last = t;
 
-      // smooth follow
-      var k = 1 - Math.pow(0.001, dt / 16);
-      if(mouse.tx > -1000){
-        mouse.x += (mouse.tx - mouse.x) * (0.18 + k * 0.12);
-        mouse.y += (mouse.ty - mouse.y) * (0.18 + k * 0.12);
-      } else {
-        mouse.x += (-9999 - mouse.x) * 0.05;
-        mouse.y += (-9999 - mouse.y) * 0.05;
+      // smooth mouse
+      if(mx >= 0){
+        smx += (mx - smx) * (0.14 * dt);
+        smy += (my - smy) * (0.14 * dt);
       }
 
-      if(mouse.x > -500){
-        var last = points[points.length - 1];
-        var dx = last ? mouse.x - last.x : 0;
-        var dy = last ? mouse.y - last.y : 0;
-        var dist = Math.hypot(dx, dy);
-        if(!last || dist > 3.5){
-          points.push({ x: mouse.x, y: mouse.y, w: Math.min(14, 3 + dist * 0.25) });
-          if(points.length > MAX) points.shift();
-          spawnBurst(mouse.x, mouse.y, dist);
-        }
-      } else if(points.length){
-        points.shift();
-      }
-
-      // fade trail
       ctx.clearRect(0, 0, W, H);
 
-      // ribbon waves
-      if(points.length > 2){
-        // outer soft glow ribbon
-        for(var layer = 0; layer < 3; layer++){
-          ctx.beginPath();
-          for(var i = 0; i < points.length; i++){
-            var p = points[i];
-            var wave = Math.sin(i * 0.35 + t * 0.006 + layer) * (4 + layer * 2);
-            var px = p.x + wave * 0.6;
-            var py = p.y + Math.cos(i * 0.28 + t * 0.005) * (3 + layer);
-            if(i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          var alpha = 0.07 + layer * 0.04;
-          ctx.strokeStyle = layer === 1 ? ('rgba(255,59,92,' + alpha + ')') : ('rgba(255,255,255,' + (alpha * 0.55) + ')');
-          ctx.lineWidth = 10 - layer * 2.5;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-        }
-
-        // core bright line
-        ctx.beginPath();
-        for(var j = 0; j < points.length; j++){
-          var q = points[j];
-          var w2 = Math.sin(j * 0.4 + t * 0.008) * 2.5;
-          if(j === 0) ctx.moveTo(q.x, q.y + w2);
-          else ctx.lineTo(q.x, q.y + w2);
-        }
-        var g = ctx.createLinearGradient(points[0].x, points[0].y, points[points.length-1].x, points[points.length-1].y);
-        g.addColorStop(0, 'rgba(255,59,92,0)');
-        g.addColorStop(0.35, 'rgba(255,59,92,0.55)');
-        g.addColorStop(1, 'rgba(255,180,200,0.9)');
-        ctx.strokeStyle = g;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        // particle dots along path
-        for(var k2 = 0; k2 < points.length; k2 += 2){
-          var u = k2 / points.length;
-          var pt = points[k2];
-          var off = Math.sin(k2 * 0.5 + t * 0.01) * 8;
-          ctx.beginPath();
-          ctx.arc(pt.x + off * 0.3, pt.y + off, 1.1 + (1 - u) * 1.4, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,59,92,' + (0.15 + (1 - u) * 0.45) + ')';
-          ctx.fill();
-        }
+      // ambient radial wash near cursor
+      if(smx >= 0){
+        var rg = ctx.createRadialGradient(smx, smy, 0, smx, smy, Math.min(W, H) * 0.55);
+        rg.addColorStop(0, 'rgba(255,59,92,0.10)');
+        rg.addColorStop(0.35, 'rgba(255,59,92,0.04)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
       }
 
-      // free particles
-      for(var pi = particles.length - 1; pi >= 0; pi--){
-        var pr = particles[pi];
-        pr.x += pr.vx;
-        pr.y += pr.vy;
-        pr.vx *= 0.98;
-        pr.vy *= 0.98;
-        pr.life -= pr.decay;
-        if(pr.life <= 0){ particles.splice(pi, 1); continue; }
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, pr.r * pr.life, 0, Math.PI * 2);
-        if(pr.hue === 0){
-          ctx.fillStyle = 'rgba(255,59,92,' + (pr.life * 0.7) + ')';
+      for(var i = 0; i < parts.length; i++){
+        var p = parts[i];
+        var forceX = 0, forceY = 0;
+
+        if(smx >= 0){
+          var dx = p.x - smx;
+          var dy = p.y - smy;
+          var d2 = dx * dx + dy * dy;
+          var d = Math.sqrt(d2) + 0.001;
+          // huge influence radius
+          var R = Math.min(W, H) * 0.62;
+          if(d < R){
+            var n = 1 - d / R;
+            n = n * n;
+            // swirl + push wave
+            var swirl = 1.8 * n;
+            forceX += (-dy / d) * swirl * 18 + (dx / d) * n * 6;
+            forceY += (dx / d) * swirl * 18 + (dy / d) * n * 6;
+            // extra outward shock when mouse moves fast
+            var mdx = mx - smx;
+            var mdy = my - smy;
+            var msp = Math.hypot(mdx, mdy);
+            if(msp > 2){
+              forceX += (mdx / (msp + 0.1)) * n * msp * 0.35;
+              forceY += (mdy / (msp + 0.1)) * n * msp * 0.35;
+            }
+            p.life = Math.min(1, p.life + 0.04 * n);
+          } else {
+            p.life += (0.25 - p.life) * 0.02;
+          }
         } else {
-          ctx.fillStyle = 'rgba(255,255,255,' + (pr.life * 0.45) + ')';
+          p.life += (0.2 - p.life) * 0.02;
         }
-        ctx.fill();
+
+        // soft return home so field stays full-screen
+        forceX += (p.ox - p.x) * 0.012;
+        forceY += (p.oy - p.y) * 0.012;
+
+        // noise drift
+        forceX += Math.sin(t * 0.001 + p.phase) * 0.35;
+        forceY += Math.cos(t * 0.0012 + p.phase * 1.3) * 0.35;
+
+        p.vx = (p.vx + forceX) * 0.86;
+        p.vy = (p.vy + forceY) * 0.86;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.ang += p.spin * dt + (p.vx + p.vy) * 0.002;
+
+        // wrap lightly
+        if(p.x < -40) p.x = W + 40;
+        if(p.x > W + 40) p.x = -40;
+        if(p.y < -40) p.y = H + 40;
+        if(p.y > H + 40) p.y = -40;
+
+        var spd = Math.hypot(p.vx, p.vy);
+        var len = p.len + Math.min(28, spd * 1.8);
+        var a = p.ang + Math.atan2(p.vy, p.vx) * 0.35;
+        var ca = Math.cos(a), sa = Math.sin(a);
+        var alpha = 0.18 + p.life * 0.75;
+        var c = p.col;
+
+        ctx.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+        ctx.lineWidth = p.thick;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x - ca * len * 0.5, p.y - sa * len * 0.5);
+        ctx.lineTo(p.x + ca * len * 0.5, p.y + sa * len * 0.5);
+        ctx.stroke();
       }
     }
-    requestAnimationFrame(frame);
 
+    resize();
+    requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', function(){
       running = !document.hidden;
-      if(running){ lastT = 0; requestAnimationFrame(frame); }
+      if(running){ last = 0; requestAnimationFrame(frame); }
     });
   })();
 
