@@ -953,8 +953,8 @@
       </h1>
       <p class="hero-sub" data-i18n="hero_sub">ViralClip показывает слабый хук, мёртвые куски и где нужен текст — с таймкодами. Первый разбор бесплатно. Без карты.</p>
       <div class="hero-actions">
-        <a href="#analyzer" class="btn-primary magnetic" data-i18n="hero_cta1">Бесплатный разбор видео →</a>
-        <a href="#demo" class="btn-ghost magnetic" data-i18n="hero_cta2">Смотреть пример</a>
+        <a href="#analyze" class="btn-primary magnetic" data-page="analyze" data-i18n="hero_cta1">Бесплатный разбор видео →</a>
+        <a href="#demo" class="btn-ghost magnetic" data-scroll="demo" data-i18n="hero_cta2">Смотреть пример</a>
       </div>
     </div>
     <div class="hero-canvas-wrap"><canvas id="hero-canvas"></canvas></div>
@@ -1014,7 +1014,7 @@
     </div>
   </div>
   <div style="text-align:center;margin-top:28px;" class="reveal">
-    <a href="#analyzer" class="btn-primary magnetic" data-i18n="demo_cta">Audit your clip →</a>
+    <a href="#analyze" class="btn-primary magnetic" data-page="analyze" data-i18n="demo_cta">Audit your clip →</a>
   </div>
 </section>
 
@@ -1887,10 +1887,47 @@
 
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
     a.addEventListener('click', function(e){
+      // SPA tool pages handled by data-page router
+      if(a.getAttribute('data-page')) return;
       var id = a.getAttribute('href');
       if(!id || id.length < 2) return;
+      var key = id.replace(/^#/, '');
+      // Map legacy hashes to app pages
+      if(key === 'analyzer' || key === 'analyze'){
+        e.preventDefault();
+        location.hash = 'analyze';
+        return;
+      }
+      if(key === 'account' || key === 'account-audit'){
+        e.preventDefault();
+        location.hash = 'account';
+        return;
+      }
+      if(key === 'scripts' || key === 'pricing' || key === 'home'){
+        e.preventDefault();
+        location.hash = key;
+        return;
+      }
+      // In-page anchors (demo etc.): ensure home visible first
+      if(key === 'demo'){
+        e.preventDefault();
+        if(typeof showAppPage === 'function') showAppPage('home');
+        location.hash = 'home';
+        setTimeout(function(){
+          var target = document.getElementById('demo');
+          if(!target) return;
+          var y = target.getBoundingClientRect().top + window.scrollY - 90;
+          window.scrollTo({top: y, behavior:'smooth'});
+        }, 60);
+        return;
+      }
       var target = document.querySelector(id);
       if(!target) return;
+      // Skip hidden targets
+      if(target.offsetParent === null && getComputedStyle(target).display === 'none'){
+        e.preventDefault();
+        return;
+      }
       e.preventDefault();
       var y = target.getBoundingClientRect().top + window.scrollY - 90;
       window.scrollTo({top: y, behavior:'smooth'});
@@ -4770,6 +4807,12 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       a.style.opacity = on ? '1' : '0.75';
       a.style.fontWeight = on ? '600' : '400';
     });
+    if(name === 'analyze'){
+      setTimeout(function(){
+        var dz = document.getElementById('dropzone') || document.querySelector('#analyzer .dropzone');
+        if(dz) try{ dz.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+      }, 80);
+    }
     syncLoginWarnings();
   }
   function currentPageFromHash(){
