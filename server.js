@@ -50,6 +50,10 @@ const LIMIT_ANALYZE_PER_HOUR = Number(process.env.LIMIT_ANALYZE_PER_HOUR || 20);
 const LIMIT_ANALYZE_PER_DAY = Number(process.env.LIMIT_ANALYZE_PER_DAY || 60);
 
 const COINS_PER_ANALYSIS = 10;
+/** Free tries per registered user (non-admin) */
+const FREE_VIDEO_LIMIT = 2;
+const FREE_ACCOUNT_LIMIT = 2;
+const FREE_SCRIPT_LIMIT = 2;
 const SIGNUP_BONUS_COINS = 10;
 
 const app = express();
@@ -311,30 +315,20 @@ app.post(
       const audio = body.audio || {};
       const transcript = body.transcript || {};
 
-      // FREE MODE: analysis is free for everyone (no login, no coins)
       const paidUser = authUser(req);
-      const freeMode = String(process.env.FREE_MODE || '1') !== '0';
-      const devPay = freeMode || String(process.env.ALLOW_DEV_PAYMENTS || '') === '1';
-      if (!paidUser && !devPay) {
-        return res.status(401).json({
-          error: 'Login required',
-          error_ru: 'Войдите в аккаунт, чтобы запускать анализ',
-          code: 'AUTH'
+      const gate = gatePaidFeature(paidUser, 'video');
+      if (!gate.ok) {
+        return res.status(gate.code === 'AUTH' ? 401 : 402).json({
+          error: gate.error,
+          error_ru: gate.error_ru,
+          code: gate.code || 'COINS',
+          need: gate.need,
+          have: gate.have,
+          freeLeft: gate.freeLeft
         });
       }
-      // Coins: required when FREE_MODE=0 (admins always free)
-      if (!freeMode && paidUser && !isAdminUser(paidUser)) {
-        const coins = Number(paidUser.coins) || 0;
-        if (coins < COINS_PER_ANALYSIS) {
-          return res.status(402).json({
-            error: 'Not enough coins',
-            error_ru: 'Недостаточно монет. Нужно ' + COINS_PER_ANALYSIS + ', у вас ' + coins + '. Раздел Pricing или дождитесь начисления.',
-            code: 'COINS',
-            need: COINS_PER_ANALYSIS,
-            have: coins
-          });
-        }
-      }
+      const freeMode = false; // quotas + coins; admins unlimited via gate
+      const chargeVia = gate.via;
 
       if (!frames.length) {
         return res.status(400).json({ error: 'frames[] required' });
@@ -413,9 +407,20 @@ app.post(
       const systemRu = REELS_PROMPT_RU;
       const systemEn = REELS_PROMPT_EN;
 
-      const hardRu = `Audit Engine v3: только JSON-контракт + кадры. Пустой transcript → {"error":"no_transcript"}. CTA только после 80% длительности. HIGH только score<55. Quote только из transcript. Без выдуманных офферов. overall по формуле + calculation.`;
+      const hardRu = `Audit Engine v3:
+- Верни JSON с tips длиной 6–8 (минимум 6). Если меньше — дополни реальными слабыми моментами по кадрам/транскрипту.
+- top_3_fixes: ровно 3 пункта, они же первые 3 tips с priority:high.
+- Язык ВСЕХ строк = output_language. Для ru: только русский. Запрещены слова Quote, Frame, Problem, Fix, Spoken, On-screen в advice.
+  Пиши: Цитата / Кадр / Проблема / Почему / Правка / Реплика / Текст на экране.
+- genre: по-русски, не unknown.
+- overall_comment: 2–4 предложения по-русски БЕЗ строки Calculation внутри (calculation — отдельное поле).
+- CTA только после 80% длительности. Без выдуманных офферов.`;
 
-      const hardEn = `Audit Engine v3: contract JSON + frames only. Empty transcript → {"error":"no_transcript"}. CTA only after 80% duration. HIGH only if score<55. Quotes from transcript only. No invented offers. overall via formula + calculation.`;
+      const hardEn = `Audit Engine v3:
+- JSON with 6–8 tips minimum. top_3_fixes length 3 = first 3 high tips.
+- All strings in output_language. genre concrete, never unknown.
+- overall_comment without embedding Calculation (use calculation field).
+- CTA only after 80% duration. No invented offers.`;
 
       const content = [
         {
@@ -496,9 +501,41 @@ app.post(
       }
 
       let tips = Array.isArray(parsed.tips) ? parsed.tips.slice() : [];
-      // Map top_3_fixes → tips if model returned only fixes
-      if ((!tips.length) && Array.isArray(parsed.top_3_fixes)) {
-        tips = parsed.top_3_fixes.map((f, idx) => {
+      const isRu = language === 'ru' || language === 'uz';
+      const L = isRu
+        ? { q: 'Цитата', fr: 'Кадр', pr: 'Проблема', wh: 'Почему', fx: 'Правка', sp: 'Реплика', os: 'Текст на экране' }
+        : { q: 'Quote', fr: 'Frame', pr: 'Problem', wh: 'Why', fx: 'Fix', sp: 'Spoken', os: 'On-screen' };
+      function formatFixAdvice(f) {
+        const parts = [];
+        if (f.quote) parts.push(L.q + ': «' + f.quote + '»');
+        const vis = f.frame_visual || f.frame || '';
+        if (vis) parts.push(L.fr + ': ' + vis);
+        if (f.problem) parts.push(L.pr + ': ' + f.problem);
+        if (f.why_it_kills_views) parts.push(L.wh + ': ' + f.why_it_kills_views);
+        if (f.fix_action) parts.push(L.fx + ': ' + f.fix_action);
+        if (f.rewrite_spoken) parts.push(L.sp + ': «' + f.rewrite_spoken + '»');
+        if (f.rewrite_on_screen) parts.push(L.os + ': «' + f.rewrite_on_screen + '»');
+        if (f.rewrite_exact) parts.push(L.fx + ': ' + f.rewrite_exact);
+        if (f.advice) return String(f.advice);
+        return parts.join('. ');
+      }
+      function localizeAdviceText(text) {
+        let t = String(text || '');
+        if (!isRu) return t;
+        t = t.replace(/\bQuote\s*:/gi, 'Цитата:')
+          .replace(/\bFrame\s*:/gi, 'Кадр:')
+          .replace(/\bProblem\s*:/gi, 'Проблема:')
+          .replace(/\bWhy(?:\s*it\s*kills\s*views)?\s*:/gi, 'Почему:')
+          .replace(/\bFix(?:_action)?\s*:/gi, 'Правка:')
+          .replace(/\bSpoken\s*:/gi, 'Реплика:')
+          .replace(/\bOn[- ]?screen\s*:/gi, 'Текст на экране:')
+          .replace(/\bRewrite\s*:/gi, 'Правка:')
+          .replace(/\s*\|\s*/g, '. ');
+        return t;
+      }
+      // Prefer top_3_fixes merged into tips when tips thin
+      if (Array.isArray(parsed.top_3_fixes) && parsed.top_3_fixes.length) {
+        const fromFixes = parsed.top_3_fixes.map((f, idx) => {
           const ts = String(f.timestamp || '0:00');
           let sec = Number(f.t);
           if (!Number.isFinite(sec)) {
@@ -507,20 +544,50 @@ app.post(
           }
           return {
             t: sec,
-            priority: idx < 3 ? 'high' : 'mid',
-            severity: 'hook',
-            title: String(f.problem || f.title || 'Fix').slice(0, 140),
-            advice: [
-              f.quote ? ('Quote: «' + f.quote + '»') : '',
-              f.frame ? ('Frame: ' + f.frame) : '',
-              f.problem ? ('Problem: ' + f.problem) : '',
-              f.why_it_kills_views ? ('Why: ' + f.why_it_kills_views) : '',
-              f.fix_action ? ('Fix: ' + f.fix_action) : '',
-              f.rewrite_exact ? ('Rewrite: ' + f.rewrite_exact) : ''
-            ].filter(Boolean).join(' | ')
+            priority: 'high',
+            severity: String(f.severity || f.key || 'hook').slice(0, 32),
+            title: String(f.problem || f.title || (isRu ? 'Правка' : 'Fix')).slice(0, 140),
+            advice: formatFixAdvice(f)
           };
         });
+        if (tips.length < 3) {
+          tips = fromFixes.concat(tips);
+        } else {
+          // ensure first 3 cover fixes
+          tips = fromFixes.concat(tips.filter((t, i) => i >= 0));
+        }
       }
+      // Expand from scores reasons if still < 6
+      if (tips.length < 6 && parsed.scores && typeof parsed.scores === 'object') {
+        const orderKeys = ['hook', 'pacing', 'clarity', 'shareability', 'captions', 'audio', 'cta'];
+        for (const k of orderKeys) {
+          if (tips.length >= 8) break;
+          const sc = parsed.scores[k];
+          if (!sc || typeof sc !== 'object') continue;
+          const scoreN = Number(sc.score);
+          if (!Number.isFinite(scoreN) || scoreN >= 70) continue;
+          const already = tips.some((t) => String(t.severity || t.key || '') === k);
+          if (already) continue;
+          const tSec = Number(sc.frame_time);
+          tips.push({
+            t: Number.isFinite(tSec) ? tSec : 0,
+            priority: scoreN < 55 ? 'high' : 'mid',
+            severity: k,
+            title: (isRu ? ('Слабое место: ' + k) : ('Weak: ' + k)),
+            advice: formatFixAdvice({
+              quote: sc.quote,
+              frame_visual: sc.frame_visual,
+              problem: sc.reason || k,
+              why_it_kills_views: sc.reason,
+              fix_action: sc.reason
+            })
+          });
+        }
+      }
+      tips = tips.map((tip) => Object.assign({}, tip, {
+        title: localizeAdviceText(tip.title),
+        advice: localizeAdviceText(tip.advice)
+      }));
       // Dedupe by rounded time + severity
       const seenTip = new Set();
       tips = tips.filter((tip) => {
@@ -581,25 +648,23 @@ app.post(
       let charged = 0;
       let userOut = null;
       if (paidUser) {
-        const adminFree = isAdminUser(paidUser);
-        const after = updateUser(paidUser.email, (u) => {
-          if (!freeMode && !adminFree) {
-            u.coins = Math.max(0, (Number(u.coins) || 0) - COINS_PER_ANALYSIS);
-          }
-          u.analysesUsed = (u.analysesUsed || 0) + 1;
-        });
-        coinsLeft = (freeMode || adminFree) ? null : (after ? after.coins : null);
-        charged = (freeMode || adminFree) ? 0 : COINS_PER_ANALYSIS;
+        const after = commitFeatureUse(paidUser.email, 'video', chargeVia);
         userOut = publicUser(after || paidUser);
+        coinsLeft = userOut ? userOut.coins : null;
+        charged = chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0;
       }
       const calcStr = parsed.calculation ? String(parsed.calculation).slice(0, 240) : '';
       let overallComment = String(parsed.overall_comment || '');
-      if (calcStr && overallComment.indexOf(calcStr.slice(0, 12)) === -1) {
-        overallComment = (overallComment ? overallComment + '\n' : '') + 'Calculation: ' + calcStr;
-      }
+      // Keep calculation separate — do not pollute overall_comment with English "Calculation"
+      overallComment = overallComment
+        .replace(/\n?Calculation:\s*[^\n]+/gi, '')
+        .replace(/\n?Расчёт:\s*[^\n]+/gi, '')
+        .trim();
       res.json({
         overall_comment: overallComment,
-        genre: parsed.genre || '',
+        genre: (parsed.genre && String(parsed.genre).toLowerCase() !== 'unknown')
+          ? parsed.genre
+          : (language === 'ru' ? 'экспертный talking-head / Reels' : (language === 'uz' ? 'ekspert talking-head' : 'expert talking-head')),
         score: Number.isFinite(aiScore) ? Math.max(0, Math.min(100, Math.round(aiScore))) : undefined,
         calculation: calcStr || undefined,
         scoresDetail: parsed.scores || undefined,
@@ -752,6 +817,75 @@ function isAdminEmail(email) {
 function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email));
 }
+
+function ensureQuotaFields(u) {
+  if (!u) return u;
+  if (u.freeVideoUsed == null) u.freeVideoUsed = 0;
+  if (u.freeAccountUsed == null) u.freeAccountUsed = 0;
+  if (u.freeScriptUsed == null) u.freeScriptUsed = 0;
+  if (u.coins == null) u.coins = 0;
+  return u;
+}
+
+/** kind: 'video' | 'account' | 'script'
+ *  Returns { ok, via, user, error, error_ru, need, have, freeLeft }
+ *  via: admin | free | coins
+ */
+function gatePaidFeature(user, kind) {
+  if (!user) {
+    return {
+      ok: false,
+      error: 'Login required',
+      error_ru: 'Войдите в аккаунт — бесплатные попытки считаются на аккаунт',
+      code: 'AUTH'
+    };
+  }
+  if (isAdminUser(user)) {
+    return { ok: true, via: 'admin', user };
+  }
+  ensureQuotaFields(user);
+  const map = {
+    video: { usedKey: 'freeVideoUsed', limit: FREE_VIDEO_LIMIT, label: 'видео' },
+    account: { usedKey: 'freeAccountUsed', limit: FREE_ACCOUNT_LIMIT, label: 'аккаунта' },
+    script: { usedKey: 'freeScriptUsed', limit: FREE_SCRIPT_LIMIT, label: 'сценариев' }
+  };
+  const cfg = map[kind] || map.video;
+  const used = Number(user[cfg.usedKey]) || 0;
+  const freeLeft = Math.max(0, cfg.limit - used);
+  if (freeLeft > 0) {
+    return { ok: true, via: 'free', user, freeLeft: freeLeft - 1, freeTotal: cfg.limit };
+  }
+  const coins = Number(user.coins) || 0;
+  if (coins >= COINS_PER_ANALYSIS) {
+    return { ok: true, via: 'coins', user, freeLeft: 0 };
+  }
+  return {
+    ok: false,
+    error: 'Free limit reached',
+    error_ru: 'Бесплатные попытки закончились (' + cfg.limit + ' на ' + cfg.label + '). Нужно ' + COINS_PER_ANALYSIS + ' монет, у вас ' + coins + '.',
+    code: 'COINS',
+    need: COINS_PER_ANALYSIS,
+    have: coins,
+    freeLeft: 0
+  };
+}
+
+function commitFeatureUse(email, kind, via) {
+  return updateUser(email, (u) => {
+    ensureQuotaFields(u);
+    if (via === 'free') {
+      if (kind === 'video') u.freeVideoUsed = (Number(u.freeVideoUsed) || 0) + 1;
+      if (kind === 'account') u.freeAccountUsed = (Number(u.freeAccountUsed) || 0) + 1;
+      if (kind === 'script') u.freeScriptUsed = (Number(u.freeScriptUsed) || 0) + 1;
+    } else if (via === 'coins') {
+      u.coins = Math.max(0, (Number(u.coins) || 0) - COINS_PER_ANALYSIS);
+    }
+    if (kind === 'video') u.analysesUsed = (u.analysesUsed || 0) + 1;
+    if (kind === 'account') u.accountAuditsUsed = (u.accountAuditsUsed || 0) + 1;
+    if (kind === 'script') u.scriptsUsed = (u.scriptsUsed || 0) + 1;
+  });
+}
+
 function requireAdmin(req, res) {
   const user = authUser(req);
   if (!user || !isAdminEmail(user.email)) {
@@ -762,18 +896,18 @@ function requireAdmin(req, res) {
 }
 function publicUser(u) {
   if (!u) return null;
+  ensureQuotaFields(u);
   return {
-    id: u.id,
     email: u.email,
-    name: u.name,
+    name: u.name || '',
     coins: Number(u.coins) || 0,
     plan: u.plan || 'free',
-    planExpires: u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
-    provider: u.provider || 'password',
     isAdmin: isAdminEmail(u.email),
-    createdAt: u.createdAt || null,
-    lastLoginAt: u.lastLoginAt || null
+    freeVideoLeft: Math.max(0, FREE_VIDEO_LIMIT - (Number(u.freeVideoUsed) || 0)),
+    freeAccountLeft: Math.max(0, FREE_ACCOUNT_LIMIT - (Number(u.freeAccountUsed) || 0)),
+    freeScriptLeft: Math.max(0, FREE_SCRIPT_LIMIT - (Number(u.freeScriptUsed) || 0)),
+    freeLimits: { video: FREE_VIDEO_LIMIT, account: FREE_ACCOUNT_LIMIT, script: FREE_SCRIPT_LIMIT }
   };
 }
 
@@ -992,6 +1126,7 @@ app.get('/api/billing/catalog', (req, res) => {
   res.json({
     coinsPerAnalysis: COINS_PER_ANALYSIS,
     signupBonus: SIGNUP_BONUS_COINS,
+    freeLimits: { video: FREE_VIDEO_LIMIT, account: FREE_ACCOUNT_LIMIT, script: FREE_SCRIPT_LIMIT },
     products: PRODUCTS,
     paymentProvider: 'manual',
     paymeEnabled: true,
@@ -1105,6 +1240,20 @@ app.post('/api/admin/payment-orders/complete', (req, res) => {
 // ----- Instagram / account audit (Studio premium) -----
 app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), async (req, res) => {
   try {
+      const paidUser = authUser(req);
+      const gate = gatePaidFeature(paidUser, 'account');
+      if (!gate.ok) {
+        return res.status(gate.code === 'AUTH' ? 401 : 402).json({
+          error: gate.error,
+          error_ru: gate.error_ru,
+          code: gate.code || 'COINS',
+          need: gate.need,
+          have: gate.have,
+          freeLeft: gate.freeLeft
+        });
+      }
+      const chargeVia = gate.via;
+
     if (!hasKey()) {
       return res.status(503).json({
         error: 'OPENAI_API_KEY missing',
@@ -1436,7 +1585,13 @@ Rules:
         usedImgs.add(profilePic);
       }
     });
-    res.json({
+    
+      const afterAcc = commitFeatureUse(paidUser.email, 'account', chargeVia);
+      const userOutAcc = publicUser(afterAcc || paidUser);
+res.json({
+        user: userOutAcc,
+        charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
+        freeAccountLeft: userOutAcc ? userOutAcc.freeAccountLeft : 0,
       ok: true,
       username: username || null,
       dataSource: liveNote,
@@ -1598,6 +1753,20 @@ function selectDiverse(ideas, count) {
 
 app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), async (req, res) => {
   try {
+      const paidUser = authUser(req);
+      const gate = gatePaidFeature(paidUser, 'script');
+      if (!gate.ok) {
+        return res.status(gate.code === 'AUTH' ? 401 : 402).json({
+          error: gate.error,
+          error_ru: gate.error_ru,
+          code: gate.code || 'COINS',
+          need: gate.need,
+          have: gate.have,
+          freeLeft: gate.freeLeft
+        });
+      }
+      const chargeVia = gate.via;
+
     if (!hasKey()) {
       return res.status(503).json({ error: 'OPENAI_API_KEY missing', error_ru: 'Нет OPENAI_API_KEY' });
     }
@@ -1798,7 +1967,13 @@ app.get('/api/admin/users', (req, res) => {
       isAdmin: isAdminEmail(u.email)
     }))
     .sort((a, b) => String(b.lastLoginAt || b.createdAt || '').localeCompare(String(a.lastLoginAt || a.createdAt || '')));
-  res.json({ ok: true, total: list.length, users: list });
+  
+      const afterSc = commitFeatureUse(paidUser.email, 'script', chargeVia);
+      const userOutSc = publicUser(afterSc || paidUser);
+res.json({
+        user: userOutSc,
+        charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
+        freeScriptLeft: userOutSc ? userOutSc.freeScriptLeft : 0, ok: true, total: list.length, users: list });
 });
 
 app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res) => {

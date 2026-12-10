@@ -1387,9 +1387,9 @@
  nav_scoring:'Scoring',   nav_try:'Try it free', nav_account:'Log in', nav_logout:'Log out',
       auth_email:'Email', auth_pass:'Password', auth_name:'Name',
       auth_or:'or', auth_login_btn:'Log in', auth_reg_btn:'Create account',
-      auth_note:'1 analysis = 10 coins. New accounts get 10 free coins.',
+      auth_note:'Free: 2 video + 2 account + 2 script tries. Then 10 coins each.',
       login_warn_title:'Log in for full timestamps',
-      login_warn_body:' Preview works without an account. Full second-by-second tips after a free signup.',
+      login_warn_body:'Log in to get 2 free video audits, 2 account audits and 2 script generations.',
       login_warn_link:'Create free account',
       scripts_kicker:'Script lab',
       scripts_h2:'Ideas & shoot-ready scripts',
@@ -4823,14 +4823,35 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   }
   function syncLoginWarnings(){
     var logged = false;
+    var u = null;
     try {
-      var u = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
+      u = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
       logged = !!(u && u.email);
     } catch(e){}
     var w1 = document.getElementById('loginWarnAnalyze');
     var w2 = document.getElementById('loginWarnScripts');
-    if(w1) w1.style.display = logged ? 'none' : 'block';
-    if(w2) w2.style.display = logged ? 'none' : 'block';
+    if(!logged){
+      if(w1){ w1.style.display = 'block'; }
+      if(w2){ w2.style.display = 'block'; }
+      return;
+    }
+    // Logged in: show remaining free tries instead of hiding
+    var fv = (u && u.freeVideoLeft != null) ? u.freeVideoLeft : 2;
+    var fa = (u && u.freeAccountLeft != null) ? u.freeAccountLeft : 2;
+    var fs = (u && u.freeScriptLeft != null) ? u.freeScriptLeft : 2;
+    if(w1){
+      w1.style.display = 'block';
+      w1.style.borderColor = 'rgba(255,59,92,0.35)';
+      w1.innerHTML = (LANG==='ru'||LANG==='uz')
+        ? ('Бесплатно осталось: <b>'+fv+'</b> видео · <b>'+fa+'</b> аккаунт · <b>'+fs+'</b> сценарии. Админ — без лимита.')
+        : ('Free left: <b>'+fv+'</b> video · <b>'+fa+'</b> account · <b>'+fs+'</b> scripts. Admin unlimited.');
+    }
+    if(w2){
+      w2.style.display = 'block';
+      w2.innerHTML = (LANG==='ru'||LANG==='uz')
+        ? ('Генерация сценариев: бесплатно осталось <b>'+fs+'</b>.')
+        : ('Script generator: <b>'+fs+'</b> free left.');
+    }
   }
   document.querySelectorAll('a[data-page]').forEach(function(a){
     a.addEventListener('click', function(e){
