@@ -29,6 +29,14 @@ const REELS_PROMPT_EN = (() => {
   }
 })();
 
+const SMM_PROMPT = (() => {
+  try {
+    return fs.readFileSync(path.join(__dirname, 'prompts', 'smm_strategist.txt'), 'utf8');
+  } catch (e) {
+    console.warn('[smm] prompt file missing', e.message);
+    return 'You are Elite Senior SMM Specialist. Return structured JSON content plan only.';
+  }
+})();
 const SCRIPTWRITER_PROMPT = (() => {
   try {
     return fs.readFileSync(path.join(__dirname, 'prompts', 'scriptwriter.txt'), 'utf8');
@@ -803,7 +811,7 @@ const PRODUCTS = {
   pack400: { kind: 'pack', coins: 400, amountUsd: 35, name: 'Studio pack 400 coins' },
   starter: { kind: 'sub',  coins: 100, amountUsd: 10, name: 'Starter monthly', interval: 'month' },
   pro:     { kind: 'sub',  coins: 200, amountUsd: 16, name: 'Pro monthly', interval: 'month' },
-  studio:  { kind: 'sub',  coins: 350, amountUsd: 24, name: 'Studio monthly + Instagram account audit', interval: 'month' }
+  studio:  { kind: 'sub',  coins: 350, amountUsd: 24, name: 'Studio: IG audit + SMM Plan + covers', interval: 'month' }
 };
 
 function adminEmails() {
@@ -817,6 +825,13 @@ function isAdminEmail(email) {
 function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email));
 }
+function hasStudioAccess(user) {
+  if (!user) return false;
+  if (isAdminUser(user)) return true;
+  const plan = String(user.plan || 'free').toLowerCase();
+  return plan === 'studio';
+}
+
 
 function ensureQuotaFields(u) {
   if (!u) return u;
@@ -2016,6 +2031,109 @@ app.get('*', (req, res, next) => {
   if (fs.existsSync(index)) res.sendFile(index);
   else res.status(404).send('Frontend not found');
 });
+
+
+// ----- SMM Plan (Studio only) -----
+app.post('/api/smm-plan', rateLimit('smm_plan', 12, 60 * 60 * 1000), async (req, res) => {
+  try {
+    if (!hasKey()) {
+      return res.status(503).json({ error: 'OPENAI_API_KEY missing', error_ru: 'Нет OPENAI_API_KEY' });
+    }
+    const user = authUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Login required', error_ru: 'Войдите в аккаунт', code: 'AUTH' });
+    }
+    if (!hasStudioAccess(user)) {
+      return res.status(403).json({
+        error: 'Studio plan required',
+        error_ru: 'SMM-план доступен только на подписке Studio ($24). Админ — без ограничений.',
+        code: 'STUDIO',
+        needPlan: 'studio'
+      });
+    }
+
+    const body = req.body || {};
+    const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
+    let days = Number(body.days) || 14;
+    if (![7, 14, 30, 60, 90].includes(days)) days = 14;
+
+    const brief = {
+      business_name: String(body.business_name || '').slice(0, 120),
+      niche: String(body.niche || '').slice(0, 120),
+      products: String(body.products || '').slice(0, 500),
+      usp: String(body.usp || '').slice(0, 400),
+      audience: String(body.audience || '').slice(0, 500),
+      geo: String(body.geo || '').slice(0, 120),
+      goals: String(body.goals || '').slice(0, 400),
+      competitors: String(body.competitors || '').slice(0, 400),
+      tone: String(body.tone || '').slice(0, 200),
+      platforms: String(body.platforms || 'Instagram').slice(0, 120),
+      resources: String(body.resources || '').slice(0, 300),
+      extra: String(body.extra || '').slice(0, 600)
+    };
+
+    if (!brief.niche && !brief.business_name && !brief.products) {
+      return res.status(400).json({
+        error: 'Brief required',
+        error_ru: 'Заполните хотя бы нишу или название бизнеса и продукты'
+      });
+    }
+
+    const coverFrame = body.cover_frame_data_url ? String(body.cover_frame_data_url).slice(0, 1_500_000) : '';
+    const coverNote = String(body.cover_note || '').slice(0, 300);
+
+    const meta = { days, output_language: language, product: 'ViralClip SMM Plan' };
+    const userContent = [
+      { type: 'text', text: 'meta: ' + JSON.stringify(meta) + '\n\nBUSINESS_BRIEF:\n' + JSON.stringify(brief, null, 2) +
+        (coverNote ? ('\n\nCOVER_NOTE: ' + coverNote) : '') +
+        '\n\nReturn JSON only. calendar length must be ' + days + ' items.' }
+    ];
+    if (coverFrame && coverFrame.startsWith('data:image')) {
+      userContent.push({ type: 'text', text: 'Reference frame for cover/thumbnail concepts (describe composition; do not invent brand claims not in brief):' });
+      userContent.push({ type: 'image_url', image_url: { url: coverFrame, detail: 'low' } });
+    }
+
+    const openai = client();
+    const completion = await openai.chat.completions.create({
+      model: process.env.OPENAI_VISION_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      temperature: 0.55,
+      max_tokens: 6000,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: SMM_PROMPT },
+        { role: 'user', content: userContent }
+      ]
+    });
+
+    const raw = completion.choices?.[0]?.message?.content || '{}';
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch {
+      const m = String(raw).match(/\{[\s\S]*\}/);
+      parsed = m ? JSON.parse(m[0]) : { error: 'bad_json', raw: String(raw).slice(0, 500) };
+    }
+
+    // light normalize calendar length
+    if (Array.isArray(parsed.calendar) && parsed.calendar.length > days) {
+      parsed.calendar = parsed.calendar.slice(0, days);
+    }
+
+    updateUser(user.email, (u) => {
+      u.smmPlansUsed = (u.smmPlansUsed || 0) + 1;
+    });
+
+    res.json({
+      ok: true,
+      plan: parsed,
+      days,
+      user: publicUser(user)
+    });
+  } catch (err) {
+    console.error('[smm-plan]', err.message);
+    res.status(err?.status || 500).json({ error: err.message || 'SMM plan failed', error_ru: err.message || 'Ошибка SMM-плана' });
+  }
+});
+
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ViralClip http://localhost:${PORT} (also LAN via your PC IP)`);
