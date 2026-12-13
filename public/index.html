@@ -69,8 +69,13 @@
   /* Antigravity-style cursor wave trail */
   #trail-canvas{
     position:fixed;inset:0;width:100%;height:100%;
-    pointer-events:none;z-index:2;
+    pointer-events:none;z-index:1;
     opacity:1;
+  }
+  /* Tool pages must stay above particle field */
+  #page-smm.is-active, #page-scripts.is-active,
+  #analyzer, #account-audit, #pricing {
+    position:relative;z-index:5;
   }
   @media (hover:none),(pointer:coarse){
     #trail-canvas{display:none!important;}
@@ -796,7 +801,7 @@
 
 
   /* Multi-page app */
-  .app-page{display:none;min-height:70vh;padding-bottom:80px;}
+  .app-page{display:none;min-height:70vh;padding-bottom:80px;position:relative;z-index:5;}
   .app-page.is-active{display:block;}
   .login-warn{display:none;margin:12px 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,59,92,0.35);background:rgba(255,59,92,0.08);color:var(--ink);font-size:13px;line-height:1.45;}
   .login-warn strong{color:var(--accent);}
@@ -4834,8 +4839,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var el = document.getElementById(toolIds[key]);
       if(!el) return;
       var on = isTool && name === key;
-      el.style.display = on ? '' : 'none';
-      if(key === 'scripts') el.classList.toggle('is-active', on);
+      // app-page sections use CSS display:none unless .is-active
+      if(el.classList.contains('app-page')){
+        el.classList.toggle('is-active', on);
+        el.style.display = on ? 'block' : 'none';
+      } else {
+        el.style.display = on ? '' : 'none';
+      }
     });
     // Marketing / home sections: everything that is not a tool panel or modal
     document.querySelectorAll('body > section, main > section, body > footer, body > .hero').forEach(function(sec){
