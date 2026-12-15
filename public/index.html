@@ -826,6 +826,35 @@
   }
   .script-form textarea{min-height:90px;resize:vertical;}
   .script-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+
+  /* v4 compact audit cards */
+  .audit-hero{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;margin:12px 0 18px;padding:16px;border:1px solid rgba(255,59,92,0.28);border-radius:16px;background:rgba(255,59,92,0.05);}
+  @media(max-width:640px){.audit-hero{grid-template-columns:1fr;}}
+  .audit-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;background:conic-gradient(var(--accent) calc(var(--p,50)*1%), rgba(255,255,255,0.08) 0);position:relative;}
+  .audit-ring::after{content:'';position:absolute;inset:8px;border-radius:50%;background:#0c0c10;}
+  .audit-ring span{position:relative;z-index:1;font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;}
+  .audit-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .audit-mini i{font-style:normal;font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
+  .top3-box{margin:10px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,59,92,0.35);background:rgba(255,59,92,0.07);}
+  .top3-box b{display:block;margin-bottom:6px;}
+  .issue-card.v4{cursor:pointer;transition:border-color .2s;}
+  .issue-card.v4 .issue-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13px;}
+  .issue-card.v4.open .issue-txt{-webkit-line-clamp:unset;overflow:visible;color:var(--ink);}
+  .sev-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle;}
+  .sev-critical{background:#ff3b5c;}
+  .sev-important{background:#ff9f43;}
+  .sev-polish{background:#6b7280;}
+  .impact-chip{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-top:6px;}
+  .fix-list{margin:10px 0 0;padding:0;list-style:none;}
+  .fix-list li{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px;color:var(--ink);}
+  .fix-list input{margin-top:3px;}
+  .example-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--line);font-size:13px;}
+  .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .card-actions button{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;}
+  .hook-variants{margin:14px 0;padding:14px;border-radius:16px;border:1px solid var(--line);}
+  .risk-lane{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+  .risk-chip{font-size:11px;padding:5px 10px;border-radius:999px;background:rgba(255,59,92,0.12);border:1px solid rgba(255,59,92,0.35);color:var(--ink);cursor:pointer;}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1066,7 +1095,17 @@
   <span data-i18n="login_warn_body"> Без входа — превью. Полные таймкоды после бесплатной регистрации.</span>
   <a id="loginWarnLink" data-i18n="login_warn_link">Создать аккаунт</a>
 </div>
-<button type="button" class="btn-primary btn-block magnetic" id="analyzeBtn" disabled data-i18n="analyze_btn">Analyze video</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;">
+            <input id="analyzeNiche" placeholder="Ниша (необяз.)" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);font-size:13px;">
+            <select id="analyzeGoal" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);font-size:13px;">
+              <option value="views">Цель: просмотры</option>
+              <option value="leads">Цель: заявки</option>
+              <option value="followers">Цель: подписчики</option>
+              <option value="sales">Цель: продажи</option>
+              <option value="educate">Цель: обучить</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary btn-block magnetic" id="analyzeBtn" disabled data-i18n="analyze_btn">Analyze video</button>
           <div class="analyze-status" id="analyzeStatus"></div>
           <div id="analyzeProg" style="display:none;height:4px;border-radius:4px;background:rgba(244,243,241,.08);margin-top:8px;overflow:hidden"><i id="analyzeProgBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .25s"></i></div>
         </div>
@@ -1274,7 +1313,7 @@
     <h2 class="reveal" data-i18n="smm_h2">SMM-план</h2>
     <p class="reveal" data-i18n="smm_p" style="color:var(--muted);max-width:640px;margin-top:10px;">Стратегия, контент-календарь, Reels, Stories и система обложек. Только на подписке Studio.</p>
   </div>
-  <div id="smmStudioGate" class="login-warn" style="display:none;margin:16px 0;">SMM-план доступен на тарифе Studio ($24). Админ — без ограничений.</div>
+  <div id="smmStudioGate" class="login-warn" style="display:none;margin:16px 0;">SMM-план доступен на тарифе Studio ($24). </div>
   <div class="analyzer-shell reveal" style="margin-top:18px;">
     <div class="analyzer-panel">
       <div id="smmForm" style="display:grid;gap:12px;">
@@ -3451,9 +3490,12 @@
         },
         transcript: {
           text: (transcript && transcript.text) || '',
-          segments: ((transcript && transcript.segments) || []).slice(0, 16)
+          segments: ((transcript && transcript.segments) || []).slice(0, 24)
         },
-        frames: payloadFrames
+        frames: payloadFrames,
+        niche: ((document.getElementById('analyzeNiche')||{}).value || '').trim(),
+        goal: ((document.getElementById('analyzeGoal')||{}).value || 'views'),
+        platform: 'instagram'
       })
     });
     var js = await res.json().catch(function(){ return {}; });
@@ -3489,39 +3531,64 @@
     if(js.user){ try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){} }
     else { try { refreshAuthUI(); } catch(e){} }
 
+    var cards = Array.isArray(js.cards) ? js.cards : [];
     var tips = Array.isArray(js.tips) ? js.tips : [];
-    if(!tips.length) throw new Error(LANG==='ru' ? 'AI вернул пустые советы' : 'AI returned empty tips');
+    if(!cards.length && !tips.length) throw new Error(LANG==='ru' ? 'AI вернул пустые советы' : 'AI returned empty tips');
+    function parseClock(t){
+      if(typeof t === 'number') return t;
+      var m = String(t||'0').match(/(\d+):(\d+)/);
+      return m ? (Number(m[1])*60+Number(m[2])) : (Number(t)||0);
+    }
+    var mapped = cards.length ? cards.map(function(c){
+      var t = (c.t != null) ? Number(c.t) : parseClock(c.time_start);
+      return {
+        id: c.id || '',
+        key: c.category || 'retention',
+        severity: c.severity || 'important',
+        score: 50,
+        t: t,
+        time_start: c.time_start || '',
+        time_end: c.time_end || '',
+        title: c.title || '',
+        problem: c.problem || '',
+        fix_steps: Array.isArray(c.fix_steps) ? c.fix_steps : [],
+        example: c.example || '',
+        impact: c.impact || '',
+        effort_min: c.effort_min || 3,
+        confidence: c.confidence || 'medium',
+        text: (c.title ? (c.title + ' — ') : '') + (c.problem || ''),
+        frame: nearestFrame(appState.frames, t),
+        resources: []
+      };
+    }) : tips.map(function(tip){
+      var t = Number(tip.t) || 0;
+      return {
+        id: '',
+        key: tip.severity || tip.key || 'retention',
+        severity: tip.priority === 'high' ? 'critical' : 'important',
+        score: 50,
+        t: t,
+        title: tip.title || '',
+        problem: tip.advice || '',
+        fix_steps: tip.advice ? [tip.advice] : [],
+        example: '',
+        impact: '',
+        text: ((tip.title||'') + ' — ' + (tip.advice||'')).trim(),
+        frame: nearestFrame(appState.frames, t),
+        resources: []
+      };
+    });
     return {
-      overall: String(js.overall_comment || '').replace(/Calculation:[^\n]*/gi,'').replace(/Расчёт:[^\n]*/gi,'').trim(),
-      genre: (js.genre && String(js.genre).toLowerCase() !== 'unknown') ? js.genre : (LANG==='ru'?'экспертный Reels':(LANG==='uz'?'ekspert Reels':'expert Reels')),
-      tips: tips.map(function(tip){
-        var t = Number(tip.t) || 0;
-        var raw = ((tip.title ? tip.title + '. ' : '') + (tip.advice || '')).trim();
-        // Humanize English labels if model leaked them
-        if(LANG === 'ru' || LANG === 'uz'){
-          raw = raw
-            .replace(/\bQuote\s*:/gi, 'Цитата:')
-            .replace(/\bFrame\s*:/gi, 'Кадр:')
-            .replace(/\bProblem\s*:/gi, 'Проблема:')
-            .replace(/\bWhy(?:\s*it\s*kills\s*views)?\s*:/gi, 'Почему:')
-            .replace(/\bFix(?:_action)?\s*:/gi, 'Правка:')
-            .replace(/\bSpoken\s*:/gi, 'Реплика:')
-            .replace(/\bOn[- ]?screen\s*:/gi, 'Текст на экране:')
-            .replace(/\bRewrite\s*:/gi, 'Правка:')
-            .replace(/\s*\|\s*/g, '. ')
-            .replace(/\s+/g, ' ')
-            .trim();
-        }
-        var prefix = tip.priority === 'high' ? (LANG==='ru'||LANG==='uz' ? '[ВАЖНО] ' : '[HIGH] ') : '';
-        return {
-          key: tip.severity || tip.key || 'pacing',
-          score: 50,
-          t: t,
-          text: prefix + raw,
-          frame: nearestFrame(appState.frames, t),
-          resources: pickResources(tip.severity || tip.key, raw)
-        };
-      }),
+      overall: String(js.summary || js.overall_comment || '').replace(/Calculation:[^\n]*/gi,'').replace(/Расчёт:[^\n]*/gi,'').trim(),
+      genre: (js.genre && String(js.genre).toLowerCase() !== 'unknown') ? js.genre : '',
+      score: js.score,
+      scores10: js.scores10 || js.scores || null,
+      top3: js.top3 || [],
+      strengths: js.strengths || [],
+      retention_risks: js.retention_risks || [],
+      hook_variants: js.hook_variants || [],
+      cards: mapped,
+      tips: mapped,
       engine: js.engine || 'openai'
     };
   }
@@ -3914,38 +3981,176 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         issues = uniq;
       })();
 
-      issues.forEach(function(iss){
+      // Prefer structured cards from AI pack
+      if(aiPack && aiPack.cards && aiPack.cards.length){
+        issues = aiPack.cards.slice();
+      }
+      // Sort critical first
+      var sevRank = {critical:0, important:1, polish:2};
+      issues.sort(function(a,b){ return (sevRank[a.severity]||1) - (sevRank[b.severity]||1); });
+
+      // Header: ring + scores + top3 + summary
+      try {
+        var scoreVal = (aiPack && aiPack.score != null) ? Number(aiPack.score) : (typeof overall !== 'undefined' ? overall : 0);
+        var s10 = (aiPack && aiPack.scores10) ? aiPack.scores10 : null;
+        var hero = document.createElement('div');
+        hero.className = 'audit-hero';
+        var mini = '';
+        if(s10){
+          var labels = {hook:'Хук',retention:'Удержание',readability:'Текст',audio:'Звук',cta:'CTA'};
+          Object.keys(labels).forEach(function(k){
+            if(s10[k] == null || !isFinite(Number(s10[k]))) return;
+            mini += '<i>'+labels[k]+' '+Number(s10[k])+'/10</i>';
+          });
+        }
+        var topHtml = '';
+        if(aiPack && aiPack.top3 && aiPack.top3.length){
+          var byId = {};
+          issues.forEach(function(c){ if(c.id) byId[c.id]=c; });
+          topHtml = '<div class="top3-box"><b>'+(LANG==='ru'?'3 главные правки':'Top 3 fixes')+'</b>';
+          aiPack.top3.slice(0,3).forEach(function(id, idx){
+            var c = byId[id] || issues[idx];
+            if(!c) return;
+            topHtml += '<div style="font-size:13px;margin:4px 0;">'+(idx+1)+'. '+escapeHtmlAi(c.title||c.text||'')+' <span class="mono" style="color:var(--muted)">'+formatTime(c.t||0)+'</span></div>';
+          });
+          topHtml += '</div>';
+        }
+        var sum = (aiPack && aiPack.overall) ? aiPack.overall : '';
+        var str = (aiPack && aiPack.strengths && aiPack.strengths.length)
+          ? ('<div style="margin-top:8px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">'+(LANG==='ru'?'Сильные стороны: ':'Strengths: ')+'</b>'+aiPack.strengths.map(escapeHtmlAi).join(' · ')+'</div>')
+          : '';
+        hero.innerHTML = '<div class="audit-ring" style="--p:'+Math.max(0,Math.min(100,scoreVal||0))+'"><span>'+Math.round(scoreVal||0)+'</span></div>'+
+          '<div><div style="font-weight:600;margin-bottom:4px">'+(LANG==='ru'?'Разбор ролика':'Clip audit')+'</div>'+
+          (sum ? ('<p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin:0">'+escapeHtmlAi(sum)+'</p>') : '')+
+          (mini ? ('<div class="audit-mini">'+mini+'</div>') : '')+str+'</div>';
+        issueList.appendChild(hero);
+        if(topHtml){
+          var t3 = document.createElement('div');
+          t3.innerHTML = topHtml;
+          issueList.appendChild(t3.firstChild);
+        }
+        if(aiPack && aiPack.retention_risks && aiPack.retention_risks.length){
+          var lane = document.createElement('div');
+          lane.className = 'risk-lane';
+          lane.innerHTML = '<span style="font-size:12px;color:var(--muted);width:100%">'+(LANG==='ru'?'Риски ухода':'Drop-off risks')+'</span>';
+          aiPack.retention_risks.forEach(function(r){
+            var ch = document.createElement('button');
+            ch.type = 'button';
+            ch.className = 'risk-chip';
+            ch.textContent = (r.time||'') + ' — ' + (r.reason||'');
+            ch.addEventListener('click', function(){
+              var sec = 0;
+              var m = String(r.time||'').match(/(\d+):(\d+)/);
+              if(m) sec = Number(m[1])*60+Number(m[2]);
+              try{ previewVideo.currentTime = sec; previewVideo.play(); }catch(e){}
+            });
+            lane.appendChild(ch);
+          });
+          issueList.appendChild(lane);
+        }
+        if(aiPack && aiPack.hook_variants && aiPack.hook_variants.length){
+          var hv = document.createElement('div');
+          hv.className = 'hook-variants';
+          var hhtml = '<b>'+(LANG==='ru'?'Варианты хука':'Hook variants')+'</b>';
+          aiPack.hook_variants.forEach(function(h, i){
+            hhtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px">'+
+              '<span class="mono" style="color:var(--accent)">'+(h.type||'')+'</span>'+
+              '<div style="margin-top:4px">'+escapeHtmlAi(h.spoken||'')+'</div>'+
+              (h.on_screen ? ('<div style="color:var(--muted);margin-top:2px">«'+escapeHtmlAi(h.on_screen)+'»</div>') : '')+
+              '<button type="button" class="copy-hook" data-i="'+i+'" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>';
+          });
+          hv.innerHTML = hhtml;
+          hv.querySelectorAll('.copy-hook').forEach(function(btn){
+            btn.addEventListener('click', function(e){
+              e.stopPropagation();
+              var h = aiPack.hook_variants[Number(btn.getAttribute('data-i'))];
+              var txt = (h.spoken||'') + (h.on_screen ? ('\n' + h.on_screen) : '');
+              if(navigator.clipboard) navigator.clipboard.writeText(txt);
+              showToast(LANG==='ru'?'Скопировано':'Copied');
+            });
+          });
+          issueList.appendChild(hv);
+        }
+      } catch(e){ console.warn(e); }
+
+      var showAll = false;
+      var maxCollapsed = 3;
+      function renderCard(iss){
         var el = document.createElement('div');
-        el.className = 'issue-card';
+        el.className = 'issue-card v4';
         var fr = iss.frame || nearestFrame(appState.frames, iss.t);
         var thumb = (fr && fr.url)
           ? '<img class="issue-thumb" src="'+fr.url+'" alt="frame">'
           : '<div class="issue-thumb" style="background:#111"></div>';
-        var resHtml = '';
-        if(iss.resources && iss.resources.length){
-          resHtml = '<div class="issue-res" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">' +
-            iss.resources.slice(0,4).map(function(r){
-              var label = (r && (r.label || r.ru || r.en || r.name)) || '';
-              return '<span style="font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);">'+escapeHtmlAi(label)+'</span>';
-            }).join('') + '</div>';
-        }
+        var sev = iss.severity || (iss.priority==='high'?'critical':'important');
+        var steps = (iss.fix_steps && iss.fix_steps.length) ? iss.fix_steps : [];
+        var stepsHtml = steps.map(function(st, idx){
+          return '<li><input type="checkbox" data-step="'+idx+'"><span>'+escapeHtmlAi(st)+'</span></li>';
+        }).join('');
+        var details = '<div class="issue-details" style="display:none;margin-top:8px">'+
+          (stepsHtml ? ('<ul class="fix-list">'+stepsHtml+'</ul>') : '')+
+          (iss.example ? ('<div class="example-box"><b>'+(LANG==='ru'?'Пример':'Example')+':</b> '+escapeHtmlAi(iss.example)+
+            ' <button type="button" data-copy-ex="1" style="margin-left:8px;font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>') : '')+
+          '<div class="card-actions">'+
+          '<button type="button" data-done="1">'+(LANG==='ru'?'Отметить сделанным':'Mark done')+'</button>'+
+          '<button type="button" data-copy-steps="1">'+(LANG==='ru'?'Копировать шаги':'Copy steps')+'</button>'+
+          '</div></div>';
         el.innerHTML = thumb +
           '<div class="issue-body">'+
-          '<div class="issue-t mono">'+formatTime(iss.t)+' · '+(iss.key||'')+'</div>'+
-          '<div class="issue-txt">'+escapeHtmlAi(iss.text||'')+'</div>'+
-          resHtml +
-          '<button type="button" class="issue-fix-btn" data-fix="1">'+(LANG==='ru'?'Исправить':(LANG==='uz'?"Tuzatish":'Fix'))+'</button>'+
+          '<div class="issue-t mono"><span class="sev-dot sev-'+sev+'"></span>'+
+          '<button type="button" class="time-jump" style="all:unset;cursor:pointer;color:var(--accent)">'+formatTime(iss.t)+'</button>'+
+          ' · '+(iss.key||iss.category||'')+'</div>'+
+          '<div style="font-weight:650;margin-top:4px">'+escapeHtmlAi(iss.title || (iss.text||'').slice(0,60))+'</div>'+
+          '<div class="issue-txt">'+escapeHtmlAi(iss.problem || iss.text || '')+'</div>'+
+          (iss.impact ? ('<span class="impact-chip">'+escapeHtmlAi(iss.impact)+'</span>') : '')+
+          details+
           '</div>';
         el.addEventListener('click', function(ev){
-          if(ev.target && (ev.target.getAttribute('data-fix') || (ev.target.closest && ev.target.closest('[data-fix]')))){
-            ev.preventDefault();
-            openFixPanel(iss, ev.target.closest('[data-fix]') || ev.target);
+          var t = ev.target;
+          if(t && (t.getAttribute('data-copy-ex') || t.getAttribute('data-copy-steps') || t.getAttribute('data-done') || t.tagName==='INPUT')){
+            ev.stopPropagation();
+            if(t.getAttribute('data-copy-ex') && iss.example && navigator.clipboard){
+              navigator.clipboard.writeText(iss.example);
+              showToast(LANG==='ru'?'Скопировано':'Copied');
+            }
+            if(t.getAttribute('data-copy-steps') && steps.length && navigator.clipboard){
+              navigator.clipboard.writeText(steps.join('\n'));
+              showToast(LANG==='ru'?'Шаги скопированы':'Steps copied');
+            }
+            if(t.getAttribute('data-done')){
+              el.style.opacity = '0.55';
+              showToast(LANG==='ru'?'Отмечено':'Done');
+            }
             return;
           }
-          try{ previewVideo.currentTime = iss.t; previewVideo.play(); }catch(e){}
+          if(t && (t.classList.contains('time-jump') || t.closest && t.closest('.time-jump'))){
+            try{ previewVideo.currentTime = iss.t||0; previewVideo.play(); }catch(e){}
+            return;
+          }
+          var det = el.querySelector('.issue-details');
+          var open = el.classList.toggle('open');
+          if(det) det.style.display = open ? 'block' : 'none';
+          try{ previewVideo.currentTime = iss.t||0; }catch(e){}
         });
-        issueList.appendChild(el);
+        return el;
+      }
+      var hidden = [];
+      issues.forEach(function(iss, idx){
+        if(!showAll && idx >= maxCollapsed){ hidden.push(iss); return; }
+        issueList.appendChild(renderCard(iss));
       });
+      if(hidden.length){
+        var more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'btn-ghost';
+        more.style.cssText = 'margin:10px 0;width:100%;padding:12px;border-radius:12px;cursor:pointer;';
+        more.textContent = (LANG==='ru'?'Показать ещё ':'Show more ') + hidden.length;
+        more.addEventListener('click', function(){
+          hidden.forEach(function(iss){ issueList.insertBefore(renderCard(iss), more); });
+          more.remove();
+        });
+        issueList.appendChild(more);
+      }
 
       try { issueList.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e){}
     }
@@ -4903,8 +5108,8 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       w1.style.display = 'block';
       w1.style.borderColor = 'rgba(255,59,92,0.35)';
       w1.innerHTML = (LANG==='ru'||LANG==='uz')
-        ? ('Бесплатно осталось: <b>'+fv+'</b> видео · <b>'+fa+'</b> аккаунт · <b>'+fs+'</b> сценарии. Админ — без лимита.')
-        : ('Free left: <b>'+fv+'</b> video · <b>'+fa+'</b> account · <b>'+fs+'</b> scripts. Admin unlimited.');
+        ? ('Бесплатно осталось: <b>'+fv+'</b> видео · <b>'+fa+'</b> аккаунт · <b>'+fs+'</b> сценарии')
+        : ('Free left: <b>'+fv+'</b> video · <b>'+fa+'</b> account · <b>'+fs+'</b> scripts');
     }
     if(w2){
       w2.style.display = 'block';

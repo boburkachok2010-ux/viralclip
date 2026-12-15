@@ -317,7 +317,7 @@ app.post(
       const body = req.body || {};
       const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
       const duration = Number(body.duration) || 0;
-      const frames = Array.isArray(body.frames) ? body.frames.slice(0, 8) : [];
+      const frames = Array.isArray(body.frames) ? body.frames.slice(0, 12) : [];
       const metrics = body.metrics || {};
       const motion = body.motion || {};
       const audio = body.audio || {};
@@ -415,20 +415,13 @@ app.post(
       const systemRu = REELS_PROMPT_RU;
       const systemEn = REELS_PROMPT_EN;
 
-      const hardRu = `Audit Engine v3:
-- Верни JSON с tips длиной 6–8 (минимум 6). Если меньше — дополни реальными слабыми моментами по кадрам/транскрипту.
-- top_3_fixes: ровно 3 пункта, они же первые 3 tips с priority:high.
-- Язык ВСЕХ строк = output_language. Для ru: только русский. Запрещены слова Quote, Frame, Problem, Fix, Spoken, On-screen в advice.
-  Пиши: Цитата / Кадр / Проблема / Почему / Правка / Реплика / Текст на экране.
-- genre: по-русски, не unknown.
-- overall_comment: 2–4 предложения по-русски БЕЗ строки Calculation внутри (calculation — отдельное поле).
-- CTA только после 80% длительности. Без выдуманных офферов.`;
+      const hardRu = `Верни ТОЛЬКО JSON схемы: summary, scores(hook/retention/readability/audio/cta 0-10), top3[], strengths[], retention_risks[], hook_variants[], cards[] (макс 7).
+Правила: hook только 0:00-0:05; одна проблема=одна карточка; проверь ±5с; без пустых фраз; fix_steps с глагола и параметрами; confidence high|medium|low.
+Язык всех строк = output_language.`;
 
-      const hardEn = `Audit Engine v3:
-- JSON with 6–8 tips minimum. top_3_fixes length 3 = first 3 high tips.
-- All strings in output_language. genre concrete, never unknown.
-- overall_comment without embedding Calculation (use calculation field).
-- CTA only after 80% duration. No invented offers.`;
+      const hardEn = `Return ONLY JSON schema: summary, scores 0-10, top3, strengths, retention_risks, hook_variants, cards (max 7).
+Rules: hook only 0:00-0:05; one issue one card; check ±5s; no fluff; concrete fix_steps; confidence high|medium|low.
+Language = output_language.`;
 
       const content = [
         {
@@ -466,7 +459,7 @@ app.post(
         try {
           completion = await openai.chat.completions.create({
             model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-            temperature: 0,
+            temperature: 0.3,
             max_tokens: 3200,
             response_format: { type: 'json_object' },
             messages: [
@@ -508,149 +501,140 @@ app.post(
         });
       }
 
-      let tips = Array.isArray(parsed.tips) ? parsed.tips.slice() : [];
-      const isRu = language === 'ru' || language === 'uz';
-      const L = isRu
-        ? { q: 'Цитата', fr: 'Кадр', pr: 'Проблема', wh: 'Почему', fx: 'Правка', sp: 'Реплика', os: 'Текст на экране' }
-        : { q: 'Quote', fr: 'Frame', pr: 'Problem', wh: 'Why', fx: 'Fix', sp: 'Spoken', os: 'On-screen' };
-      function formatFixAdvice(f) {
-        const parts = [];
-        if (f.quote) parts.push(L.q + ': «' + f.quote + '»');
-        const vis = f.frame_visual || f.frame || '';
-        if (vis) parts.push(L.fr + ': ' + vis);
-        if (f.problem) parts.push(L.pr + ': ' + f.problem);
-        if (f.why_it_kills_views) parts.push(L.wh + ': ' + f.why_it_kills_views);
-        if (f.fix_action) parts.push(L.fx + ': ' + f.fix_action);
-        if (f.rewrite_spoken) parts.push(L.sp + ': «' + f.rewrite_spoken + '»');
-        if (f.rewrite_on_screen) parts.push(L.os + ': «' + f.rewrite_on_screen + '»');
-        if (f.rewrite_exact) parts.push(L.fx + ': ' + f.rewrite_exact);
-        if (f.advice) return String(f.advice);
-        return parts.join('. ');
+      // ----- Normalize v4 schema -----
+      function parseTimeSec(t) {
+        if (typeof t === 'number' && Number.isFinite(t)) return t;
+        const str = String(t || '0');
+        const m = str.match(/(\d+):(\d+(?:\.\d+)?)/);
+        if (m) return Number(m[1]) * 60 + Number(m[2]);
+        const n = Number(str);
+        return Number.isFinite(n) ? n : 0;
       }
-      function localizeAdviceText(text) {
-        let t = String(text || '');
-        if (!isRu) return t;
-        t = t.replace(/\bQuote\s*:/gi, 'Цитата:')
-          .replace(/\bFrame\s*:/gi, 'Кадр:')
-          .replace(/\bProblem\s*:/gi, 'Проблема:')
-          .replace(/\bWhy(?:\s*it\s*kills\s*views)?\s*:/gi, 'Почему:')
-          .replace(/\bFix(?:_action)?\s*:/gi, 'Правка:')
-          .replace(/\bSpoken\s*:/gi, 'Реплика:')
-          .replace(/\bOn[- ]?screen\s*:/gi, 'Текст на экране:')
-          .replace(/\bRewrite\s*:/gi, 'Правка:')
-          .replace(/\s*\|\s*/g, '. ');
-        return t;
+      function formatClock(sec) {
+        sec = Math.max(0, Math.round(Number(sec) || 0));
+        const mm = Math.floor(sec / 60);
+        const ss = sec % 60;
+        return mm + ':' + String(ss).padStart(2, '0');
       }
-      // Prefer top_3_fixes merged into tips when tips thin
-      if (Array.isArray(parsed.top_3_fixes) && parsed.top_3_fixes.length) {
-        const fromFixes = parsed.top_3_fixes.map((f, idx) => {
-          const ts = String(f.timestamp || '0:00');
-          let sec = Number(f.t);
-          if (!Number.isFinite(sec)) {
-            const m = ts.match(/(\d+):(\d+)/);
-            sec = m ? (Number(m[1]) * 60 + Number(m[2])) : 0;
-          }
-          return {
-            t: sec,
-            priority: 'high',
-            severity: String(f.severity || f.key || 'hook').slice(0, 32),
-            title: String(f.problem || f.title || (isRu ? 'Правка' : 'Fix')).slice(0, 140),
-            advice: formatFixAdvice(f)
-          };
-        });
-        if (tips.length < 3) {
-          tips = fromFixes.concat(tips);
-        } else {
-          // ensure first 3 cover fixes
-          tips = fromFixes.concat(tips.filter((t, i) => i >= 0));
-        }
-      }
-      // Expand from scores reasons if still < 6
-      if (tips.length < 6 && parsed.scores && typeof parsed.scores === 'object') {
-        const orderKeys = ['hook', 'pacing', 'clarity', 'shareability', 'captions', 'audio', 'cta'];
-        for (const k of orderKeys) {
-          if (tips.length >= 8) break;
-          const sc = parsed.scores[k];
-          if (!sc || typeof sc !== 'object') continue;
-          const scoreN = Number(sc.score);
-          if (!Number.isFinite(scoreN) || scoreN >= 70) continue;
-          const already = tips.some((t) => String(t.severity || t.key || '') === k);
-          if (already) continue;
-          const tSec = Number(sc.frame_time);
-          tips.push({
-            t: Number.isFinite(tSec) ? tSec : 0,
-            priority: scoreN < 55 ? 'high' : 'mid',
-            severity: k,
-            title: (isRu ? ('Слабое место: ' + k) : ('Weak: ' + k)),
-            advice: formatFixAdvice({
-              quote: sc.quote,
-              frame_visual: sc.frame_visual,
-              problem: sc.reason || k,
-              why_it_kills_views: sc.reason,
-              fix_action: sc.reason
-            })
-          });
-        }
-      }
-      tips = tips.map((tip) => Object.assign({}, tip, {
-        title: localizeAdviceText(tip.title),
-        advice: localizeAdviceText(tip.advice)
-      }));
-      // Dedupe by rounded time + severity
-      const seenTip = new Set();
-      tips = tips.filter((tip) => {
-        const key = (Number(tip.t) || 0).toFixed(1) + '|' + String(tip.severity || '') + '|' + String(tip.title || '').slice(0, 40);
-        if (seenTip.has(key)) return false;
-        seenTip.add(key);
-        return true;
-      });
-      // Drop tips without grounded quote (v3)
-      tips = tips.filter((tip) => {
-        const adv = String(tip.advice || '');
-        if (/Quote:\s*«?речи нет»?/i.test(adv)) return false;
-        if (/Quote:\s*«?no speech»?/i.test(adv)) return false;
-        // require Quote: or Russian Quote
-        if (!/Quote\s*:/i.test(adv) && !/Цитата\s*:/i.test(adv)) {
-          // allow if title is very specific? no — grounded only
-          return adv.length > 80; // keep long structured tips even if model used different label
-        }
-        return true;
-      });
-      // Max 3 HIGH
-      let highCount = 0;
-      tips = tips.map((tip) => {
-        let p = String(tip.priority || 'mid');
-        if (p === 'high') {
-          highCount += 1;
-          if (highCount > 3) p = 'mid';
-        }
-        return Object.assign({}, tip, { priority: p });
-      });
-      const order = { high: 0, mid: 1, low: 2 };
-      const sorted = tips.slice().sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1));
 
-      // Weighted overall from scores object when present
-      let aiScore = Number(parsed.score != null ? parsed.score : parsed.overall_score);
-      const sc = parsed.scores || {};
-      const pick = (k) => {
-        const v = sc[k];
-        if (v == null) return null;
-        if (typeof v === 'number') return v;
-        if (typeof v === 'object' && v.score != null) return Number(v.score);
-        return null;
-      };
-      const weights = [
-        ['hook', 0.3], ['pacing', 0.25], ['clarity', 0.15], ['shareability', 0.15],
-        ['captions', 0.05], ['audio', 0.05], ['cta', 0.05]
-      ];
-      let wAcc = 0, wSum = 0;
-      for (const [k, w] of weights) {
-        const val = pick(k);
-        if (val == null || !Number.isFinite(val)) continue;
-        wAcc += Math.max(0, Math.min(100, val)) * w;
-        wSum += w;
+      // Critic pass (second call) — strip weak/contradictory cards
+      try {
+        const openai2 = client();
+        const critic = await openai2.chat.completions.create({
+          model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
+          temperature: 0.1,
+          max_tokens: 2500,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a strict QA editor for short-form video audits. Input: draft JSON audit + brief timeline facts. Remove or rewrite cards that: (1) ignore a fix already present within ±5s, (2) duplicate another card, (3) use wrong category for timestamp (hook only first 5s), (4) fail CapCut 1-5min concreteness test, (5) invent content. Keep max 7 cards. Preserve schema exactly. Output language same as draft. Return full corrected JSON only.'
+            },
+            {
+              role: 'user',
+              content:
+                'DURATION_SEC: ' + duration + '\nTRANSCRIPT: ' + JSON.stringify(transcriptArr.slice(0, 30)) +
+                '\nCUTS: ' + JSON.stringify((Array.isArray(motion.cuts) ? motion.cuts : []).slice(0, 20)) +
+                '\nDRAFT_JSON:\n' + JSON.stringify(parsed)
+            }
+          ]
+        });
+        const raw2 = critic.choices?.[0]?.message?.content || '';
+        if (raw2) {
+          try {
+            const p2 = JSON.parse(raw2);
+            if (p2 && (Array.isArray(p2.cards) || Array.isArray(p2.tips))) parsed = p2;
+          } catch (_) {}
+        }
+      } catch (critErr) {
+        console.warn('[analyze] critic pass skipped:', critErr.message);
       }
-      if (wSum >= 0.5) aiScore = Math.round(wAcc / wSum);
+
+      // Build cards from new schema or legacy
+      let cards = Array.isArray(parsed.cards) ? parsed.cards.slice() : [];
+      if (!cards.length && Array.isArray(parsed.top_3_fixes)) {
+        cards = parsed.top_3_fixes.map((f, i) => ({
+          id: 'c' + (i + 1),
+          time_start: f.timestamp || formatClock(f.t || 0),
+          time_end: f.timestamp || formatClock(f.t || 0),
+          category: f.severity || 'retention',
+          severity: i < 3 ? 'critical' : 'important',
+          title: String(f.problem || f.title || 'Правка').slice(0, 80),
+          problem: String(f.why_it_kills_views || f.problem || '').slice(0, 140),
+          fix_steps: [f.fix_action, f.rewrite_spoken, f.rewrite_on_screen].filter(Boolean).slice(0, 3),
+          example: f.rewrite_exact || f.rewrite_spoken || '',
+          impact: 'удержание',
+          effort_min: 3,
+          confidence: 'medium'
+        }));
+      }
+      // legacy tips → cards
+      if (!cards.length && Array.isArray(parsed.tips)) {
+        cards = parsed.tips.map((t, i) => ({
+          id: 'c' + (i + 1),
+          time_start: formatClock(t.t || 0),
+          time_end: formatClock(t.t || 0),
+          category: t.severity || t.key || 'retention',
+          severity: t.priority === 'high' ? 'critical' : (t.priority === 'low' ? 'polish' : 'important'),
+          title: String(t.title || 'Правка').slice(0, 80),
+          problem: String(t.advice || '').slice(0, 140),
+          fix_steps: [String(t.advice || '').slice(0, 200)],
+          example: '',
+          impact: '',
+          effort_min: 3,
+          confidence: 'medium'
+        }));
+      }
+
+      // Filter low confidence optionally keep medium+
+      cards = cards.filter((c) => String(c.confidence || 'medium') !== 'low');
+      // Sort severity
+      const sevOrder = { critical: 0, important: 1, polish: 2 };
+      cards.sort((a, b) => (sevOrder[a.severity] ?? 1) - (sevOrder[b.severity] ?? 1));
+      cards = cards.slice(0, 7).map((c, i) => {
+        const id = c.id || ('c' + (i + 1));
+        const t0 = parseTimeSec(c.time_start);
+        return {
+          id: String(id),
+          time_start: String(c.time_start || formatClock(t0)),
+          time_end: String(c.time_end || c.time_start || formatClock(t0)),
+          t: t0,
+          category: String(c.category || 'retention').slice(0, 24),
+          severity: ['critical', 'important', 'polish'].includes(c.severity) ? c.severity : 'important',
+          title: String(c.title || '').slice(0, 80),
+          problem: String(c.problem || '').slice(0, 160),
+          fix_steps: (Array.isArray(c.fix_steps) ? c.fix_steps : [c.fix_steps]).filter(Boolean).map((x) => String(x).slice(0, 240)).slice(0, 3),
+          example: String(c.example || '').slice(0, 240),
+          impact: String(c.impact || '').slice(0, 100),
+          effort_min: Math.max(1, Math.min(30, Number(c.effort_min) || 3)),
+          confidence: ['high', 'medium', 'low'].includes(c.confidence) ? c.confidence : 'medium'
+        };
+      });
+
+      // Map to legacy tips for old UI paths
+      const tips = cards.map((c) => ({
+        t: c.t,
+        priority: c.severity === 'critical' ? 'high' : (c.severity === 'polish' ? 'low' : 'mid'),
+        severity: c.category,
+        title: c.title,
+        advice: [c.problem].concat(c.fix_steps || []).concat(c.example ? ['Пример: ' + c.example] : []).filter(Boolean).join(' · ')
+      }));
+
+      // Scores 0-10 → also overall 0-100
+      const sc = parsed.scores || {};
+      const score10 = {
+        hook: Number(sc.hook),
+        retention: Number(sc.retention != null ? sc.retention : sc.pacing),
+        readability: Number(sc.readability != null ? sc.readability : sc.captions),
+        audio: Number(sc.audio),
+        cta: Number(sc.cta)
+      };
+      let aiScore = Number(parsed.score != null ? parsed.score : parsed.overall_score);
+      const s10vals = [score10.hook, score10.retention, score10.readability, score10.audio, score10.cta].filter((n) => Number.isFinite(n));
+      if (s10vals.length >= 3) {
+        const avg10 = s10vals.reduce((a, b) => a + b, 0) / s10vals.length;
+        aiScore = Math.round(avg10 * 10);
+      }
 
       let coinsLeft = null;
       let charged = 0;
@@ -661,28 +645,49 @@ app.post(
         coinsLeft = userOut ? userOut.coins : null;
         charged = chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0;
       }
-      const calcStr = parsed.calculation ? String(parsed.calculation).slice(0, 240) : '';
-      let overallComment = String(parsed.overall_comment || '');
-      // Keep calculation separate — do not pollute overall_comment with English "Calculation"
-      overallComment = overallComment
-        .replace(/\n?Calculation:\s*[^\n]+/gi, '')
-        .replace(/\n?Расчёт:\s*[^\n]+/gi, '')
-        .trim();
+
+      let overallComment = String(parsed.summary || parsed.overall_comment || '').trim();
+      overallComment = overallComment.replace(/\n?Calculation:\s*[^\n]+/gi, '').replace(/\n?Расчёт:\s*[^\n]+/gi, '').trim();
+
+      const top3 = Array.isArray(parsed.top3) ? parsed.top3.map(String).slice(0, 3) : cards.slice(0, 3).map((c) => c.id);
+      const strengths = Array.isArray(parsed.strengths) ? parsed.strengths.map((x) => String(x).slice(0, 200)).slice(0, 2) : [];
+      const retention_risks = Array.isArray(parsed.retention_risks)
+        ? parsed.retention_risks.slice(0, 3).map((r) => ({ time: String(r.time || ''), reason: String(r.reason || '').slice(0, 120) }))
+        : [];
+      const hook_variants = Array.isArray(parsed.hook_variants)
+        ? parsed.hook_variants.slice(0, 3).map((h) => ({
+            type: String(h.type || '').slice(0, 40),
+            spoken: String(h.spoken || '').slice(0, 160),
+            on_screen: String(h.on_screen || '').slice(0, 80)
+          }))
+        : [];
+
+      // Log for QA
+      try {
+        console.log('[analyze] cards=', cards.length, 'score=', aiScore, 'summary=', overallComment.slice(0, 80));
+      } catch (_) {}
+
       res.json({
         overall_comment: overallComment,
+        summary: overallComment,
         genre: (parsed.genre && String(parsed.genre).toLowerCase() !== 'unknown')
           ? parsed.genre
-          : (language === 'ru' ? 'экспертный talking-head / Reels' : (language === 'uz' ? 'ekspert talking-head' : 'expert talking-head')),
+          : (language === 'ru' ? 'short-form' : 'short-form'),
         score: Number.isFinite(aiScore) ? Math.max(0, Math.min(100, Math.round(aiScore))) : undefined,
-        calculation: calcStr || undefined,
-        scoresDetail: parsed.scores || undefined,
-        tips: sorted.map((tip) => ({
+        scores10: score10,
+        scores: score10,
+        top3,
+        strengths,
+        retention_risks,
+        hook_variants,
+        cards,
+        tips: tips.map((tip) => ({
           t: Number(tip.t) || 0,
           title: String(tip.title || '').slice(0, 140),
           advice: String(tip.advice || '').slice(0, 1600),
           text: [tip.title, tip.advice].filter(Boolean).join('. ').slice(0, 1700),
-          key: String(tip.severity || tip.key || 'pacing').slice(0, 32),
-          severity: String(tip.severity || 'pacing').slice(0, 32),
+          key: String(tip.severity || tip.key || 'retention').slice(0, 32),
+          severity: String(tip.severity || 'retention').slice(0, 32),
           priority: String(tip.priority || 'mid').slice(0, 8)
         })),
         engine: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
@@ -691,6 +696,7 @@ app.post(
         guest: !paidUser,
         user: userOut
       });
+
     } catch (err) {
       const msg = err?.message || String(err);
       console.error('[analyze] error:', msg);
@@ -2046,7 +2052,7 @@ app.post('/api/smm-plan', rateLimit('smm_plan', 12, 60 * 60 * 1000), async (req,
     if (!hasStudioAccess(user)) {
       return res.status(403).json({
         error: 'Studio plan required',
-        error_ru: 'SMM-план доступен только на подписке Studio ($24). Админ — без ограничений.',
+        error_ru: 'SMM-план доступен только на подписке Studio ($24).',
         code: 'STUDIO',
         needPlan: 'studio'
       });
