@@ -415,13 +415,11 @@ app.post(
       const systemRu = REELS_PROMPT_RU;
       const systemEn = REELS_PROMPT_EN;
 
-      const hardRu = `Верни ТОЛЬКО JSON схемы: summary, scores(hook/retention/readability/audio/cta 0-10), top3[], strengths[], retention_risks[], hook_variants[], cards[] (макс 7).
-Правила: hook только 0:00-0:05; одна проблема=одна карточка; проверь ±5с; без пустых фраз; fix_steps с глагола и параметрами; confidence high|medium|low.
-Язык всех строк = output_language.`;
+      const hardRu = `JSON схема: summary, scores 0-100 (audio может быть null), overall 0-100, top3, strengths, retention_risks (2-3), hook_variants (ровно 3 если hook<90), cards (5-8).
+Каждая карточка: why_it_matters, fix_steps (2-4), example (обяз. для hook/cta/captions/clarity), capcut_path, effort_min.
+Без английских заголовков. Без +X% роста. Конкретика CapCut.`;
 
-      const hardEn = `Return ONLY JSON schema: summary, scores 0-10, top3, strengths, retention_risks, hook_variants, cards (max 7).
-Rules: hook only 0:00-0:05; one issue one card; check ±5s; no fluff; concrete fix_steps; confidence high|medium|low.
-Language = output_language.`;
+      const hardEn = `JSON: summary, scores 0-100 (audio nullable), overall, top3, strengths, retention_risks (2-3), hook_variants (3 if hook<90), cards (5-8) with why_it_matters, fix_steps[2-4], example, capcut_path, effort_min. No fluff.`;
 
       const content = [
         {
@@ -560,15 +558,16 @@ Language = output_language.`;
           category: f.severity || 'retention',
           severity: i < 3 ? 'critical' : 'important',
           title: String(f.problem || f.title || 'Правка').slice(0, 80),
-          problem: String(f.why_it_kills_views || f.problem || '').slice(0, 140),
-          fix_steps: [f.fix_action, f.rewrite_spoken, f.rewrite_on_screen].filter(Boolean).slice(0, 3),
+          problem: String(f.why_it_kills_views || f.problem || '').slice(0, 220),
+          why_it_matters: String(f.why_it_kills_views || '').slice(0, 160),
+          fix_steps: [f.fix_action, f.rewrite_spoken, f.rewrite_on_screen].filter(Boolean).slice(0, 4),
           example: f.rewrite_exact || f.rewrite_spoken || '',
+          capcut_path: '',
           impact: 'удержание',
           effort_min: 3,
           confidence: 'medium'
         }));
       }
-      // legacy tips → cards
       if (!cards.length && Array.isArray(parsed.tips)) {
         cards = parsed.tips.map((t, i) => ({
           id: 'c' + (i + 1),
@@ -577,39 +576,114 @@ Language = output_language.`;
           category: t.severity || t.key || 'retention',
           severity: t.priority === 'high' ? 'critical' : (t.priority === 'low' ? 'polish' : 'important'),
           title: String(t.title || 'Правка').slice(0, 80),
-          problem: String(t.advice || '').slice(0, 140),
+          problem: String(t.advice || '').slice(0, 220),
+          why_it_matters: '',
           fix_steps: [String(t.advice || '').slice(0, 200)],
           example: '',
+          capcut_path: '',
           impact: '',
           effort_min: 3,
           confidence: 'medium'
         }));
       }
 
-      // Filter low confidence optionally keep medium+
-      cards = cards.filter((c) => String(c.confidence || 'medium') !== 'low');
-      // Sort severity
+      const hasAudioMetrics = !!(audio && (
+        audio.peak != null || audio.rms != null || audio.speech_clarity ||
+        audio.music_volume != null || audio.levels || audio.ebur128
+      ));
+
+      cards = cards.filter((c) => {
+        if (String(c.confidence || 'medium') === 'low') return false;
+        const cat = String(c.category || '');
+        if (!hasAudioMetrics && (cat === 'audio' || /шум|громкост|эхо|music|noise|volume|echo/i.test(String(c.title||'')+String(c.problem||'')))) {
+          return false;
+        }
+        return true;
+      });
+
       const sevOrder = { critical: 0, important: 1, polish: 2 };
       cards.sort((a, b) => (sevOrder[a.severity] ?? 1) - (sevOrder[b.severity] ?? 1));
-      cards = cards.slice(0, 7).map((c, i) => {
+      cards = cards.slice(0, 8).map((c, i) => {
         const id = c.id || ('c' + (i + 1));
         const t0 = parseTimeSec(c.time_start);
+        let steps = (Array.isArray(c.fix_steps) ? c.fix_steps : [c.fix_steps]).filter(Boolean).map((x) => String(x).slice(0, 200));
+        if (steps.length < 2 && c.problem) {
+          steps = steps.concat([
+            'Открой таймлайн на ' + formatClock(t0) + ' и внеси правку по сути проблемы.',
+            'Проверь результат на превью 3 секунды до и после точки.'
+          ]).slice(0, 4);
+        }
+        steps = steps.slice(0, 4);
+        while (steps.length < 2) steps.push('Уточни правку на таймкоде ' + formatClock(t0) + ' в CapCut.');
+        const cat = String(c.category || 'retention').slice(0, 24);
+        let example = String(c.example || '').slice(0, 280);
+        if (!example && ['hook', 'cta', 'captions', 'clarity'].includes(cat)) {
+          example = String(c.problem || '').slice(0, 160);
+        }
         return {
           id: String(id),
           time_start: String(c.time_start || formatClock(t0)),
           time_end: String(c.time_end || c.time_start || formatClock(t0)),
           t: t0,
-          category: String(c.category || 'retention').slice(0, 24),
+          category: cat,
           severity: ['critical', 'important', 'polish'].includes(c.severity) ? c.severity : 'important',
           title: String(c.title || '').slice(0, 80),
-          problem: String(c.problem || '').slice(0, 160),
-          fix_steps: (Array.isArray(c.fix_steps) ? c.fix_steps : [c.fix_steps]).filter(Boolean).map((x) => String(x).slice(0, 240)).slice(0, 3),
-          example: String(c.example || '').slice(0, 240),
+          problem: String(c.problem || '').slice(0, 220),
+          why_it_matters: String(c.why_it_matters || '').slice(0, 160),
+          fix_steps: steps,
+          example,
+          capcut_path: String(c.capcut_path || '').slice(0, 160),
           impact: String(c.impact || '').slice(0, 100),
           effort_min: Math.max(1, Math.min(30, Number(c.effort_min) || 3)),
           confidence: ['high', 'medium', 'low'].includes(c.confidence) ? c.confidence : 'medium'
         };
       });
+
+      // Scores 0-100 weighted
+      const sc = parsed.scores || {};
+      function as100(v) {
+        if (v == null || v === '') return null;
+        let n = Number(v);
+        if (!Number.isFinite(n)) return null;
+        if (n <= 10) n = n * 10; // model sometimes returns 0-10
+        return Math.max(0, Math.min(100, Math.round(n)));
+      }
+      let score100 = {
+        hook: as100(sc.hook),
+        retention: as100(sc.retention != null ? sc.retention : sc.pacing),
+        readability: as100(sc.readability != null ? sc.readability : sc.captions),
+        audio: hasAudioMetrics ? as100(sc.audio) : null,
+        cta: as100(sc.cta)
+      };
+      const weights = { hook: 0.30, retention: 0.25, readability: 0.15, cta: 0.15, audio: 0.15 };
+      let wSum = 0, acc = 0;
+      Object.keys(weights).forEach((k) => {
+        if (score100[k] == null || !Number.isFinite(score100[k])) return;
+        wSum += weights[k];
+        acc += score100[k] * weights[k];
+      });
+      let aiScore = Number(parsed.overall != null ? parsed.overall : parsed.score);
+      if (wSum > 0) aiScore = Math.round(acc / wSum);
+      if (!Number.isFinite(aiScore)) aiScore = 50;
+
+      let retention_risks = Array.isArray(parsed.retention_risks)
+        ? parsed.retention_risks.slice(0, 3).map((r) => ({ time: String(r.time || ''), reason: String(r.reason || '').slice(0, 120) }))
+        : [];
+      if (retention_risks.length < 2 && cards.length) {
+        cards.slice(0, 3).forEach((c) => {
+          if (retention_risks.length >= 3) return;
+          retention_risks.push({ time: c.time_start, reason: (c.title || c.problem || '').slice(0, 120) });
+        });
+      }
+
+      let hook_variants = Array.isArray(parsed.hook_variants)
+        ? parsed.hook_variants.slice(0, 3).map((h) => ({
+            type: String(h.type || '').slice(0, 40),
+            spoken: String(h.spoken || '').slice(0, 160),
+            on_screen: String(h.on_screen || '').slice(0, 80)
+          })).filter((h) => h.spoken || h.on_screen)
+        : [];
+      // If model returned empty variants but hook weak, leave empty for FE (don't invent)
 
       // Map to legacy tips for old UI paths
       const tips = cards.map((c) => ({
@@ -617,24 +691,9 @@ Language = output_language.`;
         priority: c.severity === 'critical' ? 'high' : (c.severity === 'polish' ? 'low' : 'mid'),
         severity: c.category,
         title: c.title,
-        advice: [c.problem].concat(c.fix_steps || []).concat(c.example ? ['Пример: ' + c.example] : []).filter(Boolean).join(' · ')
+        advice: [c.problem, c.why_it_matters].concat(c.fix_steps || []).filter(Boolean).join(' · ')
       }));
 
-      // Scores 0-10 → also overall 0-100
-      const sc = parsed.scores || {};
-      const score10 = {
-        hook: Number(sc.hook),
-        retention: Number(sc.retention != null ? sc.retention : sc.pacing),
-        readability: Number(sc.readability != null ? sc.readability : sc.captions),
-        audio: Number(sc.audio),
-        cta: Number(sc.cta)
-      };
-      let aiScore = Number(parsed.score != null ? parsed.score : parsed.overall_score);
-      const s10vals = [score10.hook, score10.retention, score10.readability, score10.audio, score10.cta].filter((n) => Number.isFinite(n));
-      if (s10vals.length >= 3) {
-        const avg10 = s10vals.reduce((a, b) => a + b, 0) / s10vals.length;
-        aiScore = Math.round(avg10 * 10);
-      }
 
       let coinsLeft = null;
       let charged = 0;
@@ -649,19 +708,6 @@ Language = output_language.`;
       let overallComment = String(parsed.summary || parsed.overall_comment || '').trim();
       overallComment = overallComment.replace(/\n?Calculation:\s*[^\n]+/gi, '').replace(/\n?Расчёт:\s*[^\n]+/gi, '').trim();
 
-      const top3 = Array.isArray(parsed.top3) ? parsed.top3.map(String).slice(0, 3) : cards.slice(0, 3).map((c) => c.id);
-      const strengths = Array.isArray(parsed.strengths) ? parsed.strengths.map((x) => String(x).slice(0, 200)).slice(0, 2) : [];
-      const retention_risks = Array.isArray(parsed.retention_risks)
-        ? parsed.retention_risks.slice(0, 3).map((r) => ({ time: String(r.time || ''), reason: String(r.reason || '').slice(0, 120) }))
-        : [];
-      const hook_variants = Array.isArray(parsed.hook_variants)
-        ? parsed.hook_variants.slice(0, 3).map((h) => ({
-            type: String(h.type || '').slice(0, 40),
-            spoken: String(h.spoken || '').slice(0, 160),
-            on_screen: String(h.on_screen || '').slice(0, 80)
-          }))
-        : [];
-
       // Log for QA
       try {
         console.log('[analyze] cards=', cards.length, 'score=', aiScore, 'summary=', overallComment.slice(0, 80));
@@ -674,10 +720,16 @@ Language = output_language.`;
           ? parsed.genre
           : (language === 'ru' ? 'short-form' : 'short-form'),
         score: Number.isFinite(aiScore) ? Math.max(0, Math.min(100, Math.round(aiScore))) : undefined,
-        scores10: score10,
-        scores: score10,
-        top3,
-        strengths,
+        scores10: score100,
+        scores: score100,
+        scores100: score100,
+        overall: aiScore,
+        top3: Array.isArray(parsed.top3) && parsed.top3.length
+          ? parsed.top3.map(String).slice(0, 3)
+          : cards.slice(0, 3).map((c) => c.id),
+        strengths: Array.isArray(parsed.strengths)
+          ? parsed.strengths.map((x) => String(x).slice(0, 200)).slice(0, 2)
+          : [],
         retention_risks,
         hook_variants,
         cards,

@@ -837,7 +837,29 @@
   .audit-mini i{font-style:normal;font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
   .top3-box{margin:10px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,59,92,0.35);background:rgba(255,59,92,0.07);}
   .top3-box b{display:block;margin-bottom:6px;}
-  .issue-card.v4{cursor:pointer;transition:border-color .2s;}
+  
+  .issue-card.v4{cursor:pointer;transition:border-color .2s;align-items:flex-start;}
+  .issue-card.v4 .issue-txt{display:block;color:var(--ink);font-size:15px;line-height:1.5;margin-top:6px;}
+  .issue-card.v4 .why-line{color:var(--muted);font-size:14px;line-height:1.5;margin-top:10px;}
+  .issue-card.v4 .block-label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;font-weight:600;}
+  .issue-card.v4 .issue-details{display:block;}
+  .issue-card.v4.collapsed .issue-details{display:none;}
+  .issue-card.v4.collapsed .issue-txt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);}
+  .fix-list{margin:0;padding:0;list-style:none;}
+  .fix-list li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px;line-height:1.5;color:var(--ink);}
+  .example-box{margin-top:4px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--line);font-size:14px;line-height:1.5;}
+  .capcut-line{margin-top:10px;font-size:13px;color:var(--muted);}
+  .capcut-line b{color:var(--ink);}
+  /* Fix white rectangle covering video preview */
+  #previewVideo, .analyzer-body video{
+    background:#000 !important;
+    width:100%;max-height:min(70vh,640px);object-fit:contain;
+  }
+  .analyzer-body > div{position:relative;background:#0a0a0f;}
+  .dropzone.has-file, .dropzone.previewing{background:transparent;}
+  .scan-side{pointer-events:none;}
+  .result-reach{display:none !important;}
+
   .issue-card.v4 .issue-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13px;}
   .issue-card.v4.open .issue-txt{-webkit-line-clamp:unset;overflow:visible;color:var(--ink);}
   .sev-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle;}
@@ -3551,8 +3573,10 @@
         time_end: c.time_end || '',
         title: c.title || '',
         problem: c.problem || '',
+        why_it_matters: c.why_it_matters || '',
         fix_steps: Array.isArray(c.fix_steps) ? c.fix_steps : [],
         example: c.example || '',
+        capcut_path: c.capcut_path || '',
         impact: c.impact || '',
         effort_min: c.effort_min || 3,
         confidence: c.confidence || 'medium',
@@ -3997,10 +4021,16 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         hero.className = 'audit-hero';
         var mini = '';
         if(s10){
-          var labels = {hook:'Хук',retention:'Удержание',readability:'Текст',audio:'Звук',cta:'CTA'};
+          var labels = {hook:'Хук',retention:'Удержание',readability:'Читаемость',audio:'Звук',cta:'CTA'};
           Object.keys(labels).forEach(function(k){
-            if(s10[k] == null || !isFinite(Number(s10[k]))) return;
-            mini += '<i>'+labels[k]+' '+Number(s10[k])+'/10</i>';
+            if(s10[k] == null || s10[k] === ''){
+              if(k === 'audio') mini += '<i>'+labels[k]+': нет данных</i>';
+              return;
+            }
+            if(!isFinite(Number(s10[k]))) return;
+            var n = Number(s10[k]);
+            if(n <= 10) n = Math.round(n * 10);
+            mini += '<i>'+labels[k]+' '+Math.round(n)+'/100</i>';
           });
         }
         var topHtml = '';
@@ -4032,7 +4062,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(aiPack && aiPack.retention_risks && aiPack.retention_risks.length){
           var lane = document.createElement('div');
           lane.className = 'risk-lane';
-          lane.innerHTML = '<span style="font-size:12px;color:var(--muted);width:100%">'+(LANG==='ru'?'Риски ухода':'Drop-off risks')+'</span>';
+          lane.innerHTML = '<span style="font-size:12px;color:var(--muted);width:100%">'+(LANG==='ru'||LANG==='uz'?'Риски ухода':'Drop-off risks')+'</span>';
           aiPack.retention_risks.forEach(function(r){
             var ch = document.createElement('button');
             ch.type = 'button';
@@ -4048,10 +4078,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           });
           issueList.appendChild(lane);
         }
-        if(aiPack && aiPack.hook_variants && aiPack.hook_variants.length){
+        if(aiPack && aiPack.hook_variants && aiPack.hook_variants.filter(function(h){return h && (h.spoken||h.on_screen);}).length){
+          aiPack.hook_variants = aiPack.hook_variants.filter(function(h){return h && (h.spoken||h.on_screen);});
           var hv = document.createElement('div');
           hv.className = 'hook-variants';
-          var hhtml = '<b>'+(LANG==='ru'?'Варианты хука':'Hook variants')+'</b>';
+          var hhtml = '<b>'+(LANG==='ru'||LANG==='uz'?'Варианты хука':'Hook variants')+'</b>';
           aiPack.hook_variants.forEach(function(h, i){
             hhtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px">'+
               '<span class="mono" style="color:var(--accent)">'+(h.type||'')+'</span>'+
@@ -4075,22 +4106,31 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
       var showAll = false;
       var maxCollapsed = 3;
-      function renderCard(iss){
+      function renderCard(iss, forceOpen){
         var el = document.createElement('div');
-        el.className = 'issue-card v4';
+        var sev = iss.severity || (iss.priority==='high'?'critical':'important');
+        var isOpen = !!forceOpen || sev === 'critical';
+        el.className = 'issue-card v4' + (isOpen ? '' : ' collapsed');
         var fr = iss.frame || nearestFrame(appState.frames, iss.t);
         var thumb = (fr && fr.url)
           ? '<img class="issue-thumb" src="'+fr.url+'" alt="frame">'
           : '<div class="issue-thumb" style="background:#111"></div>';
-        var sev = iss.severity || (iss.priority==='high'?'critical':'important');
         var steps = (iss.fix_steps && iss.fix_steps.length) ? iss.fix_steps : [];
+        if(steps.length < 2 && (iss.problem || iss.text)){
+          steps = [iss.problem || iss.text, (LANG==='ru'?'Проверь правку на превью ±3 с от точки.':'Preview ±3s around the point.')];
+        }
         var stepsHtml = steps.map(function(st, idx){
           return '<li><input type="checkbox" data-step="'+idx+'"><span>'+escapeHtmlAi(st)+'</span></li>';
         }).join('');
-        var details = '<div class="issue-details" style="display:none;margin-top:8px">'+
+        var details = '<div class="issue-details">'+
+          '<div class="block-label">'+(LANG==='ru'?'Что сделать':'What to do')+'</div>'+
           (stepsHtml ? ('<ul class="fix-list">'+stepsHtml+'</ul>') : '')+
-          (iss.example ? ('<div class="example-box"><b>'+(LANG==='ru'?'Пример':'Example')+':</b> '+escapeHtmlAi(iss.example)+
-            ' <button type="button" data-copy-ex="1" style="margin-left:8px;font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>') : '')+
+          (iss.example ? (
+            '<div class="block-label">'+(LANG==='ru'?'Пример':'Example')+'</div>'+
+            '<div class="example-box">'+escapeHtmlAi(iss.example)+
+            ' <button type="button" data-copy-ex="1" style="margin-left:8px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>'
+          ) : '')+
+          (iss.capcut_path ? ('<div class="capcut-line"><b>'+(LANG==='ru'?'Где в CapCut: ':'In CapCut: ')+'</b>'+escapeHtmlAi(iss.capcut_path)+'</div>') : '')+
           '<div class="card-actions">'+
           '<button type="button" data-done="1">'+(LANG==='ru'?'Отметить сделанным':'Mark done')+'</button>'+
           '<button type="button" data-copy-steps="1">'+(LANG==='ru'?'Копировать шаги':'Copy steps')+'</button>'+
@@ -4098,10 +4138,14 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         el.innerHTML = thumb +
           '<div class="issue-body">'+
           '<div class="issue-t mono"><span class="sev-dot sev-'+sev+'"></span>'+
-          '<button type="button" class="time-jump" style="all:unset;cursor:pointer;color:var(--accent)">'+formatTime(iss.t)+'</button>'+
-          ' · '+(iss.key||iss.category||'')+'</div>'+
-          '<div style="font-weight:650;margin-top:4px">'+escapeHtmlAi(iss.title || (iss.text||'').slice(0,60))+'</div>'+
+          '<button type="button" class="time-jump" style="all:unset;cursor:pointer;color:var(--accent);font-weight:600">'+formatTime(iss.t)+'</button>'+
+          ' · '+(iss.key||iss.category||'')+
+          (iss.effort_min ? (' · ~'+iss.effort_min+' '+(LANG==='ru'?'мин':'min')) : '')+
+          '</div>'+
+          '<div style="font-weight:700;font-size:16px;margin-top:6px;line-height:1.35">'+escapeHtmlAi(iss.title || (iss.text||'').slice(0,70))+'</div>'+
+          '<div class="block-label" style="margin-top:12px">'+(LANG==='ru'?'Что не так':'What is wrong')+'</div>'+
           '<div class="issue-txt">'+escapeHtmlAi(iss.problem || iss.text || '')+'</div>'+
+          (iss.why_it_matters ? ('<div class="why-line">'+escapeHtmlAi(iss.why_it_matters)+'</div>') : '')+
           (iss.impact ? ('<span class="impact-chip">'+escapeHtmlAi(iss.impact)+'</span>') : '')+
           details+
           '</div>';
@@ -4123,21 +4167,24 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
             }
             return;
           }
-          if(t && (t.classList.contains('time-jump') || t.closest && t.closest('.time-jump'))){
+          if(t && (t.classList.contains('time-jump') || (t.closest && t.closest('.time-jump')))){
             try{ previewVideo.currentTime = iss.t||0; previewVideo.play(); }catch(e){}
             return;
           }
-          var det = el.querySelector('.issue-details');
-          var open = el.classList.toggle('open');
-          if(det) det.style.display = open ? 'block' : 'none';
+          if(!forceOpen){
+            el.classList.toggle('collapsed');
+          }
           try{ previewVideo.currentTime = iss.t||0; }catch(e){}
         });
         return el;
       }
+      var topIds = {};
+      if(aiPack && aiPack.top3){ aiPack.top3.forEach(function(id){ topIds[id]=1; }); }
       var hidden = [];
       issues.forEach(function(iss, idx){
         if(!showAll && idx >= maxCollapsed){ hidden.push(iss); return; }
-        issueList.appendChild(renderCard(iss));
+        var open = idx < 3 || !!(iss.id && topIds[iss.id]) || iss.severity === 'critical';
+        issueList.appendChild(renderCard(iss, open));
       });
       if(hidden.length){
         var more = document.createElement('button');
@@ -4146,7 +4193,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         more.style.cssText = 'margin:10px 0;width:100%;padding:12px;border-radius:12px;cursor:pointer;';
         more.textContent = (LANG==='ru'?'Показать ещё ':'Show more ') + hidden.length;
         more.addEventListener('click', function(){
-          hidden.forEach(function(iss){ issueList.insertBefore(renderCard(iss), more); });
+          hidden.forEach(function(iss){ issueList.insertBefore(renderCard(iss, false), more); });
           more.remove();
         });
         issueList.appendChild(more);
@@ -4217,7 +4264,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     try {
       var rt = I18N[LANG] && I18N[LANG].reach_template;
       if(typeof rt === 'function')
-        document.getElementById('resultReach').innerHTML = rt(String(lowPct), String(highPct));
+        var rr=document.getElementById('resultReach'); if(rr){ rr.style.display='none'; rr.innerHTML=''; }
     } catch(e){}
 
     var scoreEl = document.getElementById('resultScore');
