@@ -40,7 +40,7 @@
   *{box-sizing:border-box;}
   button{font-family:inherit;background:none;border:none;padding:0;margin:0;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;}
   html{scroll-behavior:smooth;}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);min-height:100%;}
+  html,body{margin:0;padding:0;background:#07070a;color:var(--ink);min-height:100%;}
   body{
     font-family:'Inter',system-ui,sans-serif;
     font-size:16px;
@@ -72,11 +72,67 @@
     pointer-events:none;z-index:1;
     opacity:1;
   }
-  /* Tool pages must stay above particle field */
-  #page-smm.is-active, #page-scripts.is-active,
-  #analyzer, #account-audit, #pricing {
+
+  /* ===== Global ambient background (all pages) ===== */
+  #site-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 12% -10%, rgba(255,59,92,0.16), transparent 55%),
+      radial-gradient(900px 600px at 95% 15%, rgba(99,102,241,0.12), transparent 50%),
+      radial-gradient(800px 500px at 50% 110%, rgba(255,59,92,0.08), transparent 55%),
+      linear-gradient(180deg, #07070a 0%, #0a0a0d 40%, #0c0c12 100%);
+  }
+  #site-bg .orb{
+    position:absolute;border-radius:50%;filter:blur(60px);opacity:0.55;
+    animation:orbFloat 18s ease-in-out infinite alternate;
+  }
+  #site-bg .orb.a{width:420px;height:420px;left:-80px;top:10%;background:rgba(255,59,92,0.18);}
+  #site-bg .orb.b{width:360px;height:360px;right:-60px;top:35%;background:rgba(80,120,255,0.14);animation-delay:-6s;}
+  #site-bg .orb.c{width:300px;height:300px;left:35%;bottom:-80px;background:rgba(255,120,160,0.10);animation-delay:-11s;}
+  #site-bg .grid{
+    position:absolute;inset:0;opacity:0.04;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  }
+  @keyframes orbFloat{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(30px,-24px) scale(1.06);}
+  }
+  body > *:not(#site-bg):not(#trail-canvas):not(#cursor-dot):not(#cursor-ring){position:relative;z-index:2;}
+  #trail-canvas{z-index:1 !important;opacity:0.55;}
+
+  /* Page transitions */
+  .page-view{
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1);
+    will-change:opacity,transform;
+  }
+  .page-view.is-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .page-view.is-leaving{
+    opacity:0;
+    transform:translateY(-10px);
+    pointer-events:none;
+  }
+  .app-page{display:none;min-height:70vh;padding-bottom:80px;position:relative;z-index:5;}
+  .app-page.is-active{display:block;}
+  #analyzer, #account-audit, #pricing, #page-scripts, #page-smm{
     position:relative;z-index:5;
   }
+  @media (prefers-reduced-motion:reduce){
+    .page-view, .page-view.is-visible, .page-view.is-leaving{
+      transition:none !important; transform:none !important;
+    }
+    #site-bg .orb{animation:none;}
+  }
+
   @media (hover:none),(pointer:coarse){
     #trail-canvas{display:none!important;}
   }
@@ -881,6 +937,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+<div id="site-bg" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grid"></div></div>
 <canvas id="trail-canvas" aria-hidden="true"></canvas>
 <div class="modal-backdrop" id="authModal">
   <div class="modal-card" style="max-width:420px;width:92%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;">
@@ -1331,42 +1388,54 @@
 
 <section class="wrap app-page" id="page-smm" data-page-panel="smm" style="padding-top:100px;">
   <div class="section-head">
-    <span class="kicker reveal">Studio</span>
-    <h2 class="reveal" data-i18n="smm_h2">SMM-план</h2>
-    <p class="reveal" data-i18n="smm_p" style="color:var(--muted);max-width:640px;margin-top:10px;">Стратегия, контент-календарь, Reels, Stories и система обложек. Только на подписке Studio.</p>
+    <span class="kicker reveal">Studio + превью</span>
+    <h2 class="reveal">SMM-план</h2>
+    <p class="reveal" style="color:var(--muted);max-width:640px;margin-top:10px;">Не «идеи на месяц», а дни «бери и снимай»: хук, сцены, что снять, текст на экране, CTA. Превью 3 дня — бесплатно. Полный план 7/14/30 — Studio.</p>
   </div>
-  <div id="smmStudioGate" class="login-warn" style="display:none;margin:16px 0;">SMM-план доступен на тарифе Studio ($24). </div>
+  <div id="smmStudioGate" class="login-warn" style="display:none;margin:16px 0;"></div>
   <div class="analyzer-shell reveal" style="margin-top:18px;">
     <div class="analyzer-panel">
       <div id="smmForm" style="display:grid;gap:12px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <label style="display:block;font-size:12px;color:var(--muted);">Бизнес / бренд<br><input id="smmBiz" placeholder="Название" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-          <label style="display:block;font-size:12px;color:var(--muted);">Ниша<br><input id="smmNiche" placeholder="IELTS, фитнес…" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
+          <label style="display:block;font-size:12px;color:var(--muted);">Ниша *<br><input id="smmNiche" placeholder="Учебный центр, кофейня, фитнес…" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
+          <label style="display:block;font-size:12px;color:var(--muted);">Продукт / услуга *<br><input id="smmProducts" placeholder="Что продаёте" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
         </div>
-        <label style="display:block;font-size:12px;color:var(--muted);">Продукты / услуги<br><textarea id="smmProducts" rows="2" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></textarea></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">USP<br><input id="smmUsp" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Целевая аудитория<br><textarea id="smmAudience" rows="2" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></textarea></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-          <label style="display:block;font-size:12px;color:var(--muted);">Гео<br><input id="smmGeo" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-          <label style="display:block;font-size:12px;color:var(--muted);">Платформы<br><input id="smmPlatforms" value="Instagram" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-          <label style="display:block;font-size:12px;color:var(--muted);">Период<br>
+        <label style="display:block;font-size:12px;color:var(--muted);">Аудитория *<br><input id="smmAudience" placeholder="Кто клиент: возраст, роль, город" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <label style="display:block;font-size:12px;color:var(--muted);">Цель *<br>
+            <select id="smmGoals" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+              <option value="заявки и лиды">Заявки / лиды</option>
+              <option value="подписчики и охват">Подписчики / охват</option>
+              <option value="продажи">Продажи</option>
+              <option value="доверие и экспертность">Доверие / экспертность</option>
+            </select>
+          </label>
+          <label style="display:block;font-size:12px;color:var(--muted);">Период *<br>
             <select id="smmDays" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
               <option value="7">7 дней</option>
               <option value="14" selected>14 дней</option>
               <option value="30">30 дней</option>
-              <option value="60">60 дней</option>
-              <option value="90">90 дней</option>
             </select>
           </label>
         </div>
-        <label style="display:block;font-size:12px;color:var(--muted);">Цели SMM<br><input id="smmGoals" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Конкуренты<br><input id="smmComp" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Тон бренда<br><input id="smmTone" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Ресурсы<br><input id="smmRes" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Дополнительно<br><textarea id="smmExtra" rows="2" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></textarea></label>
-        <label style="display:block;font-size:12px;color:var(--muted);">Кадр/видео для обложки (опционально)<br><input type="file" id="smmCoverFile" accept="image/*,video/*" style="width:100%;margin-top:6px;color:var(--muted);"></label>
+        <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);">
+          <summary style="cursor:pointer;color:var(--ink);">Дополнительно (необязательно)</summary>
+          <div style="display:grid;gap:10px;margin-top:12px;">
+            <input id="smmBiz" placeholder="Название бренда" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <input id="smmGeo" placeholder="Город / район (напр. Ташкент)" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <input id="smmUsp" placeholder="Чем отличаетесь" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <input id="smmComp" placeholder="Конкуренты" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <input id="smmTone" placeholder="Тон: экспертный, тёплый…" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <input id="smmIg" placeholder="@instagram (если есть)" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
+            <textarea id="smmExtra" rows="2" placeholder="Язык контента, ближайший набор, ограничения…" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></textarea>
+            <label style="font-size:12px;">Кадр для обложки<br><input type="file" id="smmCoverFile" accept="image/*,video/*" style="margin-top:6px;color:var(--muted);"></label>
+          </div>
+        </details>
         <p id="smmStatus" style="color:var(--muted);font-size:13px;min-height:18px;"></p>
-        <button type="button" class="btn-primary magnetic" id="smmRunBtn" style="border:none;padding:14px 18px;cursor:pointer;">Собрать SMM-план</button>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn-ghost magnetic" id="smmPreviewBtn" style="padding:14px 18px;cursor:pointer;border:1px solid var(--line);border-radius:12px;">Бесплатное превью · 3 дня</button>
+          <button type="button" class="btn-primary magnetic" id="smmRunBtn" style="border:none;padding:14px 18px;cursor:pointer;">Полный план (Studio)</button>
+        </div>
       </div>
       <div id="smmResult" style="display:none;margin-top:28px;"></div>
     </div>
@@ -5074,10 +5143,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   })();
 
   /* ===== Multi-page router ===== */
+  var __pageAnimTimer = null;
+  var __currentPageName = '';
   function showAppPage(name){
     name = name || 'home';
     if(name === 'analyzer') name = 'analyze';
     if(name === 'account-audit') name = 'account';
+    if(name === __currentPageName) return;
     var toolIds = {
       analyze: 'analyzer',
       account: 'account-audit',
@@ -5086,46 +5158,130 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       smm: 'page-smm'
     };
     var isTool = !!toolIds[name];
-    // Tool panels
-    Object.keys(toolIds).forEach(function(key){
-      var el = document.getElementById(toolIds[key]);
-      if(!el) return;
-      var on = isTool && name === key;
-      // app-page sections use CSS display:none unless .is-active
-      if(el.classList.contains('app-page')){
-        el.classList.toggle('is-active', on);
-        el.style.display = on ? 'block' : 'none';
-      } else {
-        el.style.display = on ? '' : 'none';
-      }
-    });
-    // Marketing / home sections: everything that is not a tool panel or modal
-    document.querySelectorAll('body > section, main > section, body > footer, body > .hero').forEach(function(sec){
-      var id = sec.id || '';
-      if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
-      if(id === 'authModal' || (sec.classList && sec.classList.contains('modal-backdrop'))) return;
-      sec.style.display = isTool ? 'none' : '';
-    });
-    // Also sections nested in body without being direct tool
-    document.querySelectorAll('section.wrap').forEach(function(sec){
-      var id = sec.id || '';
-      if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
-      if(isTool) sec.style.display = 'none';
-      else if(sec.style.display === 'none' && !toolIds[name]) sec.style.display = '';
-    });
-    try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(e){ window.scrollTo(0,0); }
-    document.querySelectorAll('a[data-page]').forEach(function(a){
-      var on = a.getAttribute('data-page') === name || (name==='home' && a.getAttribute('data-page')==='home');
-      a.style.opacity = on ? '1' : '0.75';
-      a.style.fontWeight = on ? '600' : '400';
-    });
-    if(name === 'analyze'){
-      setTimeout(function(){
-        var dz = document.getElementById('dropzone') || document.querySelector('#analyzer .dropzone');
-        if(dz) try{ dz.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
-      }, 80);
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+
+    function collectHomeSections(){
+      var list = [];
+      document.querySelectorAll('body > section, main > section, body > footer, body > .hero, section.wrap').forEach(function(sec){
+        var id = sec.id || '';
+        if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
+        if(id === 'authModal' || (sec.classList && sec.classList.contains('modal-backdrop'))) return;
+        if(list.indexOf(sec) === -1) list.push(sec);
+      });
+      return list;
     }
-    syncLoginWarnings();
+
+    function setToolVisibility(showName){
+      Object.keys(toolIds).forEach(function(key){
+        var el = document.getElementById(toolIds[key]);
+        if(!el) return;
+        var on = !!showName && showName === key;
+        if(el.classList.contains('app-page')){
+          el.classList.toggle('is-active', on);
+        }
+        if(!on){
+          el.classList.remove('is-visible','is-leaving','page-view');
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    function revealEl(el){
+      if(!el) return;
+      el.style.display = el.classList.contains('app-page') ? 'block' : '';
+      if(el.classList.contains('app-page')) el.classList.add('is-active');
+      el.classList.add('page-view');
+      el.classList.remove('is-leaving','is-visible');
+      // force reflow
+      void el.offsetWidth;
+      requestAnimationFrame(function(){ el.classList.add('is-visible'); });
+    }
+
+    function hideEl(el, cb){
+      if(!el){ if(cb) cb(); return; }
+      el.classList.add('page-view');
+      el.classList.remove('is-visible');
+      el.classList.add('is-leaving');
+      var done = false;
+      function finish(){
+        if(done) return; done = true;
+        el.classList.remove('is-leaving','is-visible','page-view');
+        el.style.display = 'none';
+        if(el.classList.contains('app-page')) el.classList.remove('is-active');
+        if(cb) cb();
+      }
+      if(reduce){ finish(); return; }
+      setTimeout(finish, 420);
+    }
+
+    if(__pageAnimTimer){ clearTimeout(__pageAnimTimer); __pageAnimTimer = null; }
+
+    // Leaving current
+    var leaving = [];
+    if(__currentPageName && toolIds[__currentPageName]){
+      var leaveTool = document.getElementById(toolIds[__currentPageName]);
+      if(leaveTool && leaveTool.style.display !== 'none') leaving.push(leaveTool);
+    } else if(!__currentPageName || __currentPageName === 'home'){
+      collectHomeSections().forEach(function(sec){
+        if(sec.style.display !== 'none') leaving.push(sec);
+      });
+    }
+
+    function enterNew(){
+      __currentPageName = name;
+      // Hide all tools first
+      setToolVisibility(null);
+      if(isTool){
+        // hide home sections instantly under tool
+        collectHomeSections().forEach(function(sec){ sec.style.display = 'none'; sec.classList.remove('is-visible','is-leaving','page-view'); });
+        var el = document.getElementById(toolIds[name]);
+        revealEl(el);
+      } else {
+        // home
+        Object.keys(toolIds).forEach(function(key){
+          var el = document.getElementById(toolIds[key]);
+          if(!el) return;
+          el.style.display = 'none';
+          el.classList.remove('is-active','is-visible','is-leaving','page-view');
+        });
+        collectHomeSections().forEach(function(sec){
+          sec.style.display = '';
+          revealEl(sec);
+        });
+      }
+      try{ window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }catch(e){ window.scrollTo(0,0); }
+      document.querySelectorAll('a[data-page]').forEach(function(a){
+        var on = a.getAttribute('data-page') === name || (name==='home' && a.getAttribute('data-page')==='home');
+        a.style.opacity = on ? '1' : '0.75';
+        a.style.fontWeight = on ? '600' : '400';
+      });
+      if(name === 'analyze'){
+        setTimeout(function(){
+          var dz = document.getElementById('dropzone') || document.querySelector('#analyzer .dropzone');
+          if(dz) try{ dz.scrollIntoView({ behavior: reduce?'auto':'smooth', block:'center' }); }catch(e){}
+        }, 280);
+      }
+      syncLoginWarnings();
+    }
+
+    if(!leaving.length || reduce){
+      leaving.forEach(function(el){
+        el.style.display = 'none';
+        el.classList.remove('is-visible','is-leaving','page-view');
+        if(el.classList.contains('app-page')) el.classList.remove('is-active');
+      });
+      enterNew();
+      return;
+    }
+
+    var pending = leaving.length;
+    leaving.forEach(function(el){
+      hideEl(el, function(){
+        pending -= 1;
+        if(pending <= 0) enterNew();
+      });
+    });
   }
   function currentPageFromHash(){
     var h = (location.hash || '#home').replace(/^#/, '').split('?')[0];
@@ -5191,88 +5347,86 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   syncLoginWarnings();
 
   
-  /* ===== SMM Plan (Studio) ===== */
+  
+  /* ===== SMM Plan (Studio + free 3-day preview) ===== */
   (function(){
     var btn = document.getElementById('smmRunBtn');
-    if(!btn) return;
+    var btnPrev = document.getElementById('smmPreviewBtn');
+    if(!btn && !btnPrev) return;
     function fileToDataUrl(file){
-      return new Promise(function(resolve, reject){
+      return new Promise(function(resolve){
         if(!file) return resolve('');
         if(file.type && file.type.indexOf('video') === 0){
-          // grab middle frame
           var url = URL.createObjectURL(file);
           var v = document.createElement('video');
           v.preload = 'auto'; v.muted = true; v.src = url;
-          v.addEventListener('loadeddata', function(){
-            try {
-              v.currentTime = Math.min(1, (v.duration || 2) * 0.3);
-            } catch(e){ resolve(''); }
-          });
+          v.addEventListener('loadeddata', function(){ try{ v.currentTime = Math.min(1,(v.duration||2)*0.3);}catch(e){ resolve(''); }});
           v.addEventListener('seeked', function(){
-            try {
-              var c = document.createElement('canvas');
-              c.width = 512; c.height = Math.round(512 * (v.videoHeight||9)/(v.videoWidth||16));
-              c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-              var d = c.toDataURL('image/jpeg', 0.7);
-              URL.revokeObjectURL(url);
-              resolve(d);
-            } catch(e){ resolve(''); }
+            try{
+              var c=document.createElement('canvas');
+              c.width=512; c.height=Math.round(512*(v.videoHeight||9)/(v.videoWidth||16));
+              c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+              var d=c.toDataURL('image/jpeg',0.7); URL.revokeObjectURL(url); resolve(d);
+            }catch(e){ resolve(''); }
           });
           v.addEventListener('error', function(){ resolve(''); });
           return;
         }
-        var r = new FileReader();
-        r.onload = function(){ resolve(String(r.result||'')); };
-        r.onerror = function(){ resolve(''); };
-        r.readAsDataURL(file);
+        var r=new FileReader(); r.onload=function(){ resolve(String(r.result||'')); }; r.onerror=function(){ resolve(''); }; r.readAsDataURL(file);
       });
     }
-    function esc(t){ return String(t||'').replace(/[&<>]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]; }); }
-    function renderPlan(plan){
+    function esc(t){ return String(t||'').replace(/[&<>]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c];}); }
+    function renderPlan(plan, meta){
       var box = document.getElementById('smmResult');
       if(!box || !plan) return;
+      meta = meta || {};
       var cal = Array.isArray(plan.calendar) ? plan.calendar : [];
       var html = '';
-      html += '<div class="strong-title">' + esc(plan.title || 'SMM-план') + '</div>';
-      html += '<p style="color:var(--muted);line-height:1.55">' + esc(plan.positioning || '') + '</p>';
-      if(plan.usp) html += '<p><b>USP:</b> ' + esc(plan.usp) + '</p>';
-      if(plan.tone_of_voice) html += '<p><b>Tone:</b> ' + esc((plan.tone_of_voice||[]).join(', ')) + '</p>';
-      if(plan.strategy){
-        html += '<h3 style="margin:18px 0 8px">Стратегия</h3><ul class="strong-list">';
-        (plan.strategy.goals||[]).forEach(function(g){ html += '<li>'+esc(g)+'</li>'; });
-        html += '</ul>';
-        if(plan.strategy.pillars && plan.strategy.pillars.length){
-          html += '<p style="margin-top:10px"><b>Рубрики:</b> ' + esc(plan.strategy.pillars.map(function(p){ return (p.name||'')+' '+(p.share_percent?('('+p.share_percent+'%)'):''); }).join(' · ')) + '</p>';
-        }
+      html += '<div class="strong-title">'+esc(plan.title || 'SMM-план')+'</div>';
+      if(meta.preview){
+        html += '<p style="color:var(--accent);font-size:13px;margin:8px 0 12px">Превью: показаны 3 дня. Полный план на 7/14/30 — в Studio.</p>';
       }
-      html += '<h3 style="margin:22px 0 10px">Контент-календарь</h3>';
-      html += '<div style="display:flex;flex-direction:column;gap:10px">';
+      html += '<p style="color:var(--muted);line-height:1.55">'+esc(plan.positioning || '')+'</p>';
+      if(plan.strategy && plan.strategy.local_notes){
+        html += '<p style="font-size:13px;color:var(--muted);margin-top:8px"><b style="color:var(--ink)">Локально:</b> '+esc(plan.strategy.local_notes)+'</p>';
+      }
+      html += '<h3 style="margin:22px 0 10px">Календарь «бери и снимай»</h3>';
+      html += '<div style="display:flex;flex-direction:column;gap:12px">';
       cal.forEach(function(row){
-        html += '<div style="border:1px solid rgba(255,59,92,0.25);border-radius:14px;padding:12px 14px;background:rgba(255,59,92,0.04)">';
-        html += '<div class="mono" style="font-size:11px;color:var(--muted)">' + esc(row.date_label || ('Day '+row.day)) + ' · ' + esc(row.format||'') + ' · ' + esc(row.pillar||'') + '</div>';
-        html += '<div style="font-weight:600;margin-top:4px">' + esc(row.topic||'') + '</div>';
-        html += '<div style="color:var(--muted);font-size:13px;margin-top:6px"><b>Hook:</b> ' + esc(row.hook||'') + '</div>';
-        html += '<div style="color:var(--muted);font-size:13px;margin-top:4px">' + esc(row.outline||'') + '</div>';
-        html += '<div style="color:var(--accent);font-size:12px;margin-top:6px">CTA: ' + esc(row.cta||'') + '</div>';
+        html += '<div style="border:1px solid rgba(255,59,92,0.28);border-radius:16px;padding:14px 16px;background:rgba(255,59,92,0.04)">';
+        html += '<div class="mono" style="font-size:11px;color:var(--muted)">'+esc(row.date_label||('День '+row.day))+' · '+esc(row.format||'')+' · '+esc(row.goal||'')+(row.difficulty?(' · '+esc(row.difficulty)):'')+'</div>';
+        html += '<div style="font-weight:700;font-size:16px;margin-top:6px">'+esc(row.topic||'')+'</div>';
+        if(row.hook_spoken || row.hook){
+          html += '<div style="margin-top:10px;font-size:14px;line-height:1.5"><b>Хук (голос):</b> «'+esc(row.hook_spoken||row.hook)+'»</div>';
+        }
+        if(row.hook_on_screen){
+          html += '<div style="font-size:14px;color:var(--muted)"><b style="color:var(--ink)">На экране:</b> «'+esc(row.hook_on_screen)+'»</div>';
+        }
+        if(row.scenes && row.scenes.length){
+          html += '<div style="margin-top:10px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">Сцены:</b><br>'+row.scenes.map(function(x){return '• '+esc(x);}).join('<br>')+'</div>';
+        } else if(row.outline || row.spoken_full){
+          html += '<div style="margin-top:10px;font-size:13px;color:var(--muted)">'+esc(row.spoken_full||row.outline)+'</div>';
+        }
+        if(row.shot_list && row.shot_list.length){
+          html += '<div style="margin-top:10px;font-size:13px"><b>Что снять:</b> '+esc(row.shot_list.join(' · '))+'</div>';
+        }
+        if(row.on_screen_texts && row.on_screen_texts.length){
+          html += '<div style="margin-top:6px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">Тексты:</b> '+esc(row.on_screen_texts.join(' | '))+'</div>';
+        }
+        if(row.cta){
+          html += '<div style="margin-top:8px;color:var(--accent);font-size:13px"><b>CTA:</b> '+esc(row.cta)+'</div>';
+        }
+        if(row.why_this_day || row.notes){
+          html += '<div style="margin-top:6px;font-size:12px;color:var(--muted)">'+esc(row.why_this_day||row.notes)+'</div>';
+        }
         html += '</div>';
       });
       html += '</div>';
-      if(plan.reels_concepts && plan.reels_concepts.length){
-        html += '<h3 style="margin:22px 0 10px">Reels-концепты</h3>';
-        plan.reels_concepts.forEach(function(r,i){
-          html += '<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px">';
-          html += '<b>'+(i+1)+'. '+esc(r.title||'')+'</b>';
-          html += '<div style="color:var(--muted);font-size:13px;margin-top:6px"><b>Hook:</b> '+esc(r.hook||'')+'</div>';
-          html += '<div style="color:var(--muted);font-size:13px;margin-top:4px">'+esc(r.spoken||'')+'</div>';
-          html += '</div>';
-        });
-      }
-      if(plan.cover_system){
-        html += '<h3 style="margin:22px 0 10px">Система обложек</h3>';
-        html += '<p style="color:var(--muted);font-size:13px">Палитра: ' + esc((plan.cover_system.palette||[]).join(', ')) + ' · ' + esc(plan.cover_system.fonts_mood||'') + '</p>';
-        (plan.cover_system.concepts||[]).forEach(function(c){
-          html += '<div style="margin-top:8px;padding:10px 12px;border-left:3px solid var(--accent)"><b>'+esc(c.name||'')+'</b> — «'+esc(c.headline_max_5_words||'')+'». '+esc(c.composition||'')+'</div>';
-        });
+      if(meta.preview){
+        html += '<div style="margin-top:18px;padding:14px;border-radius:14px;border:1px dashed rgba(255,59,92,0.45);text-align:center">'+
+          '<div style="font-weight:600;margin-bottom:6px">Дальше — полный план на выбранный период</div>'+
+          '<div style="color:var(--muted);font-size:13px;margin-bottom:12px">Studio: все дни с готовыми хуками, сценами и CTA</div>'+
+          '<button type="button" class="btn-primary" id="smmUnlockBtn" style="border:none;padding:12px 18px;cursor:pointer">Открыть Pricing</button></div>';
       }
       if(plan.next_actions && plan.next_actions.length){
         html += '<h3 style="margin:22px 0 10px">Что сделать дальше</h3><ul class="strong-list">';
@@ -5281,61 +5435,77 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       }
       box.innerHTML = html;
       box.style.display = 'block';
+      var ub = document.getElementById('smmUnlockBtn');
+      if(ub){ ub.onclick = function(){ location.hash = 'pricing'; }; }
       try { box.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
     }
-    btn.addEventListener('click', async function(){
+    async function runSmm(preview){
       var st = document.getElementById('smmStatus');
       var gate = document.getElementById('smmStudioGate');
-      btn.disabled = true;
-      var old = btn.textContent;
-      btn.textContent = LANG==='ru' ? 'Собираю план…' : 'Building plan…';
+      var activeBtn = preview ? btnPrev : btn;
+      if(activeBtn){ activeBtn.disabled = true; }
+      var old = activeBtn ? activeBtn.textContent : '';
+      if(activeBtn) activeBtn.textContent = LANG==='ru' ? 'Собираю…' : 'Building…';
       if(st) st.textContent = '';
+      if(gate) gate.style.display = 'none';
       try {
+        var niche = ((document.getElementById('smmNiche')||{}).value||'').trim();
+        var products = ((document.getElementById('smmProducts')||{}).value||'').trim();
+        var audience = ((document.getElementById('smmAudience')||{}).value||'').trim();
+        if(!niche && !products){
+          throw new Error(LANG==='ru'?'Укажите нишу и продукт':'Need niche and product');
+        }
         var fileEl = document.getElementById('smmCoverFile');
         var cover = '';
         if(fileEl && fileEl.files && fileEl.files[0]) cover = await fileToDataUrl(fileEl.files[0]);
         var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/smm-plan', {
           method: 'POST',
-          headers: authHeaders(),
+          headers: (typeof authHeaders==='function' ? authHeaders() : {'Content-Type':'application/json'}),
           body: JSON.stringify({
+            preview: preview ? 1 : 0,
             language: (LANG==='en'?'en':(LANG==='uz'?'uz':'ru')),
             days: Number((document.getElementById('smmDays')||{}).value)||14,
-            business_name: (document.getElementById('smmBiz')||{}).value||'',
-            niche: (document.getElementById('smmNiche')||{}).value||'',
-            products: (document.getElementById('smmProducts')||{}).value||'',
-            usp: (document.getElementById('smmUsp')||{}).value||'',
-            audience: (document.getElementById('smmAudience')||{}).value||'',
-            geo: (document.getElementById('smmGeo')||{}).value||'',
-            platforms: (document.getElementById('smmPlatforms')||{}).value||'Instagram',
-            goals: (document.getElementById('smmGoals')||{}).value||'',
-            competitors: (document.getElementById('smmComp')||{}).value||'',
-            tone: (document.getElementById('smmTone')||{}).value||'',
-            resources: (document.getElementById('smmRes')||{}).value||'',
-            extra: (document.getElementById('smmExtra')||{}).value||'',
+            niche: niche,
+            products: products,
+            audience: audience,
+            goals: ((document.getElementById('smmGoals')||{}).value||''),
+            business_name: ((document.getElementById('smmBiz')||{}).value||''),
+            geo: ((document.getElementById('smmGeo')||{}).value||''),
+            usp: ((document.getElementById('smmUsp')||{}).value||''),
+            competitors: ((document.getElementById('smmComp')||{}).value||''),
+            tone: ((document.getElementById('smmTone')||{}).value||''),
+            ig_username: ((document.getElementById('smmIg')||{}).value||''),
+            extra: ((document.getElementById('smmExtra')||{}).value||''),
+            platforms: 'Instagram',
             cover_frame_data_url: cover
           })
         });
         var js = await res.json().catch(function(){ return {}; });
         if(res.status === 403){
-          if(gate) gate.style.display = 'block';
+          if(gate){
+            gate.style.display = 'block';
+            gate.textContent = js.error_ru || js.error || 'Нужна подписка Studio. Можно взять бесплатное превью на 3 дня.';
+          }
           throw new Error(js.error_ru || js.error || 'Studio required');
         }
         if(!res.ok) throw new Error(js.error_ru || js.error || ('HTTP '+res.status));
-        if(js.user){ try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){} }
-        renderPlan(js.plan || js);
+        if(js.user && typeof storageSet==='function'){
+          try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){}
+        }
+        renderPlan(js.plan || js, { preview: !!(preview || js.preview) });
         if(st) st.textContent = LANG==='ru' ? 'Готово' : 'Done';
-        if(gate) gate.style.display = 'none';
       } catch(err){
         if(st) st.textContent = String(err.message||err);
-        showToast(String(err.message||err));
+        if(typeof showToast==='function') showToast(String(err.message||err));
       } finally {
-        btn.disabled = false;
-        btn.textContent = old;
+        if(activeBtn){ activeBtn.disabled = false; activeBtn.textContent = old; }
       }
-    });
+    }
+    if(btn) btn.addEventListener('click', function(){ runSmm(false); });
+    if(btnPrev) btnPrev.addEventListener('click', function(){ runSmm(true); });
   })();
 
-  /* ===== Script generator ===== */
+/* ===== Script generator ===== */
   async function runScriptGen(mode){
     var topic = (document.getElementById('scriptTopic') || {}).value || '';
     topic = String(topic).trim();
