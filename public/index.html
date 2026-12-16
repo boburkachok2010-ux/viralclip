@@ -102,34 +102,30 @@
     0%{transform:translate(0,0) scale(1);}
     100%{transform:translate(30px,-24px) scale(1.06);}
   }
-  body > *:not(#site-bg):not(#trail-canvas):not(#cursor-dot):not(#cursor-ring){position:relative;z-index:2;}
   #trail-canvas{z-index:1 !important;opacity:0.55;}
+  nav, .mobile-drawer, .modal-backdrop, #cursor-dot, #cursor-ring{position:relative;z-index:500;}
+  nav{position:fixed !important;z-index:500 !important;}
+  .mobile-drawer{position:fixed !important;z-index:800 !important;}
 
-  /* Page transitions */
-  .page-view{
-    opacity:0;
-    transform:translateY(14px);
-    transition:opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1);
-    will-change:opacity,transform;
+  /* Page transitions — only when .page-anim is set (never stuck invisible) */
+  .page-anim{
+    animation: pageIn .42s cubic-bezier(.22,1,.36,1) both;
   }
-  .page-view.is-visible{
-    opacity:1;
-    transform:translateY(0);
-  }
-  .page-view.is-leaving{
-    opacity:0;
-    transform:translateY(-10px);
-    pointer-events:none;
+  @keyframes pageIn{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
   }
   .app-page{display:none;min-height:70vh;padding-bottom:80px;position:relative;z-index:5;}
   .app-page.is-active{display:block;}
-  #analyzer, #account-audit, #pricing, #page-scripts, #page-smm{
+  #analyzer, #account-audit, #pricing, #page-scripts, #page-smm, #page-smm.is-active, #page-scripts.is-active{
+    position:relative;z-index:5;
+  }
+  /* Ensure main content always above background */
+  body > section, body > footer, body > .hero, body > nav, main{
     position:relative;z-index:5;
   }
   @media (prefers-reduced-motion:reduce){
-    .page-view, .page-view.is-visible, .page-view.is-leaving{
-      transition:none !important; transform:none !important;
-    }
+    .page-anim{animation:none !important;}
     #site-bg .orb{animation:none;}
   }
 
@@ -5143,13 +5139,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   })();
 
   /* ===== Multi-page router ===== */
-  var __pageAnimTimer = null;
-  var __currentPageName = '';
+    var __currentPageName = '';
   function showAppPage(name){
     name = name || 'home';
     if(name === 'analyzer') name = 'analyze';
     if(name === 'account-audit') name = 'account';
-    if(name === __currentPageName) return;
     var toolIds = {
       analyze: 'analyzer',
       account: 'account-audit',
@@ -5161,128 +5155,67 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
 
-    function collectHomeSections(){
-      var list = [];
-      document.querySelectorAll('body > section, main > section, body > footer, body > .hero, section.wrap').forEach(function(sec){
-        var id = sec.id || '';
-        if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
-        if(id === 'authModal' || (sec.classList && sec.classList.contains('modal-backdrop'))) return;
-        if(list.indexOf(sec) === -1) list.push(sec);
-      });
-      return list;
-    }
-
-    function setToolVisibility(showName){
-      Object.keys(toolIds).forEach(function(key){
-        var el = document.getElementById(toolIds[key]);
-        if(!el) return;
-        var on = !!showName && showName === key;
-        if(el.classList.contains('app-page')){
-          el.classList.toggle('is-active', on);
-        }
-        if(!on){
-          el.classList.remove('is-visible','is-leaving','page-view');
-          el.style.display = 'none';
-        }
-      });
-    }
-
-    function revealEl(el){
+    // Reset all tool panels
+    Object.keys(toolIds).forEach(function(key){
+      var el = document.getElementById(toolIds[key]);
       if(!el) return;
-      el.style.display = el.classList.contains('app-page') ? 'block' : '';
-      if(el.classList.contains('app-page')) el.classList.add('is-active');
-      el.classList.add('page-view');
-      el.classList.remove('is-leaving','is-visible');
-      // force reflow
-      void el.offsetWidth;
-      requestAnimationFrame(function(){ el.classList.add('is-visible'); });
-    }
-
-    function hideEl(el, cb){
-      if(!el){ if(cb) cb(); return; }
-      el.classList.add('page-view');
-      el.classList.remove('is-visible');
-      el.classList.add('is-leaving');
-      var done = false;
-      function finish(){
-        if(done) return; done = true;
-        el.classList.remove('is-leaving','is-visible','page-view');
-        el.style.display = 'none';
-        if(el.classList.contains('app-page')) el.classList.remove('is-active');
-        if(cb) cb();
-      }
-      if(reduce){ finish(); return; }
-      setTimeout(finish, 420);
-    }
-
-    if(__pageAnimTimer){ clearTimeout(__pageAnimTimer); __pageAnimTimer = null; }
-
-    // Leaving current
-    var leaving = [];
-    if(__currentPageName && toolIds[__currentPageName]){
-      var leaveTool = document.getElementById(toolIds[__currentPageName]);
-      if(leaveTool && leaveTool.style.display !== 'none') leaving.push(leaveTool);
-    } else if(!__currentPageName || __currentPageName === 'home'){
-      collectHomeSections().forEach(function(sec){
-        if(sec.style.display !== 'none') leaving.push(sec);
-      });
-    }
-
-    function enterNew(){
-      __currentPageName = name;
-      // Hide all tools first
-      setToolVisibility(null);
-      if(isTool){
-        // hide home sections instantly under tool
-        collectHomeSections().forEach(function(sec){ sec.style.display = 'none'; sec.classList.remove('is-visible','is-leaving','page-view'); });
-        var el = document.getElementById(toolIds[name]);
-        revealEl(el);
+      var on = isTool && name === key;
+      el.classList.remove('page-anim');
+      if(el.classList.contains('app-page')){
+        el.classList.toggle('is-active', on);
+        el.style.display = on ? 'block' : 'none';
       } else {
-        // home
-        Object.keys(toolIds).forEach(function(key){
-          var el = document.getElementById(toolIds[key]);
-          if(!el) return;
-          el.style.display = 'none';
-          el.classList.remove('is-active','is-visible','is-leaving','page-view');
-        });
-        collectHomeSections().forEach(function(sec){
-          sec.style.display = '';
-          revealEl(sec);
-        });
+        el.style.display = on ? '' : 'none';
       }
-      try{ window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }catch(e){ window.scrollTo(0,0); }
-      document.querySelectorAll('a[data-page]').forEach(function(a){
-        var on = a.getAttribute('data-page') === name || (name==='home' && a.getAttribute('data-page')==='home');
-        a.style.opacity = on ? '1' : '0.75';
-        a.style.fontWeight = on ? '600' : '400';
-      });
-      if(name === 'analyze'){
-        setTimeout(function(){
-          var dz = document.getElementById('dropzone') || document.querySelector('#analyzer .dropzone');
-          if(dz) try{ dz.scrollIntoView({ behavior: reduce?'auto':'smooth', block:'center' }); }catch(e){}
-        }, 280);
+      if(on && !reduce){
+        // reflow then animate in
+        void el.offsetWidth;
+        el.classList.add('page-anim');
       }
-      syncLoginWarnings();
-    }
-
-    if(!leaving.length || reduce){
-      leaving.forEach(function(el){
-        el.style.display = 'none';
-        el.classList.remove('is-visible','is-leaving','page-view');
-        if(el.classList.contains('app-page')) el.classList.remove('is-active');
-      });
-      enterNew();
-      return;
-    }
-
-    var pending = leaving.length;
-    leaving.forEach(function(el){
-      hideEl(el, function(){
-        pending -= 1;
-        if(pending <= 0) enterNew();
-      });
     });
+
+    // Home / marketing sections
+    document.querySelectorAll('body > section, main > section, body > footer, body > .hero').forEach(function(sec){
+      var id = sec.id || '';
+      if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
+      if(id === 'authModal' || (sec.classList && sec.classList.contains('modal-backdrop'))) return;
+      sec.classList.remove('page-anim');
+      sec.style.display = isTool ? 'none' : '';
+      sec.style.opacity = '';
+      sec.style.transform = '';
+      if(!isTool && !reduce){
+        void sec.offsetWidth;
+        sec.classList.add('page-anim');
+      }
+    });
+    document.querySelectorAll('section.wrap').forEach(function(sec){
+      var id = sec.id || '';
+      if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm') return;
+      if(isTool){
+        sec.style.display = 'none';
+      } else if(sec.style.display === 'none'){
+        sec.style.display = '';
+      }
+      sec.style.opacity = '';
+      sec.style.transform = '';
+    });
+
+    __currentPageName = name;
+    try{ window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }catch(e){ window.scrollTo(0,0); }
+    document.querySelectorAll('a[data-page]').forEach(function(a){
+      var on = a.getAttribute('data-page') === name || (name==='home' && a.getAttribute('data-page')==='home');
+      a.style.opacity = on ? '1' : '0.75';
+      a.style.fontWeight = on ? '600' : '400';
+    });
+    if(name === 'analyze'){
+      setTimeout(function(){
+        var dz = document.getElementById('dropzone') || document.querySelector('#analyzer .dropzone');
+        if(dz) try{ dz.scrollIntoView({ behavior: reduce?'auto':'smooth', block:'center' }); }catch(e){}
+      }, 80);
+    }
+    if(typeof syncLoginWarnings === 'function') syncLoginWarnings();
   }
+
   function currentPageFromHash(){
     var h = (location.hash || '#home').replace(/^#/, '').split('?')[0];
     if(h === 'analyzer') h = 'analyze';
