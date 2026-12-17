@@ -1021,6 +1021,49 @@
     #authBtn{max-width:72px !important;font-size:10.5px !important;}
   }
 
+
+  /* ===== Studio layout around tools — confetti #trail-canvas KEPT ===== */
+  .studio-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;}
+  .studio-main{min-width:0;position:relative;z-index:3;}
+  .studio-rail{display:none;flex-direction:column;gap:12px;position:relative;z-index:2;}
+  .studio-chip{border:1px solid rgba(255,59,92,0.22);background:rgba(12,12,16,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,0.25);}
+  .studio-chip .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:6px;}
+  .studio-chip .t{font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .studio-chip .d{font-size:12px;line-height:1.45;color:var(--muted);}
+  .studio-chip .bar{margin-top:8px;height:4px;border-radius:99px;background:rgba(255,255,255,0.06);overflow:hidden;}
+  .studio-chip .bar > i{display:block;height:100%;background:linear-gradient(90deg,rgba(255,59,92,0.85),rgba(255,120,160,0.55));border-radius:99px;}
+  .studio-chip.muted{border-color:rgba(255,255,255,0.08);background:rgba(10,10,14,0.55);}
+  .studio-timeline{display:none;margin-top:16px;border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:12px 14px;background:rgba(8,8,12,0.5);position:relative;z-index:2;}
+  .studio-timeline .tl-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+  .studio-timeline .tl-track{position:relative;height:36px;border-radius:8px;background:linear-gradient(90deg,rgba(255,59,92,0.08),rgba(255,255,255,0.03) 40%,rgba(99,102,241,0.08));border:1px solid rgba(255,255,255,0.05);overflow:hidden;}
+  .studio-timeline .tl-mark{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.12);}
+  .studio-timeline .tl-hit{position:absolute;top:8px;height:20px;border-radius:5px;background:rgba(255,59,92,0.28);border:1px solid rgba(255,59,92,0.4);font-size:10px;color:#fff;padding:2px 6px;line-height:16px;white-space:nowrap;}
+  .studio-floor{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px;position:relative;z-index:2;}
+  @media (min-width:1100px){
+    .studio-stage{grid-template-columns:200px minmax(0,1fr) 200px;gap:20px;}
+    .studio-rail{display:flex;}
+    .studio-timeline{display:block;}
+    .studio-floor{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (min-width:900px) and (max-width:1099px){.studio-floor{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:899px){
+    .studio-rail{display:none!important;}
+    .studio-timeline{display:none!important;}
+    .studio-floor{grid-template-columns:1fr 1fr;gap:8px;}
+    .studio-chip{padding:10px 11px;}
+    .studio-chip .t{font-size:12.5px;}
+    .studio-chip .d{font-size:11px;}
+  }
+  .studio-main .analyzer-shell,.studio-main .account-card,.studio-main .script-form{
+    box-shadow:0 0 0 1px rgba(255,59,92,0.12),0 24px 80px rgba(0,0,0,0.45),0 0 120px rgba(255,59,92,0.06);
+  }
+  #analyzer.studio-page,#account-audit.studio-page,#page-scripts.studio-page{position:relative;}
+  #analyzer.studio-page::before,#account-audit.studio-page::before,#page-scripts.studio-page::before{
+    content:"";position:absolute;inset:-20px -10px auto -10px;height:280px;pointer-events:none;z-index:0;
+    background:radial-gradient(500px 180px at 20% 0%,rgba(255,59,92,0.10),transparent 70%),radial-gradient(420px 160px at 80% 10%,rgba(99,102,241,0.07),transparent 70%);
+  }
+  #site-bg .site-bg-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,0.45) 100%);}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1225,13 +1268,20 @@
 
 
 
-<section class="wrap" id="analyzer">
+<section class="wrap studio-page" id="analyzer">
   <div class="section-head">
     <span class="kicker reveal" data-i18n="analyzer_kicker">Try it now</span>
     <h2 class="reveal" data-i18n="analyzer_h2">Drop a clip. Get the audit.</h2>
     <p class="reveal" data-i18n="analyzer_p">Real local analysis: motion, scene cuts, audio envelope, speech-to-text — then scores vs short-form benchmarks.</p>
     <div class="limit-note reveal"><span class="warn-ico">⚠</span><span data-i18n="limit_note">Clips up to 1 min · Real analysis: frames, motion, scenes, audio, speech (server Whisper when available)</span></div>
   </div>
+  <div class="studio-stage">
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Score</div><div class="t">Сила хука</div><div class="d">Первые 1–3 сек: стоп-скролл или уход</div><div class="bar"><i style="width:78%"></i></div></div>
+      <div class="studio-chip muted"><div class="k">Score</div><div class="t">Темп ролика</div><div class="d">Склейки и смена кадра без «ямы»</div><div class="bar"><i style="width:64%"></i></div></div>
+      <div class="studio-chip"><div class="k">Score</div><div class="t">Тайминг субтитров</div><div class="d">Текст на экране совпадает с речью</div><div class="bar"><i style="width:71%"></i></div></div>
+    </aside>
+    <div class="studio-main">
   <div class="analyzer-shell reveal">
     <div class="analyzer-topbar">
       <div class="dots"><i style="width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block;margin-right:5px;"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block;margin-right:5px;"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block;"></i></div>
@@ -1291,6 +1341,27 @@
         </div>
       </div>
     </div>
+  </div>
+    </div><!-- /.studio-main -->
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Score</div><div class="t">Чистота звука</div><div class="d">Голос читается, музыка не давит</div><div class="bar"><i style="width:69%"></i></div></div>
+      <div class="studio-chip muted"><div class="k">Score</div><div class="t">Место CTA</div><div class="d">Призыв после payoff, не в 1-й сек</div><div class="bar"><i style="width:48%"></i></div></div>
+      <div class="studio-chip"><div class="k">Score</div><div class="t">CTR обложки</div><div class="d">Кадр-обложка и обещание в тексте</div><div class="bar"><i style="width:55%"></i></div></div>
+    </aside>
+  </div><!-- /.studio-stage -->
+  <div class="studio-timeline" aria-hidden="true">
+    <div class="tl-label">Audit timeline preview</div>
+    <div class="tl-track">
+      <span class="tl-mark" style="left:8%"></span><span class="tl-mark" style="left:22%"></span><span class="tl-mark" style="left:48%"></span><span class="tl-mark" style="left:72%"></span>
+      <span class="tl-hit" style="left:6%">0:01 hook</span>
+      <span class="tl-hit" style="left:40%;background:rgba(99,102,241,0.28);border-color:rgba(99,102,241,0.4)">0:12 pace</span>
+      <span class="tl-hit" style="left:78%">CTA</span>
+    </div>
+  </div>
+  <div class="studio-floor" aria-hidden="true">
+    <div class="studio-chip muted"><div class="k">Output</div><div class="t">Карточки правок</div><div class="d">Таймкод · проблема · шаги в CapCut</div></div>
+    <div class="studio-chip muted"><div class="k">Output</div><div class="t">Кадры из ролика</div><div class="d">Слабые моменты с превью кадра</div></div>
+    <div class="studio-chip muted"><div class="k">Output</div><div class="t">Риски ухода</div><div class="d">Где зритель скроллит дальше</div></div>
   </div>
 
   <div class="ftimeline" id="ftimeline">
@@ -1380,14 +1451,21 @@
 
 
 
-<section class="wrap" id="account-audit" style="padding-top:80px;padding-bottom:40px;">
+<section class="wrap studio-page" id="account-audit" style="padding-top:80px;padding-bottom:40px;">
   <span class="kicker reveal" data-i18n="acc_kicker">Premium · Studio</span>
   <h2 class="reveal" data-i18n="acc_h2" style="max-width:720px;">Instagram account audit</h2>
   <p class="reveal" data-i18n="acc_p" style="color:var(--muted);max-width:640px;margin-top:10px;">
     Not one video — the whole profile: bio, pillars, hooks pattern, grid, CTA. Included in Studio ($24). Video analysis stays free-to-test for everyone.
   </p>
   <div class="account-grid reveal">
-    <div class="account-card">
+      <div class="studio-stage">
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Audit</div><div class="t">Bio</div><div class="d">Оффер, ниша, язык, CTA в шапке</div></div>
+      <div class="studio-chip muted"><div class="k">Audit</div><div class="t">Столпы контента</div><div class="d">3–5 рубрик, которые повторяются</div></div>
+      <div class="studio-chip"><div class="k">Audit</div><div class="t">Паттерн хуков</div><div class="d">Как начинаются последние Reels</div></div>
+    </aside>
+    <div class="studio-main">
+<div class="account-card">
       <label data-i18n="acc_user">Instagram username</label>
       <input id="accUser" placeholder="@username" autocomplete="off" />
       <label data-i18n="acc_niche">Niche</label>
@@ -1433,10 +1511,23 @@
       <ol class="acc-list" id="accWeek"></ol>
     </div>
   </div>
+
+    </div><!-- /.studio-main -->
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Audit</div><div class="t">Сетка</div><div class="d">Визуальный ритм превью</div></div>
+      <div class="studio-chip muted"><div class="k">Audit</div><div class="t">CTA профиля</div><div class="d">Куда ведёте: Direct, сайт, бот</div></div>
+      <div class="studio-chip"><div class="k">Insight</div><div class="t">Пример вывода</div><div class="d">«Хуки сильные, но bio не объясняет оффер»</div></div>
+    </aside>
+  </div>
+  <div class="studio-floor" aria-hidden="true">
+    <div class="studio-chip muted"><div class="k">Focus</div><div class="t">Позиционирование</div><div class="d">Кто вы и для кого</div></div>
+    <div class="studio-chip muted"><div class="k">Focus</div><div class="t">Контент-система</div><div class="d">Рубрики и частота</div></div>
+    <div class="studio-chip muted"><div class="k">Focus</div><div class="t">Рост</div><div class="d">Что менять в первую очередь</div></div>
+  </div>
 </section>
 
 
-<section class="wrap app-page" id="page-scripts" data-page-panel="scripts" style="padding-top:100px;">
+<section class="wrap app-page studio-page" id="page-scripts" data-page-panel="scripts" style="padding-top:100px;">
   <span class="kicker reveal" data-i18n="scripts_kicker">Script lab</span>
   <h2 class="reveal" data-i18n="scripts_h2" style="max-width:640px;">Generator of ideas & shoot-ready scripts</h2>
   <p class="reveal" data-i18n="scripts_p" style="color:var(--muted);max-width:560px;margin-top:10px;">Meme, sketch, cinematic, expert — not everything becomes a talking head. Pro/Studio when payments are on.</p>
@@ -1444,7 +1535,14 @@
     <strong data-i18n="login_warn_title">Сначала войдите в аккаунт</strong>
     <span data-i18n="scripts_login_body"> Генератор сценариев доступен после входа.</span>
   </div>
-  <div class="script-form reveal" style="max-width:640px;margin-top:8px;">
+  <div class="studio-stage">
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Format</div><div class="t">Мем</div><div class="d">Шаблон + твой твист за 10–15 сек</div></div>
+      <div class="studio-chip muted"><div class="k">Format</div><div class="t">Скетч</div><div class="d">Конфликт → эскалация → панч</div></div>
+      <div class="studio-chip"><div class="k">Format</div><div class="t">Cinematic</div><div class="d">Атмосфера, кадр, мало текста</div></div>
+    </aside>
+    <div class="studio-main">
+  <div class="script-form reveal" style="max-width:100%;margin-top:8px;">
     <label data-i18n="scripts_topic">Тема / задача</label>
     <textarea id="scriptTopic" placeholder="Напр: 5 идей для курсов IELTS в Ташкенте"></textarea>
     <label data-i18n="scripts_audience">Аудитория (необязательно)</label>
@@ -1472,6 +1570,19 @@
     </div>
   </div>
   <div id="scriptOut" class="script-grid reveal" style="max-width:800px;"></div>
+
+    </div><!-- /.studio-main -->
+    <aside class="studio-rail" aria-hidden="true">
+      <div class="studio-chip"><div class="k">Format</div><div class="t">Эксперт</div><div class="d">Один тезис, пруф, CTA</div></div>
+      <div class="studio-chip muted"><div class="k">Hook</div><div class="t">Пример</div><div class="d">«Стоп. Ты монтируешь рилс неправильно — вот 1 правка»</div></div>
+      <div class="studio-chip"><div class="k">Scene</div><div class="t">Съёмка</div><div class="d">Кто в кадре, где, что на экране</div></div>
+    </aside>
+  </div>
+  <div class="studio-floor" aria-hidden="true">
+    <div class="studio-chip muted"><div class="k">Ready</div><div class="t">Хук</div><div class="d">Готовая фраза для первых 2 сек</div></div>
+    <div class="studio-chip muted"><div class="k">Ready</div><div class="t">Сцены</div><div class="d">Пошагово что снимать</div></div>
+    <div class="studio-chip muted"><div class="k">Ready</div><div class="t">CTA</div><div class="d">Один ясный призыв в конце</div></div>
+  </div>
 </section>
 
 
