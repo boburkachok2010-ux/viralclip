@@ -929,6 +929,98 @@
   .risk-lane{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
   .risk-chip{font-size:11px;padding:5px 10px;border-radius:999px;background:rgba(255,59,92,0.12);border:1px solid rgba(255,59,92,0.35);color:var(--ink);cursor:pointer;}
 
+
+  /* ===== Mobile layout hard-fix ===== */
+  @media (max-width: 900px){
+    nav{
+      padding: calc(10px + var(--safe-top)) 12px 10px !important;
+      gap: 8px;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      background: rgba(10,10,13,0.92) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line) !important;
+    }
+    .logo{flex-shrink:0;max-width:42%;}
+    .logo span{font-size:14px !important;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .nav-right{display:flex !important;align-items:center;gap:6px !important;flex:1;justify-content:flex-end;min-width:0;}
+    .nav-links{display:none !important;}
+    .nav-cta{display:none !important;}
+    #adminNavLink{display:none !important;} /* admin only in drawer on mobile */
+    .coin-badge{display:none !important;}
+    #authBtn{
+      max-width: 88px !important;
+      padding: 7px 10px !important;
+      font-size: 11px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lang-switch{transform:scale(0.92);transform-origin:right center;}
+    .nav-burger{display:inline-flex !important;flex-shrink:0;}
+
+    /* sticky section tabs under nav — single row scroll */
+    .mobile-tabs{
+      display:flex !important;
+      position:fixed !important;
+      top: calc(52px + var(--safe-top)) !important;
+      left:0; right:0;
+      z-index:400;
+      gap:8px;
+      padding:8px 12px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      background:rgba(10,10,13,0.94);
+      border-bottom:1px solid var(--line);
+      scrollbar-width:none;
+    }
+    .mobile-tabs::-webkit-scrollbar{display:none;}
+    .mobile-tabs a{
+      flex:0 0 auto;
+      padding:8px 14px;
+      font-size:12.5px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.03);
+      white-space:nowrap;
+    }
+
+    /* content clears nav + tabs */
+    .hero{
+      padding-top: calc(120px + var(--safe-top)) !important;
+    }
+    #analyzer, #account-audit, #pricing, #page-scripts, #page-smm, #admin-panel{
+      padding-top: calc(118px + var(--safe-top)) !important;
+    }
+    .section-head{margin-bottom:24px !important;}
+    .section-head h2{font-size:clamp(22px,6.5vw,30px) !important;line-height:1.15 !important;}
+    .section-head p{font-size:14px !important;margin-top:10px !important;}
+    .limit-note{font-size:12px !important;line-height:1.45 !important;padding:10px 12px !important;}
+
+    /* When tool page open — hard hide marketing chrome */
+    body.tool-open .hero,
+    body.tool-open .marquee-strip,
+    body.tool-open .demo-section,
+    body.tool-open footer,
+    body.tool-open #how,
+    body.tool-open #scores,
+    body.tool-open #features,
+    body.tool-open .phone-bezel{
+      display:none !important;
+    }
+
+    .analyzer-shell{margin-top:8px;}
+    .dropzone h4{font-size:18px !important;}
+    .dropzone p{font-size:13px !important;}
+    #analyzeBtn, .btn-primary.btn-block{font-size:15px !important;padding:14px 16px !important;}
+    .login-warn{font-size:12px !important;line-height:1.4 !important;}
+  }
+  @media (max-width:480px){
+    .logo span{max-width:72px;}
+    #authBtn{max-width:72px !important;font-size:10.5px !important;}
+  }
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1009,6 +1101,7 @@
     <a href="#scripts" data-page="scripts" data-i18n="nav_scripts">Scripts</a>
     <a href="#smm" data-page="smm" data-i18n="nav_smm">SMM Plan</a>
     <a href="#pricing" data-page="pricing" data-i18n="nav_pricing">Pricing</a>
+    <a href="#admin-panel" id="adminNavLinkDrawer" class="drawer-link" style="display:none;color:var(--accent);">Admin</a>
     <a href="#analyze" data-page="analyze" data-i18n="nav_try" style="margin-top:12px;background:var(--accent);color:#fff;text-align:center;">Try it free</a>
   </div>
 </div>
@@ -2303,9 +2396,18 @@
     if(btn){
       if(u && u.email){
         btn.setAttribute('data-logged', '1');
-        var label = (u.isAdmin ? 'Admin · ' : '') + (u.name || u.email.split('@')[0]);
-        if(u.coins != null) label += ' · ' + u.coins + '🪙';
-        btn.textContent = label;
+        var short = (u.name || u.email.split('@')[0] || 'Acc').split(' ')[0];
+        if(short.length > 10) short = short.slice(0, 9) + '…';
+        // Mobile: only short name. Desktop: slightly longer.
+        var mobile = false;
+        try { mobile = window.matchMedia('(max-width:900px)').matches; } catch(e){}
+        if(mobile){
+          btn.textContent = u.isAdmin ? ('Admin') : short;
+        } else {
+          var label = (u.isAdmin ? 'Admin · ' : '') + short;
+          if(u.coins != null) label += ' · ' + u.coins + '🪙';
+          btn.textContent = label;
+        }
       } else {
         btn.setAttribute('data-logged', '0');
         var dict = (typeof I18N!=='undefined' && I18N[LANG]) ? I18N[LANG] : {};
@@ -2323,6 +2425,8 @@
     if(admNav){
       admNav.style.display = isAdm ? 'inline-flex' : 'none';
     }
+    var admDrawer = document.getElementById('adminNavLinkDrawer');
+    if(admDrawer){ admDrawer.style.display = isAdm ? 'block' : 'none'; }
   }
   var authBtn = document.getElementById('authBtn');
   function getAuthModal(){ return document.getElementById('authModal'); }
@@ -2691,7 +2795,8 @@
       if(!res.ok) throw new Error(js.error_ru || js.error || 'Google login failed');
       setAuth(js.token, js.user);
       closeModal(getAuthModal());
-      showToast(t3('Signed in with Google','Вход через Google','Google orqali kirdingiz'));
+      showToast(t3('Signed in','Вход выполнен','Kirish OK'));
+        try{ var ab=document.getElementById('analyzeBtn'); if(ab){ ab.textContent=(I18N[LANG]&&I18N[LANG].analyze_btn)||'Analyze video'; } }catch(e){}
     } catch(err){
       showAuthErr(err.message || 'Google error');
     }
@@ -2807,7 +2912,7 @@
   function updateAnalyzeBtn(){
     var hasFile = !!appState.currentFile;
     analyzeBtn.disabled = !hasFile || !appState.durationOk;
-    analyzeBtn.textContent = I18N[LANG].analyze_btn;
+    analyzeBtn.textContent = (I18N[LANG] && I18N[LANG].analyze_btn) ? I18N[LANG].analyze_btn : 'Analyze video';
   }
 
   function handleFile(file){
@@ -5154,6 +5259,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var isTool = !!toolIds[name];
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+    try { document.body.classList.toggle('tool-open', isTool); } catch(e){}
+
+    // Hide marketing chrome on tool pages (fixes mobile overlap)
+    document.querySelectorAll('.marquee-strip, .hero, footer, #how, #scores').forEach(function(el){
+      if(!el) return;
+      el.style.display = isTool ? 'none' : '';
+    });
 
     // Reset all tool panels
     Object.keys(toolIds).forEach(function(key){
