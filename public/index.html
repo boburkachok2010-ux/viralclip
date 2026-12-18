@@ -1338,7 +1338,7 @@
   }
 
 </style>
-<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-5">
+<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-51">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1396,7 +1396,7 @@
       <button type="button" class="lang-btn" data-lang="ru" style="border:none;background:transparent;color:var(--muted);padding:4px 8px;border-radius:999px;font-size:12px;cursor:pointer;">RU</button>
       <button type="button" class="lang-btn" data-lang="uz" style="border:none;background:transparent;color:var(--muted);padding:4px 8px;border-radius:999px;font-size:12px;cursor:pointer;">UZ</button>
     </div>
-    <a href="#admin" data-page="admin" id="adminNavLink" class="btn-ghost magnetic" style="display:none;padding:8px 14px;font-size:13px;border:1px solid rgba(255,59,92,0.5);border-radius:999px;color:var(--accent);text-decoration:none;">Admin</a>
+    <a href="#admin" data-page="admin" id="adminNavLink" data-i18n="admin_nav" class="btn-ghost magnetic" style="display:none;padding:8px 14px;font-size:13px;border:1px solid rgba(255,59,92,0.5);border-radius:999px;color:var(--accent);text-decoration:none;">Admin</a>
     <button type="button" class="btn-ghost magnetic" id="authBtn" style="padding:8px 14px;font-size:13px;border:1px solid var(--line);border-radius:999px;" data-i18n="nav_account">Log in</button>
     <a href="#analyze" class="nav-cta magnetic" data-page="analyze" data-i18n="nav_try">Try it free</a>
     <button type="button" class="nav-burger" id="navBurger" aria-label="Menu">
@@ -1413,7 +1413,7 @@
     <a href="#scripts" data-page="scripts" data-i18n="nav_scripts">Scripts</a>
     <a href="#smm" data-page="smm" data-i18n="nav_smm">SMM Plan</a>
     <a href="#pricing" data-page="pricing" data-i18n="nav_pricing">Pricing</a>
-    <a href="#admin" data-page="admin" id="adminNavLinkDrawer" class="drawer-link" style="display:none;color:var(--accent);">Admin</a>
+    <a href="#admin" data-page="admin" id="adminNavLinkDrawer" data-i18n="admin_nav" class="drawer-link" style="display:none;color:var(--accent);">Admin</a>
     <a href="#analyze" data-page="analyze" data-i18n="nav_try" style="margin-top:12px;background:var(--accent);color:#fff;text-align:center;">Try it free</a>
   </div>
 </div>
@@ -1795,7 +1795,7 @@
     <aside class="studio-rail" aria-hidden="true">
       <div class="studio-chip"><div class="chip-k" data-i18n="extra_7">Meme</div><div class="chip-t" data-i18n="extra_14">До 15 сек</div><div class="chip-d" data-i18n="extra_15">Хук: «Монтажёры после правок клиента:»</div></div>
       <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_8">Sketch</div><div class="chip-t" data-i18n="extra_16">Мини-сцена</div><div class="chip-d" data-i18n="extra_17">Два состояния: до / после одного действия</div></div>
-      <div class="studio-chip"><div class="chip-k">Expert</div><div class="chip-t" data-i18n="extra_9">Talking head</div><div class="chip-d" data-i18n="extra_18">Тезис → пример → ошибка → вывод</div></div>
+      <div class="studio-chip"><div class="chip-k" data-i18n="chip_expert">Expert</div><div class="chip-t" data-i18n="extra_9">Talking head</div><div class="chip-d" data-i18n="extra_18">Тезис → пример → ошибка → вывод</div></div>
     </aside>
     <div class="studio-main">
 <div class="script-form reveal" style="max-width:640px;margin-top:8px;">
@@ -1841,7 +1841,7 @@
 
     </div>
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip soft"><div class="chip-k">Cinematic</div><div class="chip-t" data-i18n="extra_19">Атмосфера</div><div class="chip-d" data-i18n="extra_20">Кадр + текст на экране, минимум болтовни</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_10">Cinematic</div><div class="chip-t" data-i18n="extra_19">Атмосфера</div><div class="chip-d" data-i18n="extra_20">Кадр + текст на экране, минимум болтовни</div></div>
       <div class="studio-chip"><div class="chip-k" data-i18n="extra_21">Хук</div><div class="chip-t" data-i18n="extra_22">Готовые фразы</div><div class="chip-d" data-i18n="extra_23">Боль · результат · число · запрет</div></div>
       <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_24">Съёмка</div><div class="chip-t" data-i18n="extra_25">Что в кадре</div><div class="chip-d" data-i18n="extra_26">1 локация · 1 актёр · без лишнего реквизита</div></div>
     </aside>
@@ -1978,7 +1978,7 @@
 
 <section class="wrap" id="admin-panel" style="display:none;padding-top:48px;padding-bottom:80px;">
   <div style="border:1px solid rgba(255,59,92,0.35);border-radius:20px;padding:28px 22px;background:linear-gradient(180deg,rgba(255,59,92,0.08),transparent);">
-    <span class="kicker" style="color:var(--accent);">ADMIN</span>
+    <span class="kicker" data-i18n="admin_nav" style="color:var(--accent);">ADMIN</span>
     <h2 style="margin:8px 0 6px;font-size:clamp(26px,4vw,40px);" data-i18n="extra_35">Панель админа</h2>
     <p style="color:var(--muted);max-width:560px;margin:0 0 20px;" data-i18n="extra_36">Кто зарегистрировался / заходил. Выдача монет после оплаты в Telegram.</p>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:end;">
@@ -1997,7 +1997,7 @@
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
         <thead>
           <tr style="text-align:left;color:var(--muted);border-bottom:1px solid var(--line);">
-            <th style="padding:10px 12px;">Email</th>
+            <th data-i18n="auth_email" style="padding:10px 12px;">Email</th>
             <th style="padding:10px 12px;" data-i18n="rail_44">Имя</th>
             <th style="padding:10px 12px;" data-i18n="rail_45">Монеты</th>
             <th style="padding:10px 12px;" data-i18n="rail_46">План</th>
@@ -2456,6 +2456,10 @@
   Object.assign(I18N.en,{"rail_0": "Opening strength", "rail_1": "First 1–3 seconds: is there a reason to stay?", "rail_2": "Video pacing", "rail_3": "Cuts, pauses and static visuals", "rail_4": "Caption timing", "rail_5": "Text in sync with speech, face stays clear", "rail_6": "Sound clarity", "rail_7": "Voice versus music, noise and quiet sections", "rail_8": "CTA placement", "rail_9": "Ask for action at the right moment", "rail_10": "Cover click-through rate", "rail_11": "Does the still convey the topic without sound?", "rail_12": "Audit preview", "rail_13": "Timestamp · issue · fix", "rail_14": "0:02 — weak opening → “STOP” text + gesture", "rail_15": "CapCut steps", "rail_16": "Text → style → outline · transition at 0:07", "rail_17": "Overall", "rail_18": "One 0–100 score", "rail_19": "Opening · pacing · captions · audio · CTA", "rail_20": "Positioning", "rail_21": "Who you are, who you serve and what you offer", "rail_22": "Pillars", "rail_23": "Content pillars", "rail_24": "3–5 recurring themes instead of random Reels", "rail_25": "Hooks", "rail_26": "Opening patterns", "rail_27": "Pain / result / curiosity — which do you use?", "rail_28": "Grid", "rail_29": "Visual rhythm", "rail_30": "Covers, faces and text — is the profile clear?", "rail_31": "Path to action", "rail_32": "DM, WhatsApp, website — one clear step", "rail_33": "Insight", "rail_34": "Example finding", "rail_35": "“Strong hooks, but weak CTA — lost leads”", "rail_36": "Profile", "rail_37": "Niche → offer", "rail_38": "Does the bio match the last 9 Reels?", "rail_39": "Retention", "rail_40": "Typical drop-off: 0:02 / middle / end", "rail_41": "Growth", "rail_42": "Fix priorities", "rail_43": "Top 3 actions for 7 days", "rail_44": "Name", "rail_45": "Coins", "rail_46": "Plan", "rail_47": "Sign-in", "rail_48": "Last login", "rail_49": "Loading…"});
   Object.assign(I18N.ru,{"rail_0": "Сила хука", "rail_1": "Первые 1–3 сек: есть ли причина не свайпнуть", "rail_2": "Темп ролика", "rail_3": "Склейки, паузы, «визуальный простой»", "rail_4": "Тайминг субтитров", "rail_5": "Текст в ритм речи, не перекрывает лицо", "rail_6": "Чистота звука", "rail_7": "Голос vs музыка, шумы, провалы громкости", "rail_8": "Место CTA", "rail_9": "Когда просить действие — не в мёртвой зоне", "rail_10": "CTR обложки", "rail_11": "Кадр-стоп: читается ли тема без звука", "rail_12": "Превью аудита", "rail_13": "Таймкод · проблема · фикс", "rail_14": "0:02 — слабый хук → текст «СТОП» + жест в камеру", "rail_15": "CapCut-путь", "rail_16": "Текст → стиль → контур · WHOOSH на склейке 0:07", "rail_17": "Итог", "rail_18": "Одна шкала 0–100", "rail_19": "Хук · темп · субтитры · звук · CTA — без воды", "rail_20": "Позиционирование", "rail_21": "Кто ты, для кого, какой оффер за 1 экран", "rail_22": "Столпы", "rail_23": "Контент-рубрики", "rail_24": "3–5 повторяемых тем, а не хаос рилсов", "rail_25": "Хуки", "rail_26": "Паттерн первых секунд", "rail_27": "Боль / результат / интрига — что у вас чаще", "rail_28": "Сетка", "rail_29": "Визуальный ритм", "rail_30": "Обложки, лица, текст — читается ли профиль", "rail_31": "Путь к действию", "rail_32": "Direct, WhatsApp, сайт — один ясный шаг", "rail_33": "Инсайт", "rail_34": "Пример вывода", "rail_35": "«Хуки сильные, но CTA на 4/10 — лиды теряются»", "rail_36": "Профиль", "rail_37": "Ниша → оффер", "rail_38": "Совпадает ли bio с последними 9 рилсами", "rail_39": "Удержание", "rail_40": "Где типичный спад: 0:02 / середина / финал", "rail_41": "Рост", "rail_42": "Приоритет правок", "rail_43": "Топ-3 действия на 7 дней, не список из 30", "rail_44": "Имя", "rail_45": "Монеты", "rail_46": "План", "rail_47": "Вход", "rail_48": "Последний логин", "rail_49": "Загрузка…"});
   Object.assign(I18N.uz,{"rail_0": "Boshlanish kuchi", "rail_1": "Birinchi 1–3 soniyada tomoshabinni ushlab qolish", "rail_2": "Video sur’ati", "rail_3": "Kadr almashinuvi, pauzalar va harakatsiz sahnalar", "rail_4": "Subtitr vaqti", "rail_5": "Matn nutqqa mos va yuzni yopmaydi", "rail_6": "Ovoz ravshanligi", "rail_7": "Nutq, musiqa, shovqin va past ovoz", "rail_8": "Chaqiriq joylashuvi", "rail_9": "Harakatga o‘z vaqtida chaqirish", "rail_10": "Muqova samaradorligi", "rail_11": "Ovozsiz kadr mavzuni yetkaza oladimi?", "rail_12": "Tahlil namunasi", "rail_13": "Vaqt belgisi · muammo · yechim", "rail_14": "0:02 — sust boshlanish → «TO‘XTANG» matni va imo-ishora", "rail_15": "CapCut qadamlari", "rail_16": "Matn → uslub → kontur · 0:07 da o‘tish", "rail_17": "Umumiy natija", "rail_18": "0–100 oralig‘idagi baho", "rail_19": "Boshlanish · sur’at · subtitr · ovoz · chaqiriq", "rail_20": "Pozitsiyalash", "rail_21": "Kimligingiz, auditoriyangiz va taklifingiz", "rail_22": "Yo‘nalishlar", "rail_23": "Kontent yo‘nalishlari", "rail_24": "Tasodifiy Reels o‘rniga 3–5 doimiy mavzu", "rail_25": "Boshlanishlar", "rail_26": "Birinchi soniyalar uslubi", "rail_27": "Muammo / natija / qiziqish — qaysi biri ko‘p ishlatiladi?", "rail_28": "Profil to‘ri", "rail_29": "Vizual uyg‘unlik", "rail_30": "Muqovalar, yuzlar va matn — profil tushunarlimi?", "rail_31": "Harakatga yo‘l", "rail_32": "Direct, WhatsApp, sayt — bitta aniq qadam", "rail_33": "Xulosa", "rail_34": "Xulosa namunasi", "rail_35": "«Boshlanish kuchli, lekin chaqiriq sust — murojaatlar kamayadi»", "rail_36": "Profil", "rail_37": "Soha → taklif", "rail_38": "Profil tavsifi oxirgi 9 ta Reelsga mosmi?", "rail_39": "E’tiborni ushlab qolish", "rail_40": "Odatdagi pasayish: 0:02 / o‘rta / yakun", "rail_41": "O‘sish", "rail_42": "Tuzatishlar ustuvorligi", "rail_43": "7 kun uchun eng muhim 3 qadam", "rail_44": "Ism", "rail_45": "Tangalar", "rail_46": "Tarif", "rail_47": "Kirish", "rail_48": "So‘nggi kirish", "rail_49": "Yuklanmoqda…"});
+  Object.assign(I18N.en,{admin_nav:"Admin",chip_expert:"Expert"});
+  Object.assign(I18N.ru,{admin_nav:"Админ",chip_expert:"Эксперт"});
+  Object.assign(I18N.uz,{admin_nav:"Boshqaruv",chip_expert:"Mutaxassis"});
+  Object.defineProperty(I18N, "uz", {value:Object.freeze(I18N.uz),writable:false,configurable:false});
   /* Dynamic recommendation pools (EN + RU) — chosen by seed */
   var RECO_POOL = {
     en: {
@@ -3131,95 +3135,56 @@
 
 
 
-  // Uzbek UI (extends Russian labels where missing)
-  I18N.uz = Object.assign({}, I18N.ru || {}, {
-    nav_try: "Sinab ko'ring",
-    nav_account: 'Kirish',
-    nav_logout: 'Chiqish',
-    hero_eyebrow: 'AI video audit · bepul',
-    hero_h1_1: 'Videongiz',
-    hero_h1_2: "ko'rishlarni yo'qotmoqda.",
-    hero_h1_3: 'Nima uchun — biling.',
-    hero_sub: "ViralClip chop etishdan oldin hook, tempo, subtitr va thumbnail ni baholaydi.",
-    hero_cta1: 'Bepul audit →',
-    hero_cta2: 'Qanday ishlaydi',
-    analyzer_kicker: 'Hozir sinab ko\'ring',
-    analyzer_h2: 'Klipni yuklang. Audit oling.',
-    analyzer_p: 'Haqiqiy tahlil: harakat, kesimlar, audio, nutq — keyin short-form mezonlari.',
-    analyze_btn: 'Videoni tahlil qilish',
-    another_btn: 'Boshqa klip',
-    result_of: '/ 100 umumiy',
-    ft_h: 'Klipdan asosiy kadrlar',
-    join_kicker: 'Kutish ro\'yxati',
-    join_h2: "Nima uchun klip o'tmaganini taxmin qilishni to'xtating.",
-    join_p: 'Beta davrida bepul. Karta shart emas.',
-    join_btn: "Ro'yxatga →",
-    toast_audit_done: 'Audit tayyor',
-    toast_choose_video: 'Avval video yuklang',
-    toast_too_long: 'Maksimal 2 daqiqa',
-    file_meta_default: 'Boshlash uchun klip yuklang.',
-    reco_title: 'Muammolar va tuzatishlar',
-    strengths_title: 'Allaqachon yaxshi',
-    demo_kicker: 'Namuna audit',
-    demo_h2: 'Kadrma-kadr tahlil qanday ko\'rinadi',
-    demo_cta: "O'z klipingizni tekshiring →",
-    reach_template: function(a,b){ return "o'sish salohiyati (halol): taxminan <b>+"+a+"%</b>…<b>+"+b+"%</b> retention — ko'rishlar kafolati emas"; },
-    analyzer_nofile: 'Fayl tanlanmagan',
-    swap_btn: 'Boshqasini tanlash',
-    cost_label: 'Tahlil',
-    cost_value: 'Bepul',
-    limit_note: '2 daqiqagacha · haqiqiy tahlil',
-    sc1_label: 'Hook kuchi', sc2_label: 'Temp', sc3_label: 'Subtitr vaqt', sc4_label: 'Audio', sc5_label: 'CTA', sc6_label: 'Thumbnail'
-  });
+  // Uzbek translations are defined once above; never inherit Russian UI copy.
 
   window.RESOURCE_LINKS = {
     hook: [
-      {en:'Hook examples', ru:'Примеры хуков', u:'https://www.youtube.com/results?search_query=tiktok+hook+examples'},
-      {en:'CapCut text animations', ru:'Анимации текста CapCut', u:'https://www.capcut.com'},
-      {en:'Font: Bebas Neue', ru:'Шрифт: Bebas Neue', u:'https://fonts.google.com/specimen/Bebas+Neue'}
+      {en:'Hook examples', uz:'Diqqatni tortuvchi boshlanish namunalari', ru:'Примеры хуков', u:'https://www.youtube.com/results?search_query=tiktok+hook+examples'},
+      {en:'CapCut text animations', uz:'CapCut matn animatsiyalari', ru:'Анимации текста CapCut', u:'https://www.capcut.com'},
+      {en:'Font: Bebas Neue', uz:'Shrift: Bebas Neue', ru:'Шрифт: Bebas Neue', u:'https://fonts.google.com/specimen/Bebas+Neue'}
     ],
     pacing: [
-      {en:'Jump cuts tutorial', ru:'Jump cuts', u:'https://www.youtube.com/results?search_query=jump+cut+short+form'},
-      {en:'CapCut speed ramps', ru:'Speed ramps CapCut', u:'https://www.capcut.com'},
-      {en:'Trim dead air', ru:'Режем паузы', u:'https://www.youtube.com/results?search_query=remove+dead+air+editing'}
+      {en:'Jump cuts tutorial', uz:'Keskin kadr almashinuvi bo‘yicha qo‘llanma', ru:'Jump cuts', u:'https://www.youtube.com/results?search_query=jump+cut+short+form'},
+      {en:'CapCut speed ramps', uz:'CapCut’da tezlikni o‘zgartirish', ru:'Speed ramps CapCut', u:'https://www.capcut.com'},
+      {en:'Trim dead air', uz:'Ortiqcha pauzalarni olib tashlash', ru:'Режем паузы', u:'https://www.youtube.com/results?search_query=remove+dead+air+editing'}
     ],
     captions: [
-      {en:'CapCut captions', ru:'Субтитры CapCut', u:'https://www.capcut.com'},
-      {en:'Font: Poppins', ru:'Шрифт: Poppins', u:'https://fonts.google.com/specimen/Poppins'},
-      {en:'Caption contrast', ru:'Контраст субтитров', u:'https://www.youtube.com/results?search_query=readable+tiktok+captions'}
+      {en:'CapCut captions', uz:'CapCut subtitrlari', ru:'Субтитры CapCut', u:'https://www.capcut.com'},
+      {en:'Font: Poppins', uz:'Shrift: Poppins', ru:'Шрифт: Poppins', u:'https://fonts.google.com/specimen/Poppins'},
+      {en:'Caption contrast', uz:'Subtitrlar kontrasti', ru:'Контраст субтитров', u:'https://www.youtube.com/results?search_query=readable+tiktok+captions'}
     ],
     audio: [
-      {en:'Auphonic loudness', ru:'Auphonic', u:'https://auphonic.com'},
-      {en:'CapCut audio duck', ru:'Duck audio CapCut', u:'https://www.capcut.com'},
-      {en:'Whoosh SFX', ru:'Whoosh SFX', u:'https://pixabay.com/sound-effects/search/whoosh/'}
+      {en:'Auphonic loudness', uz:'Auphonic’da ovoz balandligi', ru:'Auphonic', u:'https://auphonic.com'},
+      {en:'CapCut audio duck', uz:'CapCut’da fon ovozini pasaytirish', ru:'Duck audio CapCut', u:'https://www.capcut.com'},
+      {en:'Whoosh SFX', uz:'Whoosh ovoz effekti', ru:'Whoosh SFX', u:'https://pixabay.com/sound-effects/search/whoosh/'}
     ],
     music: [
-      {en:'Epidemic Sound', ru:'Epidemic Sound', u:'https://www.epidemicsound.com'},
-      {en:'CapCut audio duck', ru:'Duck audio CapCut', u:'https://www.capcut.com'},
-      {en:'Music bed tips', ru:'Музыка под VO', u:'https://www.youtube.com/results?search_query=background+music+under+voiceover'}
+      {en:'Epidemic Sound', uz:'Epidemic Sound', ru:'Epidemic Sound', u:'https://www.epidemicsound.com'},
+      {en:'CapCut audio duck', uz:'CapCut’da fon ovozini pasaytirish', ru:'Duck audio CapCut', u:'https://www.capcut.com'},
+      {en:'Music bed tips', uz:'Nutq uchun fon musiqasi', ru:'Музыка под VO', u:'https://www.youtube.com/results?search_query=background+music+under+voiceover'}
     ],
     cta: [
-      {en:'CTA placement', ru:'Куда ставить CTA', u:'https://www.youtube.com/results?search_query=short+form+cta+placement'},
-      {en:'Font: JetBrains Mono', ru:'Шрифт: JetBrains Mono', u:'https://fonts.google.com/specimen/JetBrains+Mono'},
-      {en:'End card ideas', ru:'Идеи финального кадра', u:'https://www.youtube.com/results?search_query=reels+end+screen+cta'}
+      {en:'CTA placement', uz:'Harakatga chaqiriqni joylashtirish', ru:'Куда ставить CTA', u:'https://www.youtube.com/results?search_query=short+form+cta+placement'},
+      {en:'Font: JetBrains Mono', uz:'Shrift: JetBrains Mono', ru:'Шрифт: JetBrains Mono', u:'https://fonts.google.com/specimen/JetBrains+Mono'},
+      {en:'End card ideas', uz:'Yakuniy kadr g‘oyalari', ru:'Идеи финального кадра', u:'https://www.youtube.com/results?search_query=reels+end+screen+cta'}
     ],
     thumb: [
-      {en:'Thumbnail tips', ru:'Советы по обложкам', u:'https://www.youtube.com/results?search_query=youtube+shorts+thumbnail+tips'},
-      {en:'Font: Anton', ru:'Шрифт: Anton', u:'https://fonts.google.com/specimen/Anton'}
+      {en:'Thumbnail tips', uz:'Muqova bo‘yicha maslahatlar', ru:'Советы по обложкам', u:'https://www.youtube.com/results?search_query=youtube+shorts+thumbnail+tips'},
+      {en:'Font: Anton', uz:'Shrift: Anton', ru:'Шрифт: Anton', u:'https://fonts.google.com/specimen/Anton'}
     ],
     visual: [
-      {en:'B-roll (Pexels)', ru:'B-roll (Pexels)', u:'https://www.pexels.com/search/videos/'},
-      {en:'Text shadow / outline', ru:'Обводка текста', u:'https://www.youtube.com/results?search_query=capcut+text+outline+shadow'},
-      {en:'Safe zones vertical', ru:'Safe-zone вертикаль', u:'https://www.youtube.com/results?search_query=tiktok+safe+zone+text'}
+      {en:'B-roll (Pexels)', uz:'Qo‘shimcha kadrlar (Pexels)', ru:'B-roll (Pexels)', u:'https://www.pexels.com/search/videos/'},
+      {en:'Text shadow / outline', uz:'Matn soyasi va konturi', ru:'Обводка текста', u:'https://www.youtube.com/results?search_query=capcut+text+outline+shadow'},
+      {en:'Safe zones vertical', uz:'Vertikal video uchun xavfsiz zonalar', ru:'Safe-zone вертикаль', u:'https://www.youtube.com/results?search_query=tiktok+safe+zone+text'}
     ],
     structure: [
-      {en:'Story structure shorts', ru:'Структура short-form', u:'https://www.youtube.com/results?search_query=short+form+video+structure'},
-      {en:'Name lower-thirds', ru:'Плашки имён', u:'https://www.youtube.com/results?search_query=capcut+lower+third+name'},
-      {en:'B-roll (Pexels)', ru:'B-roll (Pexels)', u:'https://www.pexels.com/search/videos/'}
+      {en:'Story structure shorts', uz:'Qisqa video hikoyasi tuzilishi', ru:'Структура short-form', u:'https://www.youtube.com/results?search_query=short+form+video+structure'},
+      {en:'Name lower-thirds', uz:'Ism yozuvi uchun pastki bannerlar', ru:'Плашки имён', u:'https://www.youtube.com/results?search_query=capcut+lower+third+name'},
+      {en:'B-roll (Pexels)', uz:'Qo‘shimcha kadrlar (Pexels)', ru:'B-roll (Pexels)', u:'https://www.pexels.com/search/videos/'}
     ],
     color: [
-      {en:'CapCut color', ru:'Цвет в CapCut', u:'https://www.capcut.com'},
-      {en:'Skin tone grade', ru:'Кожа в грейде', u:'https://www.youtube.com/results?search_query=color+grade+skin+tones+phone'}
+      {en:'CapCut color', uz:'CapCut’da rang sozlamalari', ru:'Цвет в CapCut', u:'https://www.capcut.com'},
+      {en:'Skin tone grade', uz:'Teri rangini tabiiy sozlash', ru:'Кожа в грейде', u:'https://www.youtube.com/results?search_query=color+grade+skin+tones+phone'}
     ]
   };
 
@@ -3245,7 +3210,7 @@
       list = list.slice(shift).concat(list.slice(0, shift));
     }
     return list.slice(0, 3).map(function(r){
-      return { label: (LANG==='ru' ? (r.ru||r.en) : (r.en||r.ru)), name: r.en, u: r.u };
+      return { label: (r[LANG]||r.en||r.ru), name: r.en, u: r.u };
     });
   }
 
@@ -5507,7 +5472,7 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
-<script src="/assets/studio-workspace.js?v=20261218-5" defer></script>
-<script src="/assets/paddle-checkout.js?v=20261218-5" defer></script>
+<script src="/assets/studio-workspace.js?v=20261218-51" defer></script>
+<script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
 </html>

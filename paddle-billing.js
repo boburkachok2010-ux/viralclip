@@ -15,39 +15,59 @@ function verifySignature(raw,header,secret,now=Date.now()){
   return parts.some(([key,value])=>key==='h1'&&/^[a-f0-9]{64}$/i.test(value||'')&&crypto.timingSafeEqual(expected,Buffer.from(value,'hex')));
 }
 function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmin,featureLocks,env=process.env,fetcher=global.fetch}){
-  const mode=env.PADDLE_ENV==='live'?'live':'sandbox';
-  const token=(env.PADDLE_CLIENT_TOKEN||'').trim();
-  const apiKey=(env.PADDLE_API_KEY||'').trim();
-  const secret=(env.PADDLE_WEBHOOK_SECRET||'').trim();
+  // Render values may be pasted with surrounding whitespace or matching quotes.
+  // Never infer live from a Sandbox token; never enable live without explicit opt-in.
+  const clean=v=>String(v??'').trim().replace(/^(['"])([\s\S]*)\1$/,'$2').trim();
+  const setting=key=>clean(env[key]);
+  const requestedMode=setting('PADDLE_ENV').toLowerCase();
+  const mode=requestedMode==='live'?'live':'sandbox';
+  const token=setting('PADDLE_CLIENT_TOKEN')||setting('PADDLE_CLIENT_SIDE_TOKEN');
+  const apiKey=setting('PADDLE_API_KEY');
+  const secret=setting('PADDLE_WEBHOOK_SECRET');
   const base=mode==='live'?'https://api.paddle.com':'https://sandbox-api.paddle.com';
-  const configured=env.PADDLE_ENABLED==='1'&&!!apiKey&&!!secret&&(mode==='sandbox'?token.startsWith('test_'):token.startsWith('live_'))&&
-     (mode==='sandbox'||(env.PADDLE_DURABLE_STORAGE_CONFIRMED==='1'&&!!env.DATA_DIR&&String(env.TOKEN_SECRET||env.JWT_SECRET||'').length>=32&&Object.keys(products).every(k=>validId(env['PADDLE_PRICE_'+k.toUpperCase()],'pri'))));
-  const allowTest=new Set(String(env.PADDLE_TEST_EMAILS||'').toLowerCase().split(/[,;\s]+/).filter(Boolean));
+  const flag=setting('PADDLE_ENABLED').toLowerCase();
+  // Keep checkout explicitly opt-in, including in Sandbox.
+  const optIn=['1','true','yes','on'].includes(flag);
+  const configurationIssues=[];
+  if(!optIn)configurationIssues.push('PADDLE_ENABLED: set 1');
+  if(requestedMode&&!['sandbox','live'].includes(requestedMode))configurationIssues.push('PADDLE_ENV: use sandbox or live');
+  if(!apiKey)configurationIssues.push('PADDLE_API_KEY: missing');
+  if(!secret)configurationIssues.push('PADDLE_WEBHOOK_SECRET: missing');
+  if(!token)configurationIssues.push('PADDLE_CLIENT_TOKEN: missing');
+  else if(!token.startsWith(mode==='sandbox'?'test_':'live_'))configurationIssues.push('PADDLE_CLIENT_TOKEN: wrong token type ('+(mode==='sandbox'?'expected test_':'expected live_')+')');
+  if(mode==='live'){
+    if(setting('PADDLE_DURABLE_STORAGE_CONFIRMED')!=='1')configurationIssues.push('PADDLE_DURABLE_STORAGE_CONFIRMED: required');
+    if(!setting('DATA_DIR'))configurationIssues.push('DATA_DIR: required');
+    if(String(env.TOKEN_SECRET||env.JWT_SECRET||'').length<32)configurationIssues.push('TOKEN_SECRET: required');
+    for(const k of Object.keys(products))if(!validId(setting('PADDLE_PRICE_'+k.toUpperCase()),'pri'))configurationIssues.push('PADDLE_PRICE_'+k.toUpperCase()+': invalid or missing');
+  }
+  const configured=configurationIssues.length===0;
+  const allowTest=new Set(setting('PADDLE_TEST_EMAILS').toLowerCase().split(/[,;\s]+/).filter(Boolean));
   const allowed=u=>mode==='live'||(u&&(allowTest.has(String(u.email).toLowerCase())||isAdmin(u)));
   let priceCache=null, cachedAt=0;
   const checkoutLocks=new Set();
   async function api(path,method='GET',body){
     const resp=await fetcher(base+path,{method,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Paddle-Version':'1'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
     const out=await resp.json().catch(()=>({}));
-    if(!resp.ok){ console.warn('[paddle] API',method,path.split('?')[0],resp.status,out?.error?.code||'');throw fail(502,'PADDLE_API'); }
+    if(!resp.ok){ console.warn('[paddle] API',method,path.split('?')[0],resp.status,out?.error?.code||'');throw fail(502,[401,403].includes(resp.status)?'PADDLE_API_AUTH':'PADDLE_API'); }
     return out.data;
   }
   function priceValid(p,k){
-    const expectedProduct=env['PADDLE_PRODUCT_'+k.toUpperCase()]||(mode==='sandbox'?SANDBOX_PRODUCTS[k]:'');
+    const expectedProduct=setting('PADDLE_PRODUCT_'+k.toUpperCase())||(mode==='sandbox'?SANDBOX_PRODUCTS[k]:'');
     return validId(p?.id,'pri')&&p.status==='active'&&(!expectedProduct||p.product_id===expectedProduct)&&p.billing_cycle?.interval==='month'&&Number(p.billing_cycle.frequency)===1&&!p.trial_period&&p.unit_price?.currency_code==='USD'&&Number(p.unit_price.amount)===products[k].amountUsd*100;
   }
   async function prices(){
     if(priceCache&&Date.now()-cachedAt<300000)return priceCache;
     const next={};
     for(const k of Object.keys(products)){
-      const id=env['PADDLE_PRICE_'+k.toUpperCase()]||(mode==='sandbox'?SANDBOX_PRICES[k]:null);
+      const id=setting('PADDLE_PRICE_'+k.toUpperCase())||(mode==='sandbox'?SANDBOX_PRICES[k]:null);
       if(id){
         if(!validId(id,'pri'))throw fail(503,'PADDLE_PRICE');
         const p=await api('/prices/'+id);
         if(!priceValid(p,k))throw fail(503,'PADDLE_PRICE');
         next[k]=p.id;
       }else{
-        const pid=env['PADDLE_PRODUCT_'+k.toUpperCase()]||SANDBOX_PRODUCTS[k];
+        const pid=setting('PADDLE_PRODUCT_'+k.toUpperCase())||SANDBOX_PRODUCTS[k];
         if(mode!=='sandbox'||!validId(pid,'pro'))throw fail(503,'PADDLE_PRICE');
         const list=await api('/prices?product_id='+encodeURIComponent(pid)+'&status=active&per_page=100');
         const matches=Array.isArray(list)?list.filter(p=>priceValid(p,k)):[];
@@ -198,6 +218,6 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
     let event;try{event=JSON.parse(req.body.toString('utf8'))}catch{throw fail(400,'PADDLE_EVENT')}
     await applyEvent(event);res.json({ok:true});
   });
-  return {configured,mode,token,allowed,current,config:u=>({configured,enabled:configured&&(mode==='live'||!!u&&allowed(u)),environment:mode,clientToken:configured&&allowed(u)?token:null,subscription:current(u)}),checkout:wrap(checkout),portal:wrap(portal),webhook,applyEvent,prices};
+  return {configured,configurationIssues,mode,token,allowed,current,config:u=>({configured,configurationIssues:[...configurationIssues],enabled:configured&&(mode==='live'||!!u&&allowed(u)),environment:mode,clientToken:configured&&allowed(u)?token:null,subscription:current(u)}),checkout:wrap(checkout),portal:wrap(portal),webhook,applyEvent,prices};
 }
 module.exports={createBilling,verifySignature,SANDBOX_PRODUCTS};

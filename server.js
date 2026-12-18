@@ -858,7 +858,7 @@ function authUser(req) {
     try { writeJson('users.json', users); } catch (e) { console.warn('[authUser] rehydrate write failed', e.message); }
     console.warn('[authUser] rehydrated missing user from valid token:', email);
   }
-  if(user.billingEnvironment==='sandbox' && process.env.PADDLE_ENV==='live'){
+  if(user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live'){
     // Sandbox test accounts must not carry fake purchased balance into live.
     // Preserve payment history for audit; use a separate staging DATA_DIR.
     user.plan='free';user.planExpires=null;user.coins=0;user.billingEnvironment='sandbox-reset';
@@ -886,7 +886,7 @@ function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email));
 }
 function activePlan(user) {
-  if(!user || (user.billingEnvironment==='sandbox' && process.env.PADDLE_ENV==='live')) return 'free';
+  if(!user || (user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live')) return 'free';
   const plan=String(user.plan||'free').toLowerCase();
   const until=Date.parse(user.planExpires||'');
   return Object.hasOwn(PRODUCTS,plan) && Number.isFinite(until) && until>Date.now() ? plan : 'free';
@@ -2071,6 +2071,8 @@ app.listen(PORT, '0.0.0.0', () => {
     console.warn('SECURITY: set a strong TOKEN_SECRET in Environment (Render) — do not use default');
   }
   console.log('Admin emails:', adminEmails().join(', ') || '(none)');
+  console.log('[paddle] '+paddle.mode+' — '+(paddle.configured?'credentials present; checkout still requires API validation':paddle.configurationIssues.join('; ')));
+
   console.log(
     hasKey()
       ? 'OpenAI key: configured'
