@@ -94,7 +94,14 @@ async function generateCover(fetchFn,apiKey,inputs,{model,quality}){
   }else{headers['Content-Type']='application/json';body=JSON.stringify(params);}
   const reply=await fetchFn(endpoint,{method:'POST',headers,body,signal:AbortSignal.timeout(150000)});
   const json=await reply.json().catch(()=>({}));
-  if(!reply.ok){const e=new Error('Image generation is unavailable. No coins were charged.');e.status=reply.status===429?429:502;throw e;}
+  if(!reply.ok){
+    const code=String(json?.error?.code||'');
+    const access=[401,402,403].includes(reply.status)||['insufficient_quota','billing_hard_limit_reached','model_not_found'].includes(code);
+    const e=new Error('Image generation is unavailable. No coins were charged.');
+    e.status=reply.status===429&&!access?429:502;
+    e.code=access?'AI_PROVIDER_ACCESS':e.status===429?'AI_RATE_LIMIT':'AI_UNAVAILABLE';
+    e.providerStatus=reply.status;throw e;
+  }
   const b64=json?.data?.[0]?.b64_json;
   if(typeof b64!=='string'||b64.length<40||b64.length>24_000_000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))throw aiError('Image provider did not return a ready PNG');
   if(!Buffer.from(b64.slice(0,16),'base64').subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw aiError('Image provider did not return PNG');

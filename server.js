@@ -838,8 +838,11 @@ function authUser(req) {
   const data = verifyToken(token);
   if (!data || !data.email) return null;
   const email = String(data.email).toLowerCase().trim();
+  const adminEmail = isAdminEmail(email);
+  if(adminEmail && (!adminSigningReady() || data.auth!=='google' || typeof data.googleSub!=='string' || !data.googleSub || !data.id))return null;
   const users = readJson('users.json', []);
   let user = users.find((u) => String(u.email || '').toLowerCase() === email);
+  if(adminEmail&&user&&(!isAdminUser(user)||String(user.id)!==String(data.id)||user.googleSub!==data.googleSub))return null;
   if (!user) {
     // Ephemeral disk / multi-instance: keep session alive instead of hard logout
     user = {
@@ -850,7 +853,8 @@ function authUser(req) {
       plan: 'free',
       planExpires: null,
       analysesUsed: 0,
-      provider: 'rehydrated',
+      provider: adminEmail?'google':'rehydrated',
+      ...(adminEmail ? {googleSub:data.googleSub,adminVerified:true} : {}),
       createdAt: new Date().toISOString(),
       lastLoginAt: new Date().toISOString()
     };
@@ -874,16 +878,22 @@ const PRODUCTS = Object.freeze({
   studio:  { kind: 'sub', coins: 450, amountUsd: 24, name: 'Studio monthly', interval: 'month' }
 });
 
+const OWNER_ADMIN_EMAIL = 'boburkachok2010@gmail.com';
 function adminEmails() {
-  const raw = String(process.env.ADMIN_EMAILS || 'boburkachok2010@gmail.com').toLowerCase();
-  return raw.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean);
+  const raw = String(process.env.ADMIN_EMAILS || '').toLowerCase();
+  const configured = raw.split(/[,;\s]+/).map(x=>x.trim().replace(/^["']+|["']+$/g,'')).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+  return [...new Set([OWNER_ADMIN_EMAIL,...configured])];
 }
 function isAdminEmail(email) {
-  return adminEmails().includes(String(email || '').toLowerCase());
+  return adminEmails().includes(String(email || '').trim().toLowerCase());
 }
-/** Admin account: unlimited free access (no coins / plan gates) */
+function adminSigningReady(){
+  // Never grant privileged sessions using a public/default or weak signing secret.
+  return typeof TOKEN_SECRET==='string' && TOKEN_SECRET.length>=32 && TOKEN_SECRET!=='viralclip-dev-secret';
+}
 function isAdminUser(user) {
-  return !!(user && isAdminEmail(user.email));
+  return !!(user && isAdminEmail(user.email) && user.provider==='google' && user.adminVerified===true &&
+    typeof user.googleSub==='string' && user.googleSub.length>0 && adminSigningReady());
 }
 function activePlan(user) {
   if(!user || (user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live')) return 'free';
@@ -983,7 +993,7 @@ function commitFeatureUse(email, kind, via) {
 
 function requireAdmin(req, res) {
   const user = authUser(req);
-  if (!user || !isAdminEmail(user.email)) {
+  if (!isAdminUser(user)) {
     res.status(403).json({ error: 'Admin only', error_ru: 'Только для админа' });
     return null;
   }
@@ -1000,7 +1010,7 @@ function publicUser(u) {
     paddleSubscription: paddle.current(u),
     planExpires: u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
-    isAdmin: isAdminEmail(u.email),
+    isAdmin: isAdminUser(u),
     freeVideoLeft: Math.max(0, FREE_VIDEO_LIMIT - (Number(u.freeVideoUsed) || 0)),
     freeAccountLeft: Math.max(0, FREE_ACCOUNT_LIMIT - (Number(u.freeAccountUsed) || 0)),
     freeScriptLeft: Math.max(0, FREE_SCRIPT_LIMIT - (Number(u.freeScriptUsed) || 0)),
@@ -1042,6 +1052,8 @@ app.post('/api/auth/register', rateLimit('auth', 20, 15 * 60 * 1000), (req, res)
     .toLowerCase();
   const password = String((req.body && req.body.password) || '');
   const name = String((req.body && req.body.name) || '').trim().slice(0, 60);
+  if(isAdminEmail(email)) return res.status(403).json({code:'ADMIN_GOOGLE',error:'This admin account must sign in with Google.',error_ru:'Для админского аккаунта войдите через Google.'});
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Invalid email', error_ru: 'Некорректный email' });
   }
@@ -1097,6 +1109,7 @@ app.post('/api/auth/login', rateLimit('auth', 20, 15 * 60 * 1000), (req, res) =>
     .trim()
     .toLowerCase();
   const password = String((req.body && req.body.password) || '');
+  if(isAdminEmail(email)) return res.status(403).json({code:'ADMIN_GOOGLE',error:'This admin account must sign in with Google.',error_ru:'Для админского аккаунта войдите через Google.'});
   if (!email || !password) {
     return res.status(400).json({
       error: 'Email and password required',
@@ -1142,7 +1155,7 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
     if (!credential) {
       return res.status(400).json({ error: 'credential required', error_ru: 'Нет Google credential' });
     }
-    const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+    const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim().replace(/^['"]|['"]$/g,'').trim();
     const url = 'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential);
     const gr = await fetch(url);
     const info = await gr.json().catch(() => ({}));
@@ -1152,19 +1165,13 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
         error_ru: 'Не удалось проверить Google-вход'
       });
     }
-    if (clientId && info.aud && info.aud !== clientId) {
-      return res.status(401).json({
-        error: 'Google client mismatch',
-        error_ru: 'GOOGLE_CLIENT_ID не совпадает'
-      });
-    }
-    if (String(info.email_verified) !== 'true' && info.email_verified !== true) {
-      // some responses use string "true"
-      if (info.email_verified !== true && info.email_verified !== 'true') {
-        // allow if field missing on older endpoints
-      }
+    if(!clientId || info.aud!==clientId || !['accounts.google.com','https://accounts.google.com'].includes(info.iss) ||
+       String(info.email_verified)!=='true' || !info.sub || !Number.isFinite(Number(info.exp)) || Number(info.exp)*1000<=Date.now()){
+      return res.status(401).json({code:'GOOGLE_VERIFY',error:'Google identity verification failed',error_ru:'Не удалось подтвердить Google-аккаунт.'});
     }
     const email = String(info.email).trim().toLowerCase();
+    const reserved=isAdminEmail(email);
+    if(reserved&&!adminSigningReady())return res.status(503).json({code:'ADMIN_CONFIG',error:'Admin sign-in requires a secure TOKEN_SECRET on the server.',error_ru:'Для входа администратора нужен безопасный TOKEN_SECRET в Render.'});
     const name = String(info.name || info.given_name || email.split('@')[0]).slice(0, 60);
     let users = readJson('users.json', []);
     let user = users.find((u) => String(u.email || '').toLowerCase() === email);
@@ -1174,7 +1181,8 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
         email,
         name,
         provider: 'google',
-        googleSub: info.sub || '',
+        googleSub: String(info.sub),
+        ...(reserved?{adminVerified:true}:{}),
         coins: SIGNUP_BONUS_COINS,
         plan: 'free',
         analysesUsed: 0,
@@ -1183,6 +1191,19 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
       };
       users.push(user);
       writeJson('users.json', users);
+    } else if(reserved) {
+      // Verified Google owner may securely upgrade an old password/rehydrated record.
+      // Rotate its id and remove any password hash so old sessions cannot become admin.
+      const previousSub=String(user.googleSub||'');
+      if(user.adminVerified===true&&previousSub&&previousSub!==String(info.sub))return res.status(403).json({code:'GOOGLE_VERIFY',error:'Google account mismatch',error_ru:'Google-аккаунт не совпадает.'});
+      updateUser(email,u=>{
+        if(!isAdminUser(u)||u.googleSub!==String(info.sub))u.id=crypto.randomBytes(8).toString('hex');
+        u.provider='google';u.googleSub=String(info.sub);u.adminVerified=true;
+        delete u.hash;delete u.salt;
+        if(!u.name)u.name=name;
+        u.lastLoginAt=new Date().toISOString();
+      });
+      user=readJson('users.json',[]).find(u=>u.email===email)||user;
     } else {
       if (user.googleSub && info.sub && String(user.googleSub) !== String(info.sub)) {
         return res.status(403).json({
@@ -1205,7 +1226,7 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
       });
       user = readJson('users.json', []).find((u) => u.email === email) || user;
     }
-    const token = signToken({ email: user.email, id: user.id });
+    const token = signToken({ email:user.email,id:user.id,auth:'google',googleSub:String(info.sub) });
     res.json({ ok: true, token, user: publicUser(user) });
   } catch (err) {
     console.error('[auth/google]', err.message);
@@ -1298,7 +1319,7 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lock
 
     let live = null;
     let liveNote = 'manual input only (no APIFY_TOKEN)';
-    if (autoFetch && username) {
+    if (autoFetch && username && typeof fetchInstagramProfile==='function') {
       live = await fetchInstagramProfile(username);
       if (live && !live.error) {
         liveNote = 'live public profile via Apify';
@@ -1897,7 +1918,12 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       const weakFinal = selected.filter(isWeakIdea).length;
       console.log('[script-generate] final', selected.length, 'weak', weakFinal);
 
+      if (!selected.length) return res.status(502).json({error:'AI returned no ideas'});
+      const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
       return res.json({
+        user: updated,
+        charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
+        freeScriptLeft: updated.freeScriptLeft,
         ok: true,
         mode: 'ideas',
         language,
@@ -1933,7 +1959,14 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       }));
     }
 
+    if (!Array.isArray(scriptParsed.scenes) || !scriptParsed.scenes.some(scene => scene && (scene.shot || scene.dialogue || scene.onScreenText))) {
+      return res.status(502).json({error:'AI returned no script scenes'});
+    }
+    const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
     res.json({
+      user: updated,
+      charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
+      freeScriptLeft: updated.freeScriptLeft,
       ok: true,
       mode: 'script',
       language,
@@ -1959,16 +1992,11 @@ app.get('/api/admin/users', (req, res) => {
       analysesUsed: u.analysesUsed || 0,
       createdAt: u.createdAt || null,
       lastLoginAt: u.lastLoginAt || null,
-      isAdmin: isAdminEmail(u.email)
+      isAdmin: isAdminUser(u)
     }))
     .sort((a, b) => String(b.lastLoginAt || b.createdAt || '').localeCompare(String(a.lastLoginAt || a.createdAt || '')));
   
-      const afterSc = commitFeatureUse(paidUser.email, 'script', chargeVia);
-      const userOutSc = publicUser(afterSc || paidUser);
-res.json({
-        user: userOutSc,
-        charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
-        freeScriptLeft: userOutSc ? userOutSc.freeScriptLeft : 0, ok: true, total: list.length, users: list });
+  res.json({ ok: true, total: list.length, users: list });
 });
 
 app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res) => {
@@ -2036,8 +2064,9 @@ function finishStudio(user,cost,field){
 }
 function studioError(res,err,kind){
   const status=err.status===400?400:err.status===429?429:502;
-  console.error('[studio-'+kind+']',String(err.message||'error').slice(0,240));
+  console.error('[studio-'+kind+']',String(err.message||'error').slice(0,240),err.providerStatus?'provider HTTP '+err.providerStatus:'');
   const message=status===400?String(err.message):'AI generation failed. No coins were charged.';
+  if(err.code==='AI_PROVIDER_ACCESS')return res.status(status).json({code:'AI_PROVIDER_ACCESS',error:'The AI image provider refused access or has insufficient API quota. This is not a ViralClip subscription issue. No coins charged.',error_ru:'Сервис генерации изображений отклонил доступ или исчерпан лимит API. Это не проблема подписки ViralClip. Монеты не списаны.',error_uz:'AI rasm xizmati kirishni rad etdi yoki API limiti tugagan. Bu ViralClip obunasi muammosi emas. Tanga yechilmadi.'});
   res.status(status).json({error:message,error_ru:status===400?message:'Генерация не завершилась. Монеты не списаны.'});
 }
 app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async(req,res)=>{
@@ -2071,6 +2100,8 @@ app.listen(PORT, '0.0.0.0', () => {
     console.warn('SECURITY: set a strong TOKEN_SECRET in Environment (Render) — do not use default');
   }
   console.log('Admin emails:', adminEmails().join(', ') || '(none)');
+  console.log('[admin] '+(adminSigningReady()?'verified Google sign-in required':'set a strong TOKEN_SECRET (32+ characters) before administrator sign-in'));
+
   console.log('[paddle] '+paddle.mode+' — '+(paddle.configured?'credentials present; checkout still requires API validation':paddle.configurationIssues.join('; ')));
 
   console.log(

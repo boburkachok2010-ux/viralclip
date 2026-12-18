@@ -77,6 +77,11 @@ studio1:['Анализ видео и сценарии','Video analysis and scrip
 chooseStarter:['Выбрать Starter','Choose Starter','Starter tanlash'],choosePro:['Выбрать Pro','Choose Pro','Pro tanlash'],chooseStudio:['Выбрать Studio','Choose Studio','Studio tanlash'],
 paymentNote:['Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.','Subscriptions are currently handled manually. Automatic billing requires Paddle activation.','Obunalar hozircha qo‘lda rasmiylashtiriladi. Avtomatik to‘lov uchun Paddle ulanishi kerak.'],
 loginGate:['Войди, чтобы создавать стратегии и обложки.','Log in to create strategies and covers.','Strategiya va muqova yaratish uchun kiring.'],studioGate:['Генерация доступна только с активной подпиской Studio.','Generation requires an active Studio subscription.','Yaratish uchun faol Studio obunasi kerak.'],login:['Войти','Log in','Kirish'],plans:['Тарифы','Plans','Tariflar'],
+adminFree:['Бесплатно · админ','Free · admin','Bepul · admin'],
+adminChargeNote:['Админ: монеты не списываются','Admin: no coins are charged','Admin: tanga yechilmaydi'],
+adminGenerateCover:['Создать обложку','Generate cover','Muqova yaratish'],
+adminCoverTabDesc:['Бесплатно · PNG 9:16','Free · 9:16 PNG','Bepul · PNG 9:16'],
+adminDay7:['7 дней','7 days','7 kun'],adminDay14:['14 дней','14 days','14 kun'],adminDay30:['30 дней','30 days','30 kun'],
 coins:['монет','coins','tanga'],createStrategy:['Создать стратегию','Create strategy','Strategiya yaratish'],admin:['Безлимит','Unlimited','Cheksiz'],
 working:['Собираем стратегию… Это может занять несколько минут.','Building your strategy… This may take a few minutes.','Strategiya tayyorlanmoqda… Bir necha daqiqa ketishi mumkin.'],
 imageWorking:['Генерируем изображение… Дождись результата.','Generating artwork… Please wait.','Tasvir yaratilmoqda… Kuting.'],
@@ -121,6 +126,7 @@ function syncAccount(){
   $('smmStudioGate').hidden=!!allowed;
   $('vcsGateText').textContent=t(u?'studioGate':'loginGate');
   $('vcsGateAction').textContent=t(u?'plans':'login');
+  updateButtons();
 }
 function translate(){
   document.querySelectorAll('[data-vcs]').forEach(n=>n.textContent=t(n.dataset.vcs));
@@ -129,13 +135,22 @@ function translate(){
 }
 function updateButtons(){
   const cost=costs[Number(val('smmDays'))]||35;
-  $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+cost+' '+t('coins');
-  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('generateCover');
+  const admin=B.user()?.isAdmin===true;
+  $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+(admin?t('adminFree'):cost+' '+t('coins'));
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':admin?t('adminGenerateCover')+' · '+t('adminFree'):t('generateCover');
+  const overrides={coverTabDesc:'adminCoverTabDesc',chargeNote:'adminChargeNote',days7:'adminDay7',days14:'adminDay14',days30:'adminDay30'};
+  document.querySelectorAll('[data-vcs]').forEach(n=>{if(overrides[n.dataset.vcs])n.textContent=t(admin?overrides[n.dataset.vcs]:n.dataset.vcs);});
   $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
 }
-function preflight(cost){
+async function preflight(cost){
+  if(state.busy)throw new Error(t('busy'));
+  if(!B.token()||!B.user()){B.login();return false;}
+  const token=B.token();
+  // Refresh authoritative account entitlements before evaluating local UI gates.
+  await B.refresh();
+  if(token!==B.token())return false;
   const u=B.user();
-  if(!B.token()||!u){B.login();return false;}
+  if(!u){B.login();return false;}
   if(!u.isAdmin&&u.plan!=='studio'){syncAccount();$('smmStudioGate').scrollIntoView({block:'nearest'});return false;}
   if(!u.isAdmin&&Number(u.coins)<cost){throw new Error(t('notEnough')+' '+cost+' '+t('coins'));}
   if(state.busy)throw new Error(t('busy'));
@@ -213,7 +228,7 @@ function renderPlan(p,scroll=true){
       append(day,append(node('summary'),node('span','',t('day')+' '+row.day),node('strong','',row.topic)));
       const body=node('div','vcs-day-content');
       for(const k of ['stage','format','objective','hook','execution','cta','kpi']){const line=node('p');append(line,node('b','',t(k==='kpi'?'metric':k)+': '),document.createTextNode(row[k]||''));append(body,line)}
-      if(row.cover)append(body,btn(t('makeCover')+' · 20 '+t('coins'),()=>transferCover(row,p)));
+      if(row.cover)append(body,btn(t('makeCover')+' · '+(B.user()?.isAdmin?t('adminFree'):'20 '+t('coins')),()=>transferCover(row,p)));
       append(day,body);append(week,day);
     });append(calendar,week);
   }
@@ -223,7 +238,7 @@ function renderPlan(p,scroll=true){
 $('smmForm').addEventListener('submit',async e=>{
   e.preventDefault();const days=Number(val('smmDays'));const cost=costs[days];let owner;
   try{
-    if(!preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();setStatus('smmStatus',t('working'));
+    if(!await preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();setStatus('smmStatus',t('working'));
     const body={days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
     const json=await api('/api/smm-plan',body,owner);
     if(!json.plan||!Array.isArray(json.plan.calendar))throw new Error(t('incomplete'));
@@ -283,7 +298,7 @@ function drawCover(){
 $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
-    if(!preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();
+    if(!await preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();
     setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
     setStatus('vcsCoverStatus',t('imageWorking'));
     const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);
@@ -298,7 +313,7 @@ $('vcsCoverForm').addEventListener('submit',async e=>{
 $('vcsCoverDownload').addEventListener('click',()=>{if(state.image){drawCover();$('vcsCoverCanvas').toBlob(blob=>{if(blob)fileDownload(blob,'ViralClip_Reels_Cover.png')},'image/png')}});
 for(const id of ['vcsCoverHeadline','vcsCoverBrand','vcsCoverAccent','vcsCoverAlign','vcsCoverFont'])$(id).addEventListener('input',drawCover);
 $('smmDays').addEventListener('change',updateButtons);
-$('vcsGateAction').addEventListener('click',()=>{if(!B.user())B.login();else location.hash='pricing'});
+$('vcsGateAction').addEventListener('click',async()=>{if(!B.user()){B.login();return;}await B.refresh();syncAccount();const u=B.user();if(!u){B.login();return;}if(!u.isAdmin&&u.plan!=='studio')location.hash='pricing';});
 for(const [id,tab] of [['vcsStrategyTab','strategy'],['vcsCoverTab','cover']]){
   $(id).addEventListener('click',()=>setTab(tab));
   $(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();setTab(e.key==='Home'?'strategy':e.key==='End'?'cover':tab==='strategy'?'cover':'strategy',true)}});

@@ -2751,7 +2751,8 @@
           btn.textContent = u.isAdmin ? ('Admin') : short;
         } else {
           var label = (u.isAdmin ? 'Admin · ' : '') + short;
-          if(u.coins != null) label += ' · ' + u.coins + '🪙';
+          if(u.isAdmin) label += ' · '+t3('Unlimited','Безлимит','Cheksiz');
+          else if(u.coins != null) label += ' · ' + u.coins + '🪙';
           btn.textContent = label;
         }
       } else {
@@ -4862,6 +4863,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       if(!t){ setCoinBadge(null); return null; }
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/auth/me', { headers: authHeaders() });
       var js = await res.json().catch(function(){return {};});
+      if(t!==getToken())return getUser();
       // Only hard-logout on explicit invalid token (401). Network/5xx keep local session.
       if(res.status === 401){
         // Token rejected — clear once
@@ -4904,6 +4906,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       return '<div class="acc-bar-row"><span>'+label+'</span><div class="acc-bar-track"><div class="acc-bar-fill" style="width:'+val+'%"></div></div><span>'+val+'</span></div>';
     }
     btn.addEventListener('click', async function(){
+      if(getToken())await refreshAccount();
       var accountUser=getUser(); if(!accountUser){document.getElementById('authBtn').click();return;}
       if(!accountUser.isAdmin && accountUser.plan!=='studio'){showToast(t3('Studio plan required','Для аудита нужен Studio',"Studio obunasi kerak"));location.hash='pricing';return;}
       var username = (document.getElementById('accUser')||{}).value || '';
@@ -4920,11 +4923,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var old = btn.textContent;
       btn.textContent = t('acc_running', 'Auditing…');
       try {
-        var headers = { 'Content-Type': 'application/json' };
-        try {
-          var tok = localStorage.getItem('viralclip_token');
-          if(tok) headers['Authorization'] = 'Bearer ' + tok;
-        } catch(e){}
+        var headers = authHeaders();
         var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/account-audit', {
           method: 'POST',
           headers: headers,
@@ -5072,6 +5071,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       } finally {
         btn.disabled = false;
         btn.textContent = I18N[LANG].acc_btn||old;
+        if(typeof syncLoginWarnings==='function')syncLoginWarnings();
       }
     });
   })();
@@ -5262,14 +5262,31 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var logged = false;
     var u = null;
     try {
-      u = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
+      u = getUser();
       logged = !!(u && u.email);
     } catch(e){}
     var w1 = document.getElementById('loginWarnAnalyze');
     var w2 = document.getElementById('loginWarnScripts');
+    if(!u?.isAdmin){
+      var dict=I18N[LANG]||I18N.en;
+      [['accHint','acc_hint'],['accAnalyzeBtn','acc_btn'],['scriptIdeasBtn','scripts_btn_ideas'],['scriptFullBtn','scripts_btn_full']].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&!el.disabled&&dict[pair[1]])el.textContent=dict[pair[1]];});
+    }
+
     if(!logged){
-      if(w1){ w1.style.display = 'block'; }
-      if(w2){ w2.style.display = 'block'; }
+      var dict=I18N[LANG]||I18N.en;
+      if(w1){w1.style.display='block';w1.textContent=(dict.login_warn_title||'')+' '+(dict.login_warn_body||'');}
+      if(w2){w2.style.display='block';w2.textContent=dict.scripts_login_body||'';}
+      return;
+    }
+    var admin=!!u.isAdmin;
+    if(admin){
+      var free=t3('Admin access · free, no coins charged','Админ-доступ · бесплатно, без списания монет','Admin huquqi · bepul, tanga yechilmaydi');
+      if(w1){w1.style.display='block';w1.textContent=free;}
+      if(w2){w2.style.display='block';w2.textContent=free;}
+      var h=document.getElementById('accHint');if(h)h.textContent=free;
+      var b=document.getElementById('accAnalyzeBtn');if(b&&!b.disabled)b.textContent=t3('Audit account · Free','Аудит аккаунта · бесплатно','Profilni tahlil qilish · bepul');
+      var si=document.getElementById('scriptIdeasBtn');if(si&&!si.disabled)si.textContent=t3('Generate ideas · Free','Создать идеи · бесплатно','G‘oyalar yaratish · bepul');
+      var sf=document.getElementById('scriptFullBtn');if(sf&&!sf.disabled)sf.textContent=t3('Full script · Free','Полный сценарий · бесплатно','To‘liq ssenariy · bepul');
       return;
     }
     var fv=(u&&u.freeVideoLeft!=null)?Math.max(0,Number(u.freeVideoLeft)||0):0;
@@ -5306,6 +5323,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   
 /* ===== Script generator ===== */
   async function runScriptGen(mode){
+    if(getToken())await refreshAccount();
     var scriptUser=getUser();if(!scriptUser){document.getElementById('authBtn').click();return;}
     if(!scriptUser.isAdmin && ['pro','studio'].indexOf(scriptUser.plan)<0){showToast(t3('Pro or Studio plan required','Для сценариев нужен Pro или Studio',"Pro yoki Studio obunasi kerak"));location.hash='pricing';return;}
     if(window.__vcScriptBusy)return;
@@ -5402,6 +5420,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
      } finally {
       window.__vcScriptBusy=false;
       ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=false;});
+      if(typeof syncLoginWarnings==='function')syncLoginWarnings();
     }
   }
   var sib = document.getElementById('scriptIdeasBtn');
@@ -5413,7 +5432,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     if(!js)return '';
     if(LANG==='ru')return js.error_ru||js.error||js.message||'Ошибка запроса';
     if(LANG==='en')return js.error||js.message||'Request failed';
-    const codes={AUTH:'Tizimga qayta kiring.',PLAN:'Bu xizmat uchun mos obuna kerak.',COINS:'Tangalar yetarli emas.',BUSY:'Avvalgi vazifa tugashini kuting.'};
+    const codes={ADMIN_GOOGLE:'Admin hisobiga Google orqali kiring.',ADMIN_CONFIG:'Render’da xavfsiz TOKEN_SECRET sozlanishi kerak.',GOOGLE_VERIFY:'Google hisobini tasdiqlab bo‘lmadi.',AUTH:'Tizimga qayta kiring.',PLAN:'Bu xizmat uchun mos obuna kerak.',COINS:'Tangalar yetarli emas.',BUSY:'Avvalgi vazifa tugashini kuting.'};
     if(js.code&&codes[js.code])return codes[js.code];
     if(js.error_uz)return js.error_uz;
     const errors={'Invalid email':'Elektron pochta manzili noto‘g‘ri.','Password min 8 characters':'Parol kamida 8 belgidan iborat bo‘lishi kerak.','Email already registered':'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.','Email and password required':'Elektron pochta va parolni kiriting.','Wrong email or password':'Elektron pochta yoki parol noto‘g‘ri.','This account uses Google Sign-In':'Bu hisobga Google orqali kiring.','Unauthorized':'Tizimga qayta kiring.','Login required':'Avval tizimga kiring.','Subscription required':'Mos obuna talab qilinadi.','Free limit reached':'Bepul imkoniyatlar tugadi.','Another AI task is running':'Avvalgi vazifa tugashini kuting.','OPENAI_API_KEY missing':'Sun’iy intellekt xizmati hali sozlanmagan.'};
@@ -5480,7 +5499,7 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
-<script src="/assets/studio-workspace.js?v=20261218-51" defer></script>
+<script src="/assets/studio-workspace.js?v=20261218-53" defer></script>
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
 </html>
