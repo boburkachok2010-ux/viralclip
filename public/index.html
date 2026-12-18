@@ -1338,7 +1338,7 @@
   }
 
 </style>
-<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261217-3">
+<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-4">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1855,106 +1855,111 @@
 
 
 <section class="wrap app-page" id="page-smm" data-page-panel="smm" style="padding-top:100px;">
-  <div class="section-head">
-    <span class="kicker reveal">Studio + превью</span>
-    <h2 class="reveal">SMM-план</h2>
-    <p class="reveal" style="color:var(--muted);max-width:640px;margin-top:10px;">Не «идеи на месяц», а дни «бери и снимай»: хук, сцены, что снять, текст на экране, CTA. Превью 3 дня — бесплатно. Полный план 7/14/30 — Studio.</p>
+  <div class="section-head vcs-heading">
+    <div><span class="kicker reveal">Studio</span><h2 class="reveal" data-vcs="pageTitle">Студия продвижения</h2>
+    <p class="reveal" data-vcs="pageDesc">От стратегии и внешнего вида профиля до календаря, метрик и готовых обложек Reels.</p></div>
+    <div class="vcs-wallet" aria-live="polite"><span data-vcs="balance">Баланс Studio</span><strong id="vcsBalance">—</strong></div>
   </div>
-  <div id="smmStudioGate" class="login-warn" style="display:none;margin:16px 0;"></div>
-  <div class="analyzer-shell reveal" style="margin-top:18px;">
-    <div class="analyzer-panel">
-      <div id="smmForm" style="display:grid;gap:12px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <label style="display:block;font-size:12px;color:var(--muted);">Ниша *<br><input id="smmNiche" placeholder="Учебный центр, кофейня, фитнес…" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-          <label style="display:block;font-size:12px;color:var(--muted);">Продукт / услуга *<br><input id="smmProducts" placeholder="Что продаёте" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        </div>
-        <label style="display:block;font-size:12px;color:var(--muted);">Аудитория *<br><input id="smmAudience" placeholder="Кто клиент: возраст, роль, город" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <label style="display:block;font-size:12px;color:var(--muted);">Цель *<br>
-            <select id="smmGoals" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-              <option value="заявки и лиды">Заявки / лиды</option>
-              <option value="подписчики и охват">Подписчики / охват</option>
-              <option value="продажи">Продажи</option>
-              <option value="доверие и экспертность">Доверие / экспертность</option>
-            </select>
-          </label>
-          <label style="display:block;font-size:12px;color:var(--muted);">Период *<br>
-            <select id="smmDays" style="width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-              <option value="7">7 дней</option>
-              <option value="14" selected>14 дней</option>
-              <option value="30">30 дней</option>
-            </select>
-          </label>
-        </div>
-        <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);">
-          <summary style="cursor:pointer;color:var(--ink);">Дополнительно (необязательно)</summary>
-          <div style="display:grid;gap:10px;margin-top:12px;">
-            <input id="smmBiz" placeholder="Название бренда" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <input id="smmGeo" placeholder="Город / район (напр. Ташкент)" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <input id="smmUsp" placeholder="Чем отличаетесь" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <input id="smmComp" placeholder="Конкуренты" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <input id="smmTone" placeholder="Тон: экспертный, тёплый…" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <input id="smmIg" placeholder="@instagram (если есть)" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);">
-            <textarea id="smmExtra" rows="2" placeholder="Язык контента, ближайший набор, ограничения…" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);"></textarea>
-            <label style="font-size:12px;">Кадр для обложки<br><input type="file" id="smmCoverFile" accept="image/*,video/*" style="margin-top:6px;color:var(--muted);"></label>
-          </div>
-        </details>
-        <p id="smmStatus" style="color:var(--muted);font-size:13px;min-height:18px;"></p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="btn-ghost magnetic" id="smmPreviewBtn" style="padding:14px 18px;cursor:pointer;border:1px solid var(--line);border-radius:12px;">Бесплатное превью · 3 дня</button>
-          <button type="button" class="btn-primary magnetic" id="smmRunBtn" style="border:none;padding:14px 18px;cursor:pointer;">Полный план (Studio)</button>
-        </div>
+  <div id="smmStudioGate" class="vcs-gate" hidden><span id="vcsGateText"></span><button id="vcsGateAction" type="button" class="btn-ghost"></button></div>
+  <div class="vcs-switch" role="tablist" aria-label="Studio tools">
+    <button class="vcs-tab" type="button" id="vcsStrategyTab" role="tab" aria-selected="true" aria-controls="vcsStrategyPanel">
+      <span class="vcs-tab-icon">✦</span><span><b data-vcs="strategyTab">Стратегия продвижения</b><small data-vcs="strategyTabDesc">7 / 14 / 30 дней</small></span>
+    </button>
+    <button class="vcs-tab" type="button" id="vcsCoverTab" role="tab" aria-selected="false" aria-controls="vcsCoverPanel" tabindex="-1">
+      <span class="vcs-tab-icon">◈</span><span><b data-vcs="coverTab">Генератор обложек</b><small data-vcs="coverTabDesc">20 монет · PNG 9:16</small></span>
+    </button>
+  </div>
+  <div id="vcsStrategyPanel" role="tabpanel" aria-labelledby="vcsStrategyTab">
+    <div class="vcs-workspace">
+      <div class="vcs-panel">
+        <div class="vcs-panel-head"><h3 data-vcs="briefTitle">Бриф бренда</h3><p data-vcs="briefDesc">Чем конкретнее исходные данные, тем полезнее стратегия.</p></div>
+        <form id="smmForm" class="vcs-form">
+          <div class="vcs-field"><label for="smmNiche" data-vcs="niche">Ниша *</label><input id="smmNiche" required maxlength="150" data-vcs-ph="nichePh" placeholder="Учебный центр, кофейня…"></div>
+          <div class="vcs-field"><label for="smmProducts" data-vcs="product">Продукт / услуга *</label><input id="smmProducts" required maxlength="450" data-vcs-ph="productPh" placeholder="Что продаёте"></div>
+          <div class="vcs-field vcs-wide"><label for="smmAudience" data-vcs="audience">Целевая аудитория *</label><textarea id="smmAudience" required rows="2" maxlength="500" data-vcs-ph="audiencePh" placeholder="Кто клиент, что ему важно, город"></textarea></div>
+          <div class="vcs-field"><label for="smmGoals" data-vcs="goal">Главная цель</label><select id="smmGoals"><option value="leads" data-vcs="leads">Заявки / лиды</option><option value="reach" data-vcs="reach">Охват и подписчики</option><option value="sales" data-vcs="sales">Продажи</option><option value="trust" data-vcs="trust">Доверие и экспертность</option></select></div>
+          <div class="vcs-field"><label for="smmDays" data-vcs="period">Период</label><select id="smmDays"><option value="7" data-vcs="days7">7 дней · 20 монет</option><option value="14" selected data-vcs="days14">14 дней · 35 монет</option><option value="30" data-vcs="days30">30 дней · 50 монет</option></select></div>
+          <details class="vcs-wide vcs-details">
+            <summary data-vcs="advanced">Профиль, предложение и ресурсы</summary>
+            <div class="vcs-form vcs-extra">
+              <div class="vcs-field"><label for="smmBiz" data-vcs="brand">Название бренда</label><input id="smmBiz" maxlength="120" placeholder="ViralClip"></div>
+              <div class="vcs-field"><label for="smmIg" data-vcs="ig">Instagram</label><input id="smmIg" maxlength="75" placeholder="@username"></div>
+              <div class="vcs-field"><label for="smmGeo" data-vcs="geo">География</label><input id="smmGeo" maxlength="140" placeholder="Tashkent"></div>
+              <div class="vcs-field"><label for="smmUsp" data-vcs="usp">Отличие от конкурентов</label><input id="smmUsp" maxlength="400"></div>
+              <div class="vcs-field"><label for="smmComp" data-vcs="competitors">Конкуренты</label><input id="smmComp" maxlength="350"></div>
+              <div class="vcs-field"><label for="smmTone" data-vcs="tone">Тон бренда</label><input id="smmTone" maxlength="200"></div>
+              <div class="vcs-field vcs-wide"><label for="smmOffer" data-vcs="offer">Текущий оффер и путь покупки</label><textarea id="smmOffer" rows="2" maxlength="400"></textarea></div>
+              <div class="vcs-field vcs-wide"><label for="smmProfile" data-vcs="currentProfile">Что сейчас в профиле?</label><textarea id="smmProfile" rows="2" maxlength="600" data-vcs-ph="profilePh"></textarea></div>
+              <div class="vcs-field vcs-wide"><label for="smmMetrics" data-vcs="metrics">Текущие показатели (если известны)</label><textarea id="smmMetrics" rows="2" maxlength="500" data-vcs-ph="metricsPh"></textarea></div>
+              <div class="vcs-field vcs-wide"><label for="smmResources" data-vcs="resources">Команда, бюджет, время на съёмку</label><textarea id="smmResources" rows="2" maxlength="400"></textarea></div>
+              <div class="vcs-field vcs-wide"><label for="smmExtra" data-vcs="extra">Ограничения и важные детали</label><textarea id="smmExtra" rows="2" maxlength="600"></textarea></div>
+            </div>
+          </details>
+          <div class="vcs-submit vcs-wide"><button type="submit" class="btn-primary" id="smmRunBtn">Создать стратегию · 35 монет</button><span data-vcs="chargeNote">Списание только после готового результата</span></div>
+          <p class="vcs-status vcs-wide" id="smmStatus" role="status" aria-live="polite"></p>
+        </form>
       </div>
-      <div id="smmResult" style="display:none;margin-top:28px;"></div>
+      <aside class="vcs-panel vcs-deliverables">
+        <h3 data-vcs="outputTitle">Что получишь</h3>
+        <div class="vcs-deliverable"><div><b data-vcs="out1">Позиционирование и воронка</b><p data-vcs="out1d">На кого целиться, чем выделяться и как превращать просмотры в заявки.</p></div></div>
+        <div class="vcs-deliverable"><div><b data-vcs="out2">Дизайн профиля</b><p data-vcs="out2d">Bio, закрепы, highlights, палитра и пример сетки из 9 публикаций.</p></div></div>
+        <div class="vcs-deliverable"><div><b data-vcs="out3">Календарь и распространение</b><p data-vcs="out3d">Не только Reels: Stories, карусели, общение, производство и тесты.</p></div></div>
+        <div class="vcs-deliverable"><div><b data-vcs="out4">KPI и оптимизация</b><p data-vcs="out4d">Что измерять и как менять стратегию по результатам.</p></div></div>
+        <p class="vcs-note" data-vcs="briefBased">Рекомендации строятся на твоём брифе; неизвестные метрики отмечаются явно.</p>
+      </aside>
+    </div>
+    <div id="smmResult" class="vcs-result" hidden aria-live="polite"></div>
+  </div>
+  <div id="vcsCoverPanel" role="tabpanel" aria-labelledby="vcsCoverTab" hidden>
+    <div class="vcs-workspace vcs-cover-workspace">
+      <div class="vcs-panel"><div class="vcs-panel-head"><h3 data-vcs="coverTitle">Создай обложку Reels</h3><p data-vcs="coverDesc">ИИ рисует оригинальное изображение. Заголовок и оформление ты можешь менять без повторного списания.</p></div>
+        <form class="vcs-form" id="vcsCoverForm">
+          <div class="vcs-field vcs-wide"><label for="vcsCoverTopic" data-vcs="coverTopic">Тема видео *</label><textarea id="vcsCoverTopic" rows="3" required maxlength="450" data-vcs-ph="coverTopicPh"></textarea></div>
+          <div class="vcs-field vcs-wide"><label for="vcsCoverHeadline" data-vcs="coverHeadline">Текст на обложке</label><input id="vcsCoverHeadline" maxlength="80" data-vcs-ph="coverHeadlinePh"></div>
+          <div class="vcs-field"><label for="vcsCoverStyle" data-vcs="coverStyle">Стиль изображения</label><select id="vcsCoverStyle"><option value="editorial" data-vcs="editorial">Editorial</option><option value="cinematic" data-vcs="cinematic">Cinematic</option><option value="minimal" data-vcs="minimal">Минимализм</option><option value="bold" data-vcs="bold">Контрастный</option><option value="product" data-vcs="productStyle">Продуктовый</option></select></div>
+          <div class="vcs-field"><label for="vcsCoverAccent" data-vcs="accent">Цвет акцента</label><input type="color" id="vcsCoverAccent" value="#d8a9ef"></div>
+          <div class="vcs-field vcs-wide"><label for="vcsCoverBrand" data-vcs="brand">Название бренда</label><input id="vcsCoverBrand" maxlength="100"></div>
+          <div class="vcs-field vcs-wide"><label for="vcsCoverFile" data-vcs="reference">Фото или кадр из видео (необязательно)</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"><small data-vcs="referenceNote">Из видео берётся один кадр. Файл должен принадлежать тебе или использоваться с разрешения.</small></div>
+          <div class="vcs-field"><label for="vcsCoverAlign" data-vcs="placement">Положение текста</label><select id="vcsCoverAlign"><option value="bottom" data-vcs="bottom">Внизу</option><option value="center" data-vcs="center">По центру</option><option value="top" data-vcs="top">Вверху</option></select></div>
+          <div class="vcs-field"><label for="vcsCoverFont" data-vcs="fontSize">Размер текста</label><input type="range" id="vcsCoverFont" min="68" max="118" value="94" step="2"></div>
+          <div class="vcs-submit vcs-wide"><button class="btn-primary" id="vcsCoverGenerate" type="submit" data-vcs="generateCover">Создать обложку · 20 монет</button><span data-vcs="chargeNote">Списание только после готового результата</span></div>
+          <p id="vcsCoverStatus" class="vcs-status vcs-wide" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="vcs-panel vcs-cover-preview"><h3 data-vcs="previewTitle">Предпросмотр 9:16</h3>
+        <div id="vcsCoverEmpty" class="vcs-cover-empty"><div class="vcs-cover-empty-art"></div><span data-vcs="coverEmpty">Здесь появится твоя обложка</span></div>
+        <canvas id="vcsCoverCanvas" width="1080" height="1920" hidden aria-label="Reels cover preview"></canvas>
+        <div class="vcs-cover-foot"><span>1080 × 1920 · PNG</span><button class="btn-ghost" id="vcsCoverDownload" type="button" disabled data-vcs="downloadPng">Скачать PNG</button></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="wrap" id="pricing" style="padding-top:80px;padding-bottom:40px;">
-  <span class="kicker reveal" data-i18n="pricing_kicker">Pricing</span>
-  <h2 class="reveal" data-i18n="pricing_h2" style="max-width:640px;">Coins & plans</h2>
-  <p class="reveal" data-i18n="pricing_p" style="color:var(--muted);max-width:560px;margin-top:10px;">1 analysis = 10 coins. New accounts get 10 free coins (1 audit).</p>
+  <span class="kicker reveal" data-vcs="pricingKicker">Подписки</span>
+  <h2 class="reveal" data-vcs="pricingTitle">Выбери свой тариф</h2>
+  <p class="reveal" data-vcs="pricingDesc" style="color:var(--muted);max-width:640px;margin-top:10px;">Монеты уже входят в ежемесячную подписку. Отдельных покупок монет нет.</p>
   <div class="pricing-grid reveal">
     <div class="price-card">
-      <h3>Starter</h3>
-      <div class="amt">$10 <span>/ mo</span></div>
-      <ul>
-        <li>100 coins / month (~10 audits)</li>
-        <li>Full AI frame tips</li>
-        <li>RU / EN</li>
-      </ul>
-      <button type="button" class="btn-ghost magnetic" data-buy="starter">Choose Starter</button>
+      <h3>Starter</h3><div class="amt">$10 <span data-vcs="monthly">/ мес</span></div>
+      <div class="vcs-plan-coins"><strong>100</strong><span data-vcs="coinsMonth">монет / месяц</span></div>
+      <ul><li data-vcs="starter1">До 10 анализов видео по 10 монет</li><li data-vcs="starter2">AI-разбор по кадрам и таймкодам</li><li data-vcs="lang3">RU / EN / UZ</li></ul>
+      <button type="button" class="btn-ghost" data-buy="starter" data-vcs="chooseStarter">Выбрать Starter</button>
     </div>
     <div class="price-card featured">
-      <h3>Pro <span style="font-size:11px;color:var(--accent);">Popular</span></h3>
-      <div class="amt">$16 <span>/ mo</span></div>
-      <ul>
-        <li>200 coins / month (~20 audits)</li>
-        <li>Markers export + history</li>
-        <li>RU / EN / UZ</li>
-        <li>v1 / v2 compare</li>
-      </ul>
-      <button type="button" class="btn-primary magnetic" data-buy="pro" style="border:none;">Choose Pro</button>
+      <h3>Pro <span class="vcs-popular" data-vcs="popular">Выгодный выбор</span></h3><div class="amt">$16 <span data-vcs="monthly">/ мес</span></div>
+      <div class="vcs-plan-coins"><strong>250</strong><span data-vcs="coinsMonth">монет / месяц</span></div>
+      <ul><li data-vcs="pro1">До 25 запросов по 10 монет</li><li data-vcs="pro2">Анализ видео и генерация сценариев</li><li data-vcs="pro3">На 36% дешевле за монету, чем Starter</li></ul>
+      <button type="button" class="btn-primary" data-buy="pro" data-vcs="choosePro">Выбрать Pro</button>
     </div>
     <div class="price-card">
-      <h3>Studio</h3>
-      <div class="amt">$24 <span>/ mo</span></div>
-      <ul>
-        <li>350 coins / month (~35 video audits)</li>
-        <li>SMM-план + система обложек</li>
-        <li><strong>Instagram account audit</strong> (premium)</li>
-        <li>PDF-ready insights · agencies</li>
-        <li>Priority processing</li>
-      </ul>
-      <button type="button" class="btn-ghost magnetic" data-buy="studio">Choose Studio</button>
+      <h3>Studio</h3><div class="amt">$24 <span data-vcs="monthly">/ мес</span></div>
+      <div class="vcs-plan-coins"><strong>450</strong><span data-vcs="coinsMonth">монет / месяц</span></div>
+      <ul><li data-vcs="studio1">Анализ видео и сценарии</li><li data-vcs="studio2">Instagram-аудит · 10 монет</li><li data-vcs="studio3">SMM-стратегия · 20–50 монет</li><li data-vcs="studio4">AI-обложки · 20 монет</li><li data-vcs="studio5">На 47% дешевле за монету, чем Starter</li></ul>
+      <button type="button" class="btn-ghost" data-buy="studio" data-vcs="chooseStudio">Выбрать Studio</button>
     </div>
   </div>
-  <p class="reveal" style="text-align:center;margin-top:28px;color:var(--muted);font-size:13px;">Or buy coin packs (no subscription)</p>
-  <div class="pack-row reveal">
-    <button type="button" class="btn-ghost magnetic" data-buy="pack50">50 coins · $6</button>
-    <button type="button" class="btn-ghost magnetic" data-buy="pack150">150 coins · $15</button>
-    <button type="button" class="btn-ghost magnetic" data-buy="pack400">400 coins · $35</button>
-  </div>
+  <p class="vcs-price-note" data-vcs="paymentNote">Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.</p>
 </section>
 
 <section class="wrap cta-section" id="join">
@@ -2038,7 +2043,7 @@
       auth_or:'or', auth_login_btn:'Log in', auth_reg_btn:'Create account',
       auth_note:'Free: 2 video + 2 account + 2 script tries. Then 10 coins each.',
       login_warn_title:'Log in for full timestamps',
-      login_warn_body:'Log in to get 2 free video audits, 2 account audits and 2 script generations.',
+      login_warn_body:'Sign in for 2 free video audits. Premium features require a compatible plan.',
       login_warn_link:'Create free account',
       scripts_kicker:'Script lab',
       scripts_h2:'Ideas & shoot-ready scripts',
@@ -2109,10 +2114,6 @@
       acc_actions:'Priority actions', acc_bio_new:'Bio rewrite', acc_pillars:'Content pillars', acc_week:'7-day plan',
       acc_running:'Auditing account…', acc_err:'Account audit failed',
       pricing_kicker:'Plans (after beta)', pricing_h2:'Audits, not jargon', pricing_p:'Beta: try free audits first. Plans later: Starter ~10 audits, Pro ~20, Studio + IG account audit. Payme/Click.',
-      tab_coins:'Coin packs', tab_sub:'Subscription',
-      pack1_name:'Starter pack', pack1_amt:'/ 50 coins', pack1_f1:'5 full audits', pack_f2:'Score breakdown by metric', pack1_f3:'No expiry', pack1_btn:'Buy 50 coins',
-      best_value:'Best value', pack2_name:'Creator pack', pack2_amt:'/ 150 coins', pack2_f1:'15 full audits', pack2_f3:'Priority processing', pack2_btn:'Buy 150 coins',
-      pack3_name:'Studio pack', pack3_amt:'/ 400 coins', pack3_f1:'40 full audits', pack3_btn:'Buy 400 coins',
       sub1_name:'Free', per_mo:'/ mo', sub1_f1:'30 coins on signup', sub1_f2:'Pay-as-you-go after', sub1_f3:'Standard processing', current_plan:'Current plan',
       most_popular:'Most popular', sub2_name:'Creator', unlimited_audits:'Unlimited audits', full_history:'Full history', sub2_btn:'Subscribe — $12/mo',
       sub3_name:'Studio', team_seats:'Team seats (5)', api_access:'API access', sub3_btn:'Subscribe — $29/mo',
@@ -2121,15 +2122,11 @@
       join_success:"✓ You're on the list — check your inbox soon.",
       foot_product:'Product', foot_scoring:'Scoring', foot_waitlist:'Waitlist',
       paywall_title:'', paywall_sub:'',
-      paywall_pack1:'5 audits', paywall_pack2:'15 audits · best value', paywall_see_plans:'See all plans', confirm_btn:'Confirm',
       steps:['Сэмпл кадров…','Движение и склейки…','Анализ аудио…','Распознавание речи…','Оценка vs бенчмарки…'],
       toast_choose_video:'Please choose a video file',
       toast_audit_done:'✓ Audit complete', toast_audit_done_coins:'✓ Audit complete',
       toast_sub_done:'✓ Subscribed — unlimited audits unlocked',
       reach_template:function(a,b){ return 'growth potential (honest estimate): about <b>+'+a+'%</b> to <b>+'+b+'%</b> retention if top fixes are applied — not guaranteed views'; },
-      buy_title:function(n){ return 'Buy '+n+' coins'; },
-      buy_sub:function(price){ return price+' one-time — added to your balance instantly (demo checkout, no real charge).'; },
-      buy_toast:function(n,price){ return '✓ +'+n+' coins added ('+price+')'; },
       sub_confirm_title:'Confirm subscription',
       sub_confirm_sub:'Unlimited audits while active (demo checkout, no real charge).',
       limit_note:"Clips up to 1 min · Real analysis: frames, motion, scenes, audio, speech (server Whisper when available)",
@@ -2202,7 +2199,7 @@
       founder_attr:'— Bobur · @viralclip_ru · основатель ViralClip',
       nav_account_audit:'IG аккаунт',
       login_warn_title:'Войдите для полного разбора',
-      login_warn_body:' Без входа можно посмотреть превью. Полные таймкоды и правки — после бесплатной регистрации.',
+      login_warn_body:'Sign in for 2 free video audits. Premium features require a compatible plan.',
       login_warn_link:'Создать аккаунт',
       scripts_kicker:'Сценарии',
       scripts_h2:'Идеи и готовые сценарии для съёмки',
@@ -2226,10 +2223,6 @@
       acc_actions:'Приоритетные действия', acc_bio_new:'Вариант bio', acc_pillars:'Столпы контента', acc_week:'План на 7 дней',
       acc_running:'Анализируем аккаунт…', acc_err:'Не удалось сделать аудит аккаунта',
       pricing_kicker:'Тарифы (после беты)', pricing_h2:'Разборы, а не «монеты»', pricing_p:'Сейчас бета: сначала бесплатные разборы. Потом: Starter ~10 разборов, Pro ~20, Studio + аудит Instagram. Payme/Click.',
-      tab_coins:'Пакеты монет', tab_sub:'Подписка',
-      pack1_name:'Стартовый пакет', pack1_amt:'/ 50 монет', pack1_f1:'5 полных аудитов', pack_f2:'Разбор по метрикам', pack1_f3:'Без срока действия', pack1_btn:'Купить 50 монет',
-      best_value:'Выгоднее всего', pack2_name:'Пакет для авторов', pack2_amt:'/ 150 монет', pack2_f1:'15 полных аудитов', pack2_f3:'Приоритетная обработка', pack2_btn:'Купить 150 монет',
-      pack3_name:'Студийный пакет', pack3_amt:'/ 400 монет', pack3_f1:'40 полных аудитов', pack3_btn:'Купить 400 монет',
       sub1_name:'Бесплатно', per_mo:'/ мес', sub1_f1:'30 монет при регистрации', sub1_f2:'Далее — оплата по факту', sub1_f3:'Стандартная скорость', current_plan:'Текущий тариф',
       most_popular:'Популярный выбор', sub2_name:'Creator', unlimited_audits:'Безлимитные аудиты', full_history:'Полная история', sub2_btn:'Оформить — $12/мес',
       sub3_name:'Studio', team_seats:'5 мест в команде', api_access:'Доступ к API', sub3_btn:'Оформить — $29/мес',
@@ -2238,15 +2231,11 @@
       join_success:'✓ Вы в списке — письмо придёт совсем скоро.',
       foot_product:'Продукт', foot_scoring:'Оценка', foot_waitlist:'Список ожидания',
       paywall_title:'', paywall_sub:'',
-      paywall_pack1:'5 аудитов', paywall_pack2:'15 аудитов · выгоднее', paywall_see_plans:'Смотреть все тарифы', confirm_btn:'Подтвердить',
       steps:['Считываем кадры…','Оцениваем хук…','Проверяем темп…','Сверяем тайминг субтитров…','Анализируем звук…','Готовим отчёт…'],
       toast_choose_video:'Пожалуйста, выберите видеофайл',
       toast_audit_done:'✓ Аудит завершён', toast_audit_done_coins:'✓ Аудит завершён',
       toast_sub_done:'✓ Подписка оформлена — безлимитные аудиты активны',
       reach_template:function(a,b){ return 'потенциал роста (честно): примерно <b>+'+a+'%</b>…<b>+'+b+'%</b> к удержанию после топ-правок — не гарантия просмотров'; },
-      buy_title:function(n){ return 'Покупка ' + n + ' монет'; },
-      buy_sub:function(price){ return price+' разово — монеты зачислятся мгновенно (демо-оплата, реального списания нет).'; },
-      buy_toast:function(n,price){ return '✓ +' + n + ' монет зачислено (' + price + ')'; },
       sub_confirm_title:'Подтвердите подписку',
       sub_confirm_sub:'Безлимитные аудиты, пока подписка активна (демо-оплата, реального списания нет).',
       limit_note:'До 1 мин · Реальный анализ: кадры, движение, сцены, аудио, речь (Whisper на сервере, если настроен)',
@@ -2485,6 +2474,7 @@
     {cls:'demo-outline', font:'Unbounded Black', nameEn:'Outline Flash', nameRu:'Outline Flash', demoEn:'THIS IS IT', demoRu:'ВОТ ОНО'}
   ];
 
+
   function applyLanguage(lang){
     if(lang !== 'en' && lang !== 'ru' && lang !== 'uz') lang = 'en';
     LANG = lang;
@@ -2655,7 +2645,7 @@
   try {
     var qPaid = new URLSearchParams(location.search);
     if (qPaid.get('paid') === '1') {
-      showToast(LANG==='ru' ? 'Оплата прошла. Монеты скоро появятся.' : 'Payment received. Coins will appear shortly.');
+      showToast(LANG==='ru' ? 'Проверяем статус подписки…' : 'Checking subscription status…');
       history.replaceState({}, '', location.pathname + location.hash);
       setTimeout(function(){ try { refreshAuthUI(); } catch(e){} }, 800);
     }
@@ -4915,7 +4905,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   try {
     var q = new URLSearchParams(location.search);
     if(q.get('paid') === '1'){
-      showToast(LANG==='ru'?'Оплата прошла — обновим баланс':'Payment ok — refreshing balance');
+      showToast(LANG==='ru'?'Проверяем статус подписки…':'Checking subscription status…');
       refreshAccount();
       history.replaceState({}, '', location.pathname);
     }
@@ -4938,6 +4928,8 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       return '<div class="acc-bar-row"><span>'+label+'</span><div class="acc-bar-track"><div class="acc-bar-fill" style="width:'+val+'%"></div></div><span>'+val+'</span></div>';
     }
     btn.addEventListener('click', async function(){
+      var accountUser=getUser(); if(!accountUser){document.getElementById('authBtn').click();return;}
+      if(!accountUser.isAdmin && accountUser.plan!=='studio'){showToast(LANG==='ru'?'Для аудита нужен Studio':'Studio plan required');location.hash='pricing';return;}
       var username = (document.getElementById('accUser')||{}).value || '';
       var niche = (document.getElementById('accNiche')||{}).value || '';
       var goal = (document.getElementById('accGoal')||{}).value || '';
@@ -4975,6 +4967,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(!res.ok){
           throw new Error(js.error_ru || js.error || t('acc_err','Failed'));
         }
+        if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
         var box = document.getElementById('accResults');
         if(box) box.style.display = 'block';
         var sn = document.getElementById('accScoreNum');
@@ -5303,23 +5296,10 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       if(w2){ w2.style.display = 'block'; }
       return;
     }
-    // Logged in: show remaining free tries instead of hiding
-    var fv = (u && u.freeVideoLeft != null) ? u.freeVideoLeft : 2;
-    var fa = (u && u.freeAccountLeft != null) ? u.freeAccountLeft : 2;
-    var fs = (u && u.freeScriptLeft != null) ? u.freeScriptLeft : 2;
-    if(w1){
-      w1.style.display = 'block';
-      w1.style.borderColor = 'rgba(255,59,92,0.35)';
-      w1.innerHTML = (LANG==='ru'||LANG==='uz')
-        ? ('Бесплатно осталось: <b>'+fv+'</b> видео · <b>'+fa+'</b> аккаунт · <b>'+fs+'</b> сценарии')
-        : ('Free left: <b>'+fv+'</b> video · <b>'+fa+'</b> account · <b>'+fs+'</b> scripts');
-    }
-    if(w2){
-      w2.style.display = 'block';
-      w2.innerHTML = (LANG==='ru'||LANG==='uz')
-        ? ('Генерация сценариев: бесплатно осталось <b>'+fs+'</b>.')
-        : ('Script generator: <b>'+fs+'</b> free left.');
-    }
+    var fv=(u&&u.freeVideoLeft!=null)?Math.max(0,Number(u.freeVideoLeft)||0):0;
+    if(w1){w1.style.display='block';w1.textContent=LANG==='ru'?'Бесплатных анализов видео осталось: '+fv:LANG==='uz'?'Bepul video tahlillar: '+fv:'Free video audits left: '+fv;}
+    if(w2){w2.style.display='block';w2.textContent=LANG==='ru'?'Сценарии: Pro или Studio · 10 монет за запрос':LANG==='uz'?'Ssenariylar: Pro yoki Studio · 10 tanga':'Scripts: Pro or Studio · 10 coins per request';}
+
   }
   document.querySelectorAll('a[data-page]').forEach(function(a){
     a.addEventListener('click', function(e){
@@ -5348,168 +5328,16 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
   
   
-  /* ===== SMM Plan (Studio + free 3-day preview) ===== */
-  (function(){
-    var btn = document.getElementById('smmRunBtn');
-    var btnPrev = document.getElementById('smmPreviewBtn');
-    if(!btn && !btnPrev) return;
-    function fileToDataUrl(file){
-      return new Promise(function(resolve){
-        if(!file) return resolve('');
-        if(file.type && file.type.indexOf('video') === 0){
-          var url = URL.createObjectURL(file);
-          var v = document.createElement('video');
-          v.preload = 'auto'; v.muted = true; v.src = url;
-          v.addEventListener('loadeddata', function(){ try{ v.currentTime = Math.min(1,(v.duration||2)*0.3);}catch(e){ resolve(''); }});
-          v.addEventListener('seeked', function(){
-            try{
-              var c=document.createElement('canvas');
-              c.width=512; c.height=Math.round(512*(v.videoHeight||9)/(v.videoWidth||16));
-              c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-              var d=c.toDataURL('image/jpeg',0.7); URL.revokeObjectURL(url); resolve(d);
-            }catch(e){ resolve(''); }
-          });
-          v.addEventListener('error', function(){ resolve(''); });
-          return;
-        }
-        var r=new FileReader(); r.onload=function(){ resolve(String(r.result||'')); }; r.onerror=function(){ resolve(''); }; r.readAsDataURL(file);
-      });
-    }
-    function esc(t){ return String(t||'').replace(/[&<>]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c];}); }
-    function renderPlan(plan, meta){
-      var box = document.getElementById('smmResult');
-      if(!box || !plan) return;
-      meta = meta || {};
-      var cal = Array.isArray(plan.calendar) ? plan.calendar : [];
-      var html = '';
-      html += '<div class="strong-title">'+esc(plan.title || 'SMM-план')+'</div>';
-      if(meta.preview){
-        html += '<p style="color:var(--accent);font-size:13px;margin:8px 0 12px">Превью: показаны 3 дня. Полный план на 7/14/30 — в Studio.</p>';
-      }
-      html += '<p style="color:var(--muted);line-height:1.55">'+esc(plan.positioning || '')+'</p>';
-      if(plan.strategy && plan.strategy.local_notes){
-        html += '<p style="font-size:13px;color:var(--muted);margin-top:8px"><b style="color:var(--ink)">Локально:</b> '+esc(plan.strategy.local_notes)+'</p>';
-      }
-      html += '<h3 style="margin:22px 0 10px">Календарь «бери и снимай»</h3>';
-      html += '<div style="display:flex;flex-direction:column;gap:12px">';
-      cal.forEach(function(row){
-        html += '<div style="border:1px solid rgba(255,59,92,0.28);border-radius:16px;padding:14px 16px;background:rgba(255,59,92,0.04)">';
-        html += '<div class="mono" style="font-size:11px;color:var(--muted)">'+esc(row.date_label||('День '+row.day))+' · '+esc(row.format||'')+' · '+esc(row.goal||'')+(row.difficulty?(' · '+esc(row.difficulty)):'')+'</div>';
-        html += '<div style="font-weight:700;font-size:16px;margin-top:6px">'+esc(row.topic||'')+'</div>';
-        if(row.hook_spoken || row.hook){
-          html += '<div style="margin-top:10px;font-size:14px;line-height:1.5"><b>Хук (голос):</b> «'+esc(row.hook_spoken||row.hook)+'»</div>';
-        }
-        if(row.hook_on_screen){
-          html += '<div style="font-size:14px;color:var(--muted)"><b style="color:var(--ink)">На экране:</b> «'+esc(row.hook_on_screen)+'»</div>';
-        }
-        if(row.scenes && row.scenes.length){
-          html += '<div style="margin-top:10px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">Сцены:</b><br>'+row.scenes.map(function(x){return '• '+esc(x);}).join('<br>')+'</div>';
-        } else if(row.outline || row.spoken_full){
-          html += '<div style="margin-top:10px;font-size:13px;color:var(--muted)">'+esc(row.spoken_full||row.outline)+'</div>';
-        }
-        if(row.shot_list && row.shot_list.length){
-          html += '<div style="margin-top:10px;font-size:13px"><b>Что снять:</b> '+esc(row.shot_list.join(' · '))+'</div>';
-        }
-        if(row.on_screen_texts && row.on_screen_texts.length){
-          html += '<div style="margin-top:6px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">Тексты:</b> '+esc(row.on_screen_texts.join(' | '))+'</div>';
-        }
-        if(row.cta){
-          html += '<div style="margin-top:8px;color:var(--accent);font-size:13px"><b>CTA:</b> '+esc(row.cta)+'</div>';
-        }
-        if(row.why_this_day || row.notes){
-          html += '<div style="margin-top:6px;font-size:12px;color:var(--muted)">'+esc(row.why_this_day||row.notes)+'</div>';
-        }
-        html += '</div>';
-      });
-      html += '</div>';
-      if(meta.preview){
-        html += '<div style="margin-top:18px;padding:14px;border-radius:14px;border:1px dashed rgba(255,59,92,0.45);text-align:center">'+
-          '<div style="font-weight:600;margin-bottom:6px">Дальше — полный план на выбранный период</div>'+
-          '<div style="color:var(--muted);font-size:13px;margin-bottom:12px">Studio: все дни с готовыми хуками, сценами и CTA</div>'+
-          '<button type="button" class="btn-primary" id="smmUnlockBtn" style="border:none;padding:12px 18px;cursor:pointer">Открыть Pricing</button></div>';
-      }
-      if(plan.next_actions && plan.next_actions.length){
-        html += '<h3 style="margin:22px 0 10px">Что сделать дальше</h3><ul class="strong-list">';
-        plan.next_actions.forEach(function(a){ html += '<li>'+esc(a)+'</li>'; });
-        html += '</ul>';
-      }
-      box.innerHTML = html;
-      box.style.display = 'block';
-      var ub = document.getElementById('smmUnlockBtn');
-      if(ub){ ub.onclick = function(){ location.hash = 'pricing'; }; }
-      try { box.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
-    }
-    async function runSmm(preview){
-      var st = document.getElementById('smmStatus');
-      var gate = document.getElementById('smmStudioGate');
-      var activeBtn = preview ? btnPrev : btn;
-      if(activeBtn){ activeBtn.disabled = true; }
-      var old = activeBtn ? activeBtn.textContent : '';
-      if(activeBtn) activeBtn.textContent = LANG==='ru' ? 'Собираю…' : 'Building…';
-      if(st) st.textContent = '';
-      if(gate) gate.style.display = 'none';
-      try {
-        var niche = ((document.getElementById('smmNiche')||{}).value||'').trim();
-        var products = ((document.getElementById('smmProducts')||{}).value||'').trim();
-        var audience = ((document.getElementById('smmAudience')||{}).value||'').trim();
-        if(!niche && !products){
-          throw new Error(LANG==='ru'?'Укажите нишу и продукт':'Need niche and product');
-        }
-        var fileEl = document.getElementById('smmCoverFile');
-        var cover = '';
-        if(fileEl && fileEl.files && fileEl.files[0]) cover = await fileToDataUrl(fileEl.files[0]);
-        var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/smm-plan', {
-          method: 'POST',
-          headers: (typeof authHeaders==='function' ? authHeaders() : {'Content-Type':'application/json'}),
-          body: JSON.stringify({
-            preview: preview ? 1 : 0,
-            language: (LANG==='en'?'en':(LANG==='uz'?'uz':'ru')),
-            days: Number((document.getElementById('smmDays')||{}).value)||14,
-            niche: niche,
-            products: products,
-            audience: audience,
-            goals: ((document.getElementById('smmGoals')||{}).value||''),
-            business_name: ((document.getElementById('smmBiz')||{}).value||''),
-            geo: ((document.getElementById('smmGeo')||{}).value||''),
-            usp: ((document.getElementById('smmUsp')||{}).value||''),
-            competitors: ((document.getElementById('smmComp')||{}).value||''),
-            tone: ((document.getElementById('smmTone')||{}).value||''),
-            ig_username: ((document.getElementById('smmIg')||{}).value||''),
-            extra: ((document.getElementById('smmExtra')||{}).value||''),
-            platforms: 'Instagram',
-            cover_frame_data_url: cover
-          })
-        });
-        var js = await res.json().catch(function(){ return {}; });
-        if(res.status === 403){
-          if(gate){
-            gate.style.display = 'block';
-            gate.textContent = js.error_ru || js.error || 'Нужна подписка Studio. Можно взять бесплатное превью на 3 дня.';
-          }
-          throw new Error(js.error_ru || js.error || 'Studio required');
-        }
-        if(!res.ok) throw new Error(js.error_ru || js.error || ('HTTP '+res.status));
-        if(js.user && typeof storageSet==='function'){
-          try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){}
-        }
-        renderPlan(js.plan || js, { preview: !!(preview || js.preview) });
-        if(st) st.textContent = LANG==='ru' ? 'Готово' : 'Done';
-      } catch(err){
-        if(st) st.textContent = String(err.message||err);
-        if(typeof showToast==='function') showToast(String(err.message||err));
-      } finally {
-        if(activeBtn){ activeBtn.disabled = false; activeBtn.textContent = old; }
-      }
-    }
-    if(btn) btn.addEventListener('click', function(){ runSmm(false); });
-    if(btnPrev) btnPrev.addEventListener('click', function(){ runSmm(true); });
-  })();
-
 /* ===== Script generator ===== */
   async function runScriptGen(mode){
+    var scriptUser=getUser();if(!scriptUser){document.getElementById('authBtn').click();return;}
+    if(!scriptUser.isAdmin && ['pro','studio'].indexOf(scriptUser.plan)<0){showToast(LANG==='ru'?'Для сценариев нужен Pro или Studio':'Pro or Studio plan required');location.hash='pricing';return;}
+    if(window.__vcScriptBusy)return;
     var topic = (document.getElementById('scriptTopic') || {}).value || '';
     topic = String(topic).trim();
     if(!topic){ showToast(LANG==='ru'?'Напишите тему':'Enter a topic'); return; }
+    window.__vcScriptBusy=true;
+    ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
     var out = document.getElementById('scriptOut');
     if(out) out.innerHTML = '<p style="color:var(--muted)">…</p>';
     try {
@@ -5529,6 +5357,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       });
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(js.error_ru || js.error || ('HTTP '+res.status));
+      if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
       var r = js.result || {};
       if(!out) return;
       window.__lastIdeas = Array.isArray(r.ideas) ? r.ideas : [];
@@ -5594,6 +5423,9 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     } catch(err){
       if(out) out.innerHTML = '';
       showToast(String(err.message||err));
+     } finally {
+      window.__vcScriptBusy=false;
+      ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=false;});
     }
   }
   var sib = document.getElementById('scriptIdeasBtn');
@@ -5622,6 +5454,21 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       syncLangButtons();
     });
   });
+  // Subscription-gated product copy, consistent across locales.
+  Object.assign(I18N.en,{"auth_note": "New accounts receive 2 free video audits and 10 bonus coins.", "login_warn_body": "Sign in for 2 free video audits. Premium tools require a compatible plan.", "acc_kicker": "Premium · Studio", "acc_p": "Audit the whole profile: bio, content pillars, grid and CTA. Studio only; 10 coins per audit.", "acc_hint": "Studio only · 10 coins per account audit.", "acc_btn": "Run account audit · 10 coins", "scripts_p": "Ideas and shoot-ready scripts: Pro or Studio · 10 coins per request.", "scripts_login_body": "Sign in with an active Pro or Studio plan.", "scripts_btn_ideas": "Generate ideas · 10 coins", "scripts_btn_full": "Full script · 10 coins", "join_p": "Start with free video audits. Choose a subscription when you need more."});
+  Object.assign(I18N.ru,{"auth_note": "При регистрации — 2 бесплатных анализа видео и 10 бонусных монет.", "login_warn_body": "Войдите, чтобы получить 2 бесплатных анализа видео. Премиум-инструменты доступны по тарифам.", "acc_kicker": "Премиум · Studio", "acc_p": "Аудит профиля: bio, контент-рубрики, сетка и CTA. Только Studio · 10 монет за аудит.", "acc_hint": "Только Studio · 10 монет за аудит аккаунта.", "acc_btn": "Аудит аккаунта · 10 монет", "scripts_p": "Идеи и готовые сценарии: Pro или Studio · 10 монет за запрос.", "scripts_login_body": "Войдите с активной подпиской Pro или Studio.", "scripts_btn_ideas": "Идеи · 10 монет", "scripts_btn_full": "Полный сценарий · 10 монет", "join_p": "Начни с бесплатного анализа видео. Выбери подписку, когда потребуется больше."});
+  Object.assign(I18N.uz,{"auth_note": "Yangi akkauntga 2 ta bepul video tahlil va 10 bonus tanga.", "login_warn_body": "2 ta bepul video tahlil uchun kiring.", "acc_kicker": "Premium · Studio", "acc_p": "Profil auditi: bio, kontent yo‘nalishlari, setka va CTA. Faqat Studio · 10 tanga.", "acc_hint": "Faqat Studio · har bir audit 10 tanga.", "acc_btn": "Akkaunt auditi · 10 tanga", "scripts_p": "G‘oyalar va ssenariylar: Pro yoki Studio · 10 tanga.", "scripts_login_body": "Faol Pro yoki Studio obunasi bilan kiring.", "scripts_btn_ideas": "G‘oyalar · 10 tanga", "scripts_btn_full": "To‘liq ssenariy · 10 tanga", "join_p": "Bepul video tahlildan boshlang, keyin tarif tanlang."});
+
+  window.VCStudioBridge = {
+    lang:function(){return LANG;},
+    user:getUser, token:getToken, headers:authHeaders,
+    refresh:refreshAccount,
+    login:function(){var b=document.getElementById('authBtn');if(b)b.click();},
+    update:function(user){if(user){storageSet(AUTH_USER_KEY,JSON.stringify(user));refreshAuthUI();}},
+    api:function(){return typeof API_BASE!=='undefined'?API_BASE:'';}
+  };
+  var _vcsAuthRefresh = refreshAuthUI;
+  refreshAuthUI=function(){_vcsAuthRefresh();document.dispatchEvent(new Event('vcs-account-change'));};
   try { applyLanguage(LANG || 'en'); } catch(e){ try{ applyLanguage('en'); }catch(e2){} }
   syncLangButtons();
   // Second pass after layout (fixes late nodes)
@@ -5646,5 +5493,6 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
+<script src="/assets/studio-workspace.js?v=20261218-4" defer></script>
 </body>
 </html>

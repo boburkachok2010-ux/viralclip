@@ -13,6 +13,7 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const OpenAI = require('openai');
+const studioService = require('./studio-service');
 
 const REELS_PROMPT_RU = (() => {
   try {
@@ -29,14 +30,6 @@ const REELS_PROMPT_EN = (() => {
   }
 })();
 
-const SMM_PROMPT = (() => {
-  try {
-    return fs.readFileSync(path.join(__dirname, 'prompts', 'smm_strategist.txt'), 'utf8');
-  } catch (e) {
-    console.warn('[smm] prompt file missing', e.message);
-    return 'You are Elite Senior SMM Specialist. Return structured JSON content plan only.';
-  }
-})();
 const SCRIPTWRITER_PROMPT = (() => {
   try {
     return fs.readFileSync(path.join(__dirname, 'prompts', 'scriptwriter.txt'), 'utf8');
@@ -60,8 +53,8 @@ const LIMIT_ANALYZE_PER_DAY = Number(process.env.LIMIT_ANALYZE_PER_DAY || 60);
 const COINS_PER_ANALYSIS = 10;
 /** Free tries per registered user (non-admin) */
 const FREE_VIDEO_LIMIT = 2;
-const FREE_ACCOUNT_LIMIT = 2;
-const FREE_SCRIPT_LIMIT = 2;
+const FREE_ACCOUNT_LIMIT = 0; // Studio-only, billed in coins
+const FREE_SCRIPT_LIMIT = 0; // Pro/Studio-only, billed in coins
 const SIGNUP_BONUS_COINS = 10;
 
 const app = express();
@@ -306,7 +299,7 @@ app.post(
   '/api/advise',
   rateLimit('analyze_h', LIMIT_ANALYZE_PER_HOUR, 60 * 60 * 1000),
   rateLimit('analyze_d', LIMIT_ANALYZE_PER_DAY, 24 * 60 * 60 * 1000),
-  async (req, res) => {
+  lockedFeature(async (req, res) => {
     try {
       if (!hasKey()) {
         return res.status(503).json({
@@ -754,7 +747,7 @@ app.post(
       console.error('[analyze] error:', msg);
       res.status(err?.status || 500).json({ error: msg });
     }
-  }
+  })
 );
 
 function guessExt(mime, name) {
@@ -770,7 +763,7 @@ function guessExt(mime, name) {
 }
 
 // ========== Data dir (waitlist + accounts) ==========
-const dataDir = path.join(__dirname, 'data');
+const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 function readJson(file, fallback) {
@@ -783,7 +776,10 @@ function readJson(file, fallback) {
   }
 }
 function writeJson(file, data) {
-  fs.writeFileSync(path.join(dataDir, file), JSON.stringify(data, null, 2), 'utf8');
+  const target = path.join(dataDir, file);
+  const temp = target + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
+  try { fs.writeFileSync(temp, JSON.stringify(data, null, 2), 'utf8'); fs.renameSync(temp, target); }
+  finally { if (fs.existsSync(temp)) fs.unlinkSync(temp); }
 }
 
 function hashPassword(password, salt) {
@@ -863,14 +859,11 @@ function authUser(req) {
 }
 
 // ========== Coins & billing ==========
-const PRODUCTS = {
-  pack50:  { kind: 'pack', coins: 50,  amountUsd: 6,  name: 'Starter pack 50 coins' },
-  pack150: { kind: 'pack', coins: 150, amountUsd: 15, name: 'Creator pack 150 coins' },
-  pack400: { kind: 'pack', coins: 400, amountUsd: 35, name: 'Studio pack 400 coins' },
-  starter: { kind: 'sub',  coins: 100, amountUsd: 10, name: 'Starter monthly', interval: 'month' },
-  pro:     { kind: 'sub',  coins: 200, amountUsd: 16, name: 'Pro monthly', interval: 'month' },
-  studio:  { kind: 'sub',  coins: 350, amountUsd: 24, name: 'Studio: IG audit + SMM Plan + covers', interval: 'month' }
-};
+const PRODUCTS = Object.freeze({
+  starter: { kind: 'sub', coins: 100, amountUsd: 10, name: 'Starter monthly', interval: 'month' },
+  pro:     { kind: 'sub', coins: 250, amountUsd: 16, name: 'Pro monthly', interval: 'month' },
+  studio:  { kind: 'sub', coins: 450, amountUsd: 24, name: 'Studio monthly', interval: 'month' }
+});
 
 function adminEmails() {
   const raw = String(process.env.ADMIN_EMAILS || 'boburkachok2010@gmail.com').toLowerCase();
@@ -883,13 +876,31 @@ function isAdminEmail(email) {
 function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email));
 }
-function hasStudioAccess(user) {
-  if (!user) return false;
-  if (isAdminUser(user)) return true;
-  const plan = String(user.plan || 'free').toLowerCase();
-  return plan === 'studio';
+function activePlan(user) {
+  if(!user) return 'free';
+  const plan=String(user.plan||'free').toLowerCase();
+  const until=Date.parse(user.planExpires||'');
+  return Object.hasOwn(PRODUCTS,plan) && Number.isFinite(until) && until>Date.now() ? plan : 'free';
 }
+function hasStudioAccess(user) { return !!user && (isAdminUser(user) || activePlan(user)==='studio'); }
+function hasScriptAccess(user) { return !!user && (isAdminUser(user) || ['pro','studio'].includes(activePlan(user))); }
 
+// Single-instance entitlement/coin lock prevents parallel AI requests spending the same balance.
+// The lock is released after the handler completes, including errors and disconnected clients.
+const activeFeatureUsers = new Set();
+function lockedFeature(handler) {
+  return async (req,res) => {
+    let user;
+    try { user=authUser(req); } catch(e) { return res.status(500).json({error:'Account unavailable'}); }
+    if(!user) return res.status(401).json({error:'Login required',error_ru:'Войдите в аккаунт',code:'AUTH'});
+    const key=String(user.email).toLowerCase();
+    if(activeFeatureUsers.has(key)) return res.status(409).json({error:'Another AI task is running',error_ru:'Дождитесь завершения предыдущей AI-задачи',code:'BUSY'});
+    activeFeatureUsers.add(key);
+    try { await handler(req,res); }
+    catch(e) { if(!res.headersSent) res.status(500).json({error:'AI task failed',error_ru:'Ошибка AI-задачи'}); }
+    finally { activeFeatureUsers.delete(key); }
+  };
+}
 
 function ensureQuotaFields(u) {
   if (!u) return u;
@@ -974,7 +985,8 @@ function publicUser(u) {
     email: u.email,
     name: u.name || '',
     coins: Number(u.coins) || 0,
-    plan: u.plan || 'free',
+    plan: activePlan(u),
+    planExpires: u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
     isAdmin: isAdminEmail(u.email),
     freeVideoLeft: Math.max(0, FREE_VIDEO_LIMIT - (Number(u.freeVideoUsed) || 0)),
@@ -1202,6 +1214,7 @@ app.get('/api/billing/catalog', (req, res) => {
     freeLimits: { video: FREE_VIDEO_LIMIT, account: FREE_ACCOUNT_LIMIT, script: FREE_SCRIPT_LIMIT },
     products: PRODUCTS,
     paymentProvider: 'manual',
+    studioCosts: { strategy: studioService.PLAN_COSTS, cover: studioService.COVER_COST },
     paymeEnabled: true,
     clickEnabled: true
   });
@@ -1209,12 +1222,14 @@ app.get('/api/billing/catalog', (req, res) => {
 
 // ----- Manual billing (Payme / Click) — Stripe removed -----
 app.post('/api/billing/checkout', async (req, res) => {
+  const requestedProduct=String(req.body?.productId||'');
+  if (!Object.hasOwn(PRODUCTS,requestedProduct)) return res.status(400).json({error:'Only subscriptions are available',error_ru:'Доступны только подписки'});
   if (String(process.env.FREE_MODE || '1') !== '0') {
     return res.json({
       ok: true,
       freeMode: true,
-      message: 'FREE MODE: payments disabled — everything is free',
-      message_ru: 'Сейчас всё бесплатно. Оплата отключена.'
+      message: 'Payments are temporarily disabled',
+      message_ru: 'Оплата временно отключена.'
     });
   }
 
@@ -1240,7 +1255,7 @@ app.post('/api/billing/checkout', async (req, res) => {
       productId,
       coins: product.coins,
       kind: product.kind || 'pack',
-      amountUsd: product.priceUsd || product.price || null,
+      amountUsd: product.amountUsd,
       status: 'pending',
       createdAt: new Date().toISOString()
     });
@@ -1300,7 +1315,7 @@ app.post('/api/admin/payment-orders/complete', (req, res) => {
     u.coins = (Number(u.coins) || 0) + (Number(o.coins) || 0);
     if (o.kind === 'sub' && o.productId) {
       u.plan = o.productId;
-      u.planExpires = new Date(Date.now() + 32 * 24 * 3600 * 1000).toISOString();
+      u.planExpires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
     }
   });
   orders[i].status = 'completed';
@@ -1311,9 +1326,10 @@ app.post('/api/admin/payment-orders/complete', (req, res) => {
 
 
 // ----- Instagram / account audit (Studio premium) -----
-app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), async (req, res) => {
+app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lockedFeature(async (req, res) => {
   try {
       const paidUser = authUser(req);
+      if (!hasStudioAccess(paidUser)) return res.status(403).json({error:'Subscription required',error_ru:'Анализ аккаунта доступен только на Studio.',code:'PLAN'});
       const gate = gatePaidFeature(paidUser, 'account');
       if (!gate.ok) {
         return res.status(gate.code === 'AUTH' ? 401 : 402).json({
@@ -1333,19 +1349,7 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), asyn
         error_ru: 'Нет OPENAI_API_KEY на сервере'
       });
     }
-    const user = authUser(req);
-    const freeMode = String(process.env.FREE_MODE || '1') !== '0';
-    const devPay = freeMode || String(process.env.ALLOW_DEV_PAYMENTS || '') === '1';
-    const plan = (user && user.plan) || 'free';
-    const allowed = freeMode || devPay || plan === 'studio' || isAdminUser(user);
-    if (!allowed) {
-      return res.status(403).json({
-        error: 'Studio plan required',
-        error_ru: 'Анализ аккаунта временно только для Studio. FREE_MODE=1 на сервере открывает всем.',
-        code: 'PLAN'
-      });
-    }
-
+    const user = paidUser;
     const body = req.body || {};
     const username = String(body.username || '').replace(/^@/, '').trim().slice(0, 64);
     const niche = String(body.niche || '').trim().slice(0, 120);
@@ -1700,7 +1704,7 @@ res.json({
     console.error('[account-audit]', err.message);
     res.status(err?.status || 500).json({ error: err.message || 'Account audit failed' });
   }
-});
+}));
 
 
 
@@ -1824,9 +1828,10 @@ function selectDiverse(ideas, count) {
   return out.slice(0, count);
 }
 
-app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), async (req, res) => {
+app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), lockedFeature(async (req, res) => {
   try {
       const paidUser = authUser(req);
+      if (!hasScriptAccess(paidUser)) return res.status(403).json({error:'Subscription required',error_ru:'Генератор сценариев доступен только на Pro и Studio.',code:'PLAN'});
       const gate = gatePaidFeature(paidUser, 'script');
       if (!gate.ok) {
         return res.status(gate.code === 'AUTH' ? 401 : 402).json({
@@ -1843,20 +1848,7 @@ app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), as
     if (!hasKey()) {
       return res.status(503).json({ error: 'OPENAI_API_KEY missing', error_ru: 'Нет OPENAI_API_KEY' });
     }
-    const user = authUser(req);
-    const freeMode = String(process.env.FREE_MODE || '1') !== '0';
-    if (!user && !freeMode) {
-      return res.status(401).json({ error: 'Login required', error_ru: 'Войдите в аккаунт', code: 'AUTH' });
-    }
-    const plan = (user && user.plan) || 'free';
-    if (!freeMode && !isAdminUser(user) && plan !== 'studio' && plan !== 'pro') {
-      return res.status(403).json({
-        error: 'Pro or Studio plan required',
-        error_ru: 'Генератор сценариев доступен на тарифах Pro и Studio',
-        code: 'PLAN'
-      });
-    }
-
+    const user = paidUser;
     const body = req.body || {};
     const mode = String(body.mode || 'ideas') === 'script' ? 'script' : 'ideas';
     const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
@@ -2022,7 +2014,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
     console.error('[script-generate]', err.message);
     res.status(err?.status || 500).json({ error: err.message || 'script failed' });
   }
-});
+}));
 
 app.get('/api/admin/users', (req, res) => {
   if (!requireAdmin(req, res)) return;
@@ -2091,107 +2083,57 @@ app.get('*', (req, res, next) => {
 });
 
 
-// ----- SMM Plan (Studio only) -----
-app.post('/api/smm-plan', rateLimit('smm_plan', 12, 60 * 60 * 1000), async (req, res) => {
-  try {
-    if (!hasKey()) {
-      return res.status(503).json({ error: 'OPENAI_API_KEY missing', error_ru: 'Нет OPENAI_API_KEY' });
-    }
-    const user = authUser(req);
-    if (!user) {
-      return res.status(401).json({ error: 'Login required', error_ru: 'Войдите в аккаунт', code: 'AUTH' });
-    }
-    if (!hasStudioAccess(user)) {
-      return res.status(403).json({
-        error: 'Studio plan required',
-        error_ru: 'SMM-план доступен только на подписке Studio ($24).',
-        code: 'STUDIO',
-        needPlan: 'studio'
-      });
-    }
-
-    const body = req.body || {};
-    const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
-    let days = Number(body.days) || 14;
-    if (![7, 14, 30, 60, 90].includes(days)) days = 14;
-
-    const brief = {
-      business_name: String(body.business_name || '').slice(0, 120),
-      niche: String(body.niche || '').slice(0, 120),
-      products: String(body.products || '').slice(0, 500),
-      usp: String(body.usp || '').slice(0, 400),
-      audience: String(body.audience || '').slice(0, 500),
-      geo: String(body.geo || '').slice(0, 120),
-      goals: String(body.goals || '').slice(0, 400),
-      competitors: String(body.competitors || '').slice(0, 400),
-      tone: String(body.tone || '').slice(0, 200),
-      platforms: String(body.platforms || 'Instagram').slice(0, 120),
-      resources: String(body.resources || '').slice(0, 300),
-      extra: String(body.extra || '').slice(0, 600)
-    };
-
-    if (!brief.niche && !brief.business_name && !brief.products) {
-      return res.status(400).json({
-        error: 'Brief required',
-        error_ru: 'Заполните хотя бы нишу или название бизнеса и продукты'
-      });
-    }
-
-    const coverFrame = body.cover_frame_data_url ? String(body.cover_frame_data_url).slice(0, 1_500_000) : '';
-    const coverNote = String(body.cover_note || '').slice(0, 300);
-
-    const meta = { days, output_language: language, product: 'ViralClip SMM Plan' };
-    const userContent = [
-      { type: 'text', text: 'meta: ' + JSON.stringify(meta) + '\n\nBUSINESS_BRIEF:\n' + JSON.stringify(brief, null, 2) +
-        (coverNote ? ('\n\nCOVER_NOTE: ' + coverNote) : '') +
-        '\n\nReturn JSON only. calendar length must be ' + days + ' items.' }
-    ];
-    if (coverFrame && coverFrame.startsWith('data:image')) {
-      userContent.push({ type: 'text', text: 'Reference frame for cover/thumbnail concepts (describe composition; do not invent brand claims not in brief):' });
-      userContent.push({ type: 'image_url', image_url: { url: coverFrame, detail: 'low' } });
-    }
-
-    const openai = client();
-    const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_VISION_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
-      temperature: 0.55,
-      max_tokens: 6000,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: SMM_PROMPT },
-        { role: 'user', content: userContent }
-      ]
-    });
-
-    const raw = completion.choices?.[0]?.message?.content || '{}';
-    let parsed;
-    try { parsed = JSON.parse(raw); }
-    catch {
-      const m = String(raw).match(/\{[\s\S]*\}/);
-      parsed = m ? JSON.parse(m[0]) : { error: 'bad_json', raw: String(raw).slice(0, 500) };
-    }
-
-    // light normalize calendar length
-    if (Array.isArray(parsed.calendar) && parsed.calendar.length > days) {
-      parsed.calendar = parsed.calendar.slice(0, days);
-    }
-
-    updateUser(user.email, (u) => {
-      u.smmPlansUsed = (u.smmPlansUsed || 0) + 1;
-    });
-
-    res.json({
-      ok: true,
-      plan: parsed,
-      days,
-      user: publicUser(user)
-    });
-  } catch (err) {
-    console.error('[smm-plan]', err.message);
-    res.status(err?.status || 500).json({ error: err.message || 'SMM plan failed', error_ru: err.message || 'Ошибка SMM-плана' });
+// ----- Studio workspace: validated strategy and downloadable AI artwork -----
+function studioAccount(req,res,cost) {
+  const user=authUser(req);
+  if(!user){res.status(401).json({error:'Login required', error_ru:'Войдите в аккаунт',code:'AUTH'});return null;}
+  if(!hasStudioAccess(user)){res.status(403).json({error:'Studio plan required',error_ru:'Требуется активная подписка Studio ($24).',code:'STUDIO'});return null;}
+  if(!isAdminUser(user) && (Number(user.coins)||0)<cost){
+    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет: нужно '+cost+'.',code:'COINS',need:cost,have:Number(user.coins)||0});return null;
   }
-});
-
+  return user;
+}
+function finishStudio(user,cost,field){
+  const updated=updateUser(user.email,u=>{
+    if(!isAdminUser(u)){
+      if(!hasStudioAccess(u)||(Number(u.coins)||0)<cost)throw new Error('Balance or plan changed during generation');
+      u.coins=Number(u.coins)-cost;
+    }
+    u[field]=(Number(u[field])||0)+1;
+  });
+  if(!updated)throw new Error('Account unavailable');
+  return {user:publicUser(updated),charged:isAdminUser(updated)?0:cost};
+}
+function studioError(res,err,kind){
+  const status=err.status===400?400:err.status===429?429:502;
+  console.error('[studio-'+kind+']',String(err.message||'error').slice(0,240));
+  const message=status===400?String(err.message):'AI generation failed. No coins were charged.';
+  res.status(status).json({error:message,error_ru:status===400?message:'Генерация не завершилась. Монеты не списаны.'});
+}
+app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async(req,res)=>{
+  try{
+    const inputs=studioService.parseBrief(req.body||{});
+    const cost=studioService.PLAN_COSTS[inputs.days];
+    const user=studioAccount(req,res,cost);if(!user)return;
+    if(!hasKey())return res.status(503).json({error:'AI service not configured',error_ru:'AI-сервис не настроен'});
+    const plan=await studioService.buildStrategy(client(),inputs,process.env.OPENAI_SMM_MODEL||process.env.OPENAI_MODEL||'gpt-4o-mini');
+    const result=finishStudio(user,cost,'smmPlansUsed');
+    res.json({ok:true,plan,days:inputs.days,...result});
+  }catch(err){studioError(res,err,'strategy')}
+}));
+app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
+  try {
+    const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
+    const input=studioService.parseCover(req.body||{});
+    if(!hasKey())return res.status(503).json({error:'AI image service not configured',error_ru:'AI-генерация изображений не настроена'});
+    const image=await studioService.generateCover(fetch,OPENAI_API_KEY,input,{
+      model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1',
+      quality:['low','medium','high'].includes(process.env.OPENAI_IMAGE_QUALITY)?process.env.OPENAI_IMAGE_QUALITY:'medium'
+    });
+    const result=finishStudio(user,studioService.COVER_COST,'coversUsed');
+    res.json({ok:true,image, ...result});
+  }catch(err){studioError(res,err,'cover')}
+}));
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ViralClip http://localhost:${PORT} (also LAN via your PC IP)`);

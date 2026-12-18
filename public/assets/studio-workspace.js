@@ -1,0 +1,310 @@
+/* ViralClip Studio V4 — local UI, server-authorized generation, exportable art. */
+(function(){
+'use strict';
+const B=window.VCStudioBridge;
+if(!B||!document.getElementById('page-smm'))return;
+const D={
+pageTitle:['Студия продвижения','Growth Studio','Rivojlantirish studiyasi'],
+pageDesc:['От стратегии и внешнего вида профиля до календаря, метрик и готовых обложек Reels.','From a growth strategy and profile design to a calendar, KPIs and Reels covers.','Strategiya va profil dizaynidan taqvim, KPI va Reels muqovalarigacha.'],
+balance:['Баланс Studio','Studio balance','Studio balansi'],
+strategyTab:['Стратегия продвижения','Growth strategy','Rivojlanish strategiyasi'],
+strategyTabDesc:['7 / 14 / 30 дней','7 / 14 / 30 days','7 / 14 / 30 kun'],
+coverTab:['Генератор обложек','Cover generator','Muqova generatori'],
+coverTabDesc:['20 монет · PNG 9:16','20 coins · 9:16 PNG','20 tanga · PNG 9:16'],
+briefTitle:['Бриф бренда','Brand brief','Brend brifi'],
+briefDesc:['Чем конкретнее исходные данные, тем полезнее стратегия.','Specific inputs make a strategy more useful.','Aniq ma’lumot strategiyani foydaliroq qiladi.'],
+niche:['Ниша *','Niche *','Soha *'],
+nichePh:['Учебный центр, кофейня…','Learning center, café…','O‘quv markazi, qahvaxona…'],
+product:['Продукт / услуга *','Product / service *','Mahsulot / xizmat *'],
+productPh:['Что продаёте','What do you sell?','Nima sotasiz?'],
+audience:['Целевая аудитория *','Target audience *','Maqsadli auditoriya *'],
+audiencePh:['Кто клиент, что ему важно, город','Who is your customer, their needs, city','Mijoz kim, ehtiyojlari, shahri'],
+goal:['Главная цель','Main goal','Asosiy maqsad'],
+leads:['Заявки / лиды','Leads','Murojaatlar'],
+reach:['Охват и подписчики','Reach and followers','Qamrov va obunachilar'],
+sales:['Продажи','Sales','Sotuvlar'],
+trust:['Доверие и экспертность','Trust and authority','Ishonch va ekspertlik'],
+period:['Период','Period','Davr'],
+days7:['7 дней · 20 монет','7 days · 20 coins','7 kun · 20 tanga'],
+days14:['14 дней · 35 монет','14 days · 35 coins','14 kun · 35 tanga'],
+days30:['30 дней · 50 монет','30 days · 50 coins','30 kun · 50 tanga'],
+advanced:['Профиль, предложение и ресурсы','Profile, offer and resources','Profil, taklif va resurslar'],
+brand:['Название бренда','Brand name','Brend nomi'],
+ig:['Instagram','Instagram','Instagram'],
+geo:['География','Location','Hudud'],
+usp:['Отличие от конкурентов','What makes you different','Raqobatchilardan farqingiz'],
+competitors:['Конкуренты','Competitors','Raqobatchilar'],
+tone:['Тон бренда','Brand voice','Brend ohangi'],
+offer:['Текущий оффер и путь покупки','Current offer and buying journey','Joriy taklif va xarid yo‘li'],
+currentProfile:['Что сейчас в профиле?','What is on your profile now?','Profilingizda hozir nima bor?'],
+profilePh:['Bio, закрепы, тип публикаций, оформление','Bio, pinned posts, formats, visual style','Bio, mahkamlangan postlar, formatlar, bezak'],
+metrics:['Текущие показатели (если известны)','Current metrics (if known)','Joriy ko‘rsatkichlar (ma’lum bo‘lsa)'],
+metricsPh:['Охват, подписчики, заявки, конверсия','Reach, followers, leads, conversion','Qamrov, obunachilar, murojaatlar, konversiya'],
+resources:['Команда, бюджет, время на съёмку','Team, budget, filming time','Jamoa, budjet, suratga olish vaqti'],
+extra:['Ограничения и важные детали','Constraints and other details','Cheklovlar va tafsilotlar'],
+chargeNote:['Списание только после готового результата','Coins are charged only after a successful result','Tanga faqat natija tayyor bo‘lgach yechiladi'],
+outputTitle:['Что получишь','Your deliverables','Nimalarga ega bo‘lasiz'],
+out1:['Позиционирование и воронка','Positioning & funnel','Pozitsiyalash va voronka'],
+out1d:['На кого целиться, чем выделяться и как превращать просмотры в заявки.','Who to target, how to stand out, and how to turn views into leads.','Kimga yo‘naltirish, qanday ajralish va ko‘rishlarni murojaatga aylantirish.'],
+out2:['Дизайн профиля','Profile design','Profil dizayni'],
+out2d:['Bio, закрепы, highlights, палитра и пример сетки из 9 публикаций.','Bio, pins, highlights, palette and a 9-post grid concept.','Bio, mahkamlangan postlar, highlights, palitra va 9 postli maket.'],
+out3:['Календарь и распространение','Calendar & distribution','Taqvim va tarqatish'],
+out3d:['Не только Reels: Stories, карусели, общение, производство и тесты.','Beyond Reels: Stories, carousels, community, production and tests.','Reelsdan tashqari: Stories, karusellar, muloqot, ishlab chiqarish va testlar.'],
+out4:['KPI и оптимизация','KPIs & optimization','KPI va optimallashtirish'],
+out4d:['Что измерять и как менять стратегию по результатам.','What to measure and how to adjust your strategy.','Nimani o‘lchash va natijaga ko‘ra strategiyani qanday o‘zgartirish.'],
+briefBased:['Рекомендации строятся на твоём брифе; неизвестные метрики отмечаются явно.','Recommendations use your brief; unknown metrics are marked explicitly.','Tavsiyalar brifga asoslanadi; noma’lum ko‘rsatkichlar ochiq belgilanadi.'],
+coverTitle:['Создай обложку Reels','Create a Reels cover','Reels muqovasini yarating'],
+coverDesc:['ИИ рисует оригинальное изображение. Заголовок и оформление ты можешь менять без повторного списания.','AI creates original imagery. Edit the headline and layout without paying again.','AI original tasvir yaratadi. Sarlavha va dizaynni qayta to‘lovsiz tahrirlang.'],
+coverTopic:['Тема видео *','Video topic *','Video mavzusi *'],
+coverTopicPh:['Что зритель должен понять или почувствовать?','What should your viewer understand or feel?','Tomoshabin nimani tushunishi yoki his qilishi kerak?'],
+coverHeadline:['Текст на обложке','Cover headline','Muqova sarlavhasi'],
+coverHeadlinePh:['Короткий цепляющий заголовок','A short, compelling headline','Qisqa, diqqat tortuvchi sarlavha'],
+coverStyle:['Стиль изображения','Image style','Tasvir uslubi'],
+editorial:['Editorial','Editorial','Editorial'],cinematic:['Cinematic','Cinematic','Cinematic'],
+minimal:['Минимализм','Minimal','Minimalizm'],bold:['Контрастный','Bold','Kontrastli'],productStyle:['Продуктовый','Product','Mahsulot'],
+accent:['Цвет акцента','Accent color','Aksent rangi'],
+reference:['Фото или кадр из видео (необязательно)','Photo or video frame (optional)','Rasm yoki video kadri (ixtiyoriy)'],
+referenceNote:['Из видео берётся один кадр. Файл должен принадлежать тебе или использоваться с разрешения.','One frame is taken from video. Use only content you own or have permission to use.','Videodan bitta kadr olinadi. Faqat o‘zingizga tegishli yoki ruxsatli materialdan foydalaning.'],
+placement:['Положение текста','Text placement','Matn joylashuvi'],bottom:['Внизу','Bottom','Pastda'],center:['По центру','Center','Markazda'],top:['Вверху','Top','Yuqorida'],
+fontSize:['Размер текста','Text size','Matn o‘lchami'],generateCover:['Создать обложку · 20 монет','Generate cover · 20 coins','Muqova yaratish · 20 tanga'],
+previewTitle:['Предпросмотр 9:16','9:16 preview','9:16 ko‘rinish'],coverEmpty:['Здесь появится твоя обложка','Your cover will appear here','Muqovangiz shu yerda ko‘rinadi'],downloadPng:['Скачать PNG','Download PNG','PNG yuklab olish'],
+pricingKicker:['Подписки','Subscriptions','Obunalar'],pricingTitle:['Выбери свой тариф','Choose your plan','Tarifni tanlang'],
+pricingDesc:['Монеты уже входят в ежемесячную подписку. Отдельных покупок монет нет.','Monthly subscriptions include coins. No separate coin purchases.','Oylik obunaga tangalar kiradi. Alohida tanga xaridi yo‘q.'],
+monthly:['/ мес','/ mo','/ oy'],coinsMonth:['монет / месяц','coins / month','tanga / oy'],
+starter1:['До 10 анализов видео по 10 монет','Up to 10 video audits at 10 coins','10 tangadan 10 tagacha video tahlil'],starter2:['AI-разбор по кадрам и таймкодам','AI frame and timestamp feedback','AI kadr va taymkod tahlili'],lang3:['RU / EN / UZ','RU / EN / UZ','RU / EN / UZ'],
+popular:['Выгодный выбор','Most popular','Ommabop'],pro1:['До 25 запросов по 10 монет','Up to 25 requests at 10 coins','10 tangadan 25 tagacha so‘rov'],pro2:['Анализ видео и генерация сценариев','Video analysis and script generation','Video tahlili va ssenariy yaratish'],pro3:['На 36% дешевле за монету, чем Starter','36% lower cost per coin than Starter','Starterga nisbatan tanga 36% arzon'],
+studio1:['Анализ видео и сценарии','Video analysis and scripts','Video tahlili va ssenariylar'],studio2:['Instagram-аудит · 10 монет','Instagram audit · 10 coins','Instagram audit · 10 tanga'],studio3:['SMM-стратегия · 20–50 монет','SMM strategy · 20–50 coins','SMM strategiya · 20–50 tanga'],studio4:['AI-обложки · 20 монет','AI covers · 20 coins','AI muqova · 20 tanga'],studio5:['На 47% дешевле за монету, чем Starter','47% lower cost per coin than Starter','Starterga nisbatan tanga 47% arzon'],
+chooseStarter:['Выбрать Starter','Choose Starter','Starter tanlash'],choosePro:['Выбрать Pro','Choose Pro','Pro tanlash'],chooseStudio:['Выбрать Studio','Choose Studio','Studio tanlash'],
+paymentNote:['Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.','Subscriptions are currently handled manually. Automatic billing requires Paddle activation.','Obunalar hozircha qo‘lda rasmiylashtiriladi. Avtomatik to‘lov uchun Paddle ulanishi kerak.'],
+loginGate:['Войди, чтобы создавать стратегии и обложки.','Log in to create strategies and covers.','Strategiya va muqova yaratish uchun kiring.'],studioGate:['Генерация доступна только с активной подпиской Studio.','Generation requires an active Studio subscription.','Yaratish uchun faol Studio obunasi kerak.'],login:['Войти','Log in','Kirish'],plans:['Тарифы','Plans','Tariflar'],
+coins:['монет','coins','tanga'],createStrategy:['Создать стратегию','Create strategy','Strategiya yaratish'],admin:['Безлимит','Unlimited','Cheksiz'],
+working:['Собираем стратегию… Это может занять несколько минут.','Building your strategy… This may take a few minutes.','Strategiya tayyorlanmoqda… Bir necha daqiqa ketishi mumkin.'],
+imageWorking:['Генерируем изображение… Дождись результата.','Generating artwork… Please wait.','Tasvir yaratilmoqda… Kuting.'],
+processingFile:['Подготавливаем кадр…','Preparing the reference frame…','Kadr tayyorlanmoqda…'],
+done:['Готово','Done','Tayyor'],charged:['Списано','Charged','Yechildi'],network:['Не удалось получить результат. Проверь подключение и баланс аккаунта.','Could not retrieve the result. Check connectivity and your balance.','Natija olinmadi. Internet va balansni tekshiring.'],
+incomplete:['Получен неполный результат.','The result is incomplete.','Natija to‘liq emas.'],
+notEnough:['Недостаточно монет.','Not enough coins.','Tangalar yetarli emas.'],busy:['Дождись предыдущей задачи.','Wait for the previous task.','Avvalgi vazifani kuting.'],
+strategyResult:['Стратегия бренда','Brand strategy','Brend strategiyasi'],exportPlan:['Скачать стратегию TXT','Download strategy TXT','Strategiya TXT yuklash'],exportCalendar:['Скачать календарь CSV','Download calendar CSV','Taqvim CSV yuklash'],
+promise:['Обещание бренда','Brand promise','Brend va’dasi'],difference:['Отличие','Differentiation','Farqlanish'],funnel:['Воронка','Funnel','Voronka'],conversion:['Конверсия','Conversion','Konversiya'],
+profileDesign:['Оформление профиля','Profile design','Profil dizayni'],profileMock:['Концепт оформления · не скриншот аккаунта','Design concept · not an account screenshot','Dizayn konsepti · profil skrinshoti emas'],
+avatar:['Аватар','Avatar','Avatar'],bio:['Bio','Bio','Bio'],pinned:['Закреплённые публикации','Pinned posts','Mahkamlangan postlar'],highlights:['Highlights','Highlights','Highlights'],visual:['Визуальное направление','Visual direction','Vizual yo‘nalish'],palette:['Палитра','Palette','Palitra'],typography:['Типографика','Typography','Tipografika'],
+pillars:['Контент-рубрики','Content pillars','Kontent yo‘nalishlari'],distribution:['Распространение','Distribution','Tarqatish'],community:['Работа с аудиторией','Community','Auditoriya bilan ishlash'],production:['Производство','Production','Ishlab chiqarish'],tests:['Эксперименты','Experiments','Tajribalar'],hypothesis:['Гипотеза','Hypothesis','Gipoteza'],measurement:['Измерение результата','Measuring impact','Natijani o‘lchash'],metric:['Метрика','Metric','Metrika'],baseline:['База','Baseline','Boshlang‘ich'],target:['Цель / критерий теста','Target / test criterion','Maqsad / test mezoni'],cadence:['Когда проверять','Review cadence','Tekshirish vaqti'],action:['Решение','Action','Qaror'],
+calendar:['Календарь действий','Action calendar','Harakatlar taqvimi'],week:['Неделя','Week','Hafta'],day:['День','Day','Kun'],stage:['Этап','Stage','Bosqich'],format:['Формат','Format','Format'],objective:['Задача','Objective','Vazifa'],hook:['Хук / действие','Hook / task','Hook / harakat'],execution:['Как выполнить','Execution','Qanday bajarish'],cta:['Призыв к действию','CTA','Harakatga chaqiriq'],makeCover:['Создать обложку','Create cover','Muqova yaratish'],next:['Первые шаги','Next actions','Keyingi qadamlar'],assumptions:['Что нужно уточнить','Assumptions & unknowns','Aniqlash kerak bo‘lganlar'],gridGuide:['Композиции для сетки','Grid composition guide','Setka kompozitsiyalari'],
+invalidFile:['Не удалось открыть файл. Используй изображение JPEG/PNG/WEBP или поддерживаемое видео до 40 МБ.','Could not open the file. Use JPEG/PNG/WEBP or supported video up to 40 MB.','Fayl ochilmadi. JPEG/PNG/WEBP yoki 40 MB gacha video ishlating.']
+};
+const $=id=>document.getElementById(id);
+const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()==='uz'?2:1]};
+const val=id=>($(id)?.value||'').trim();
+const costs={7:20,14:35,30:50};
+const state={busy:'',email:null,plan:null,image:null,palette:[],tab:'strategy',statuses:{}};
+const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
+const append=(parent,...children)=>{children.forEach(ch=>{if(ch)parent.appendChild(ch)});return parent};
+const btn=(label,fn)=>{const b=node('button','btn-ghost',label);b.type='button';b.addEventListener('click',fn);return b};
+const title=(parent,key)=>append(parent,node('h3','',t(key)));
+const block=(p,key,value)=>append(p,append(node('div','vcs-block'),node('h4','',t(key)),node('p','',value)));
+const list=(p,key,items)=>{const ul=node('ul','vcs-list');items.forEach(item=>append(ul,node('li','',item)));return append(p,append(node('div','vcs-block'),node('h4','',t(key)),ul))};
+const panel=()=>node('div','vcs-panel');
+function setStatus(id,txt,err=false){const n=$(id);n.textContent=txt||'';n.classList.toggle('is-error',!!err)}
+function setTab(which,focus=false){
+  state.tab=which;
+  for(const [name,b,p] of [['strategy','vcsStrategyTab','vcsStrategyPanel'],['cover','vcsCoverTab','vcsCoverPanel']]){const on=which===name;$(b).setAttribute('aria-selected',String(on));$(b).tabIndex=on?0:-1;$(p).hidden=!on;}
+  if(focus)$(which==='strategy'?'vcsStrategyTab':'vcsCoverTab').focus();
+}
+function syncAccount(){
+  const u=B.user();const email=u&&u.email||null;
+  if(state.email!==email){
+    if(state.email!==null){state.plan=null;state.image=null;state.palette=[];$('smmResult').replaceChildren();$('smmResult').hidden=true;$('vcsCoverCanvas').hidden=true;$('vcsCoverEmpty').hidden=false;$('vcsCoverDownload').disabled=true;setStatus('smmStatus','');setStatus('vcsCoverStatus','');}
+    state.email=email;
+  }
+  $('vcsBalance').textContent=u?(u.isAdmin?t('admin'):Math.max(0,Number(u.coins)||0)+' '+t('coins')):'—';
+  const allowed=u&&(u.isAdmin||u.plan==='studio');
+  $('smmStudioGate').hidden=!!allowed;
+  $('vcsGateText').textContent=t(u?'studioGate':'loginGate');
+  $('vcsGateAction').textContent=t(u?'plans':'login');
+}
+function translate(){
+  document.querySelectorAll('[data-vcs]').forEach(n=>n.textContent=t(n.dataset.vcs));
+  document.querySelectorAll('[data-vcs-ph]').forEach(n=>n.placeholder=t(n.dataset.vcsPh));
+  updateButtons();syncAccount();if(state.plan)renderPlan(state.plan,false);
+}
+function updateButtons(){
+  const cost=costs[Number(val('smmDays'))]||35;
+  $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+cost+' '+t('coins');
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('generateCover');
+  $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
+}
+function preflight(cost){
+  const u=B.user();
+  if(!B.token()||!u){B.login();return false;}
+  if(!u.isAdmin&&u.plan!=='studio'){syncAccount();$('smmStudioGate').scrollIntoView({block:'nearest'});return false;}
+  if(!u.isAdmin&&Number(u.coins)<cost){throw new Error(t('notEnough')+' '+cost+' '+t('coins'));}
+  if(state.busy)throw new Error(t('busy'));
+  return true;
+}
+async function api(path,body,owner){
+  const res=await fetch(B.api()+path,{method:'POST',headers:B.headers(),body:JSON.stringify(body)});
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok||!json.ok){
+    if(res.status===402)throw new Error(t('notEnough'));
+    if(res.status===403)throw new Error(t('studioGate'));
+    if(res.status===409)throw new Error(t('busy'));
+    if(res.status===401)throw new Error(t('loginGate'));
+    throw new Error((B.lang()==='ru'?json.error_ru:json.error)||json.error||t('network'));
+  }
+  if(B.user()?.email!==owner)throw new Error(t('network'));
+  if(json.user)B.update(json.user);
+  return json;
+}
+function safeColor(c){return /^#[0-9a-f]{6}$/i.test(c)?c:'#2d1d40'}
+function inkFor(c){
+  const x=safeColor(c);const rgb=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255);
+  const lin=rgb.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  return .2126*lin[0]+.7152*lin[1]+.0722*lin[2]>.40?'#0c0810':'#fff';
+}
+function fileDownload(blob,name){
+  const href=URL.createObjectURL(blob);const link=node('a');link.href=href;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),1500);
+}
+function strategyText(p){
+  const serialize=(value,depth=0)=>{
+    if(Array.isArray(value))return value.map(x=>serialize(x,depth+1)).join('\n');
+    if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>' '.repeat(depth*2)+k.replace(/_/g,' ')+': '+(typeof v==='object'?'\n':'')+serialize(v,depth+1)).join('\n');
+    return String(value??'');
+  };
+  return p.title+'\n\n'+serialize(p);
+}
+function calendarCsv(p){
+  const keys=['day','stage','format','topic','objective','hook','execution','cta','kpi','cover'];
+  const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  return '\uFEFF'+[keys.join(','),...p.calendar.map(r=>keys.map(k=>cell(r[k])).join(','))].join('\r\n');
+}
+function transferCover(row,p){
+  $('vcsCoverTopic').value=(row.topic+'. '+row.execution).slice(0,450);
+  $('vcsCoverHeadline').value=(row.cover||row.topic).slice(0,80);
+  $('vcsCoverBrand').value=val('smmBiz').slice(0,100);state.palette=p.profile.palette.map(safeColor);
+  $('vcsCoverAccent').value=state.palette[1];setTab('cover',true);drawCover();$('vcsCoverPanel').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function renderPlan(p,scroll=true){
+  const root=$('smmResult');root.replaceChildren();root.hidden=false;
+  const intro=panel();intro.classList.add('vcs-result-head');
+  const introText=append(node('div'),node('h3','',p.title),node('p','',t('strategyResult')+' · '+p.calendar.length+' '+t('day').toLowerCase()));
+  const actions=append(node('div','vcs-actions'),btn(t('exportPlan'),()=>fileDownload(new Blob([strategyText(p)],{type:'text/plain;charset=utf-8'}),'ViralClip_strategy.txt')),btn(t('exportCalendar'),()=>fileDownload(new Blob([calendarCsv(p)],{type:'text/csv;charset=utf-8'}),'ViralClip_calendar.csv')));
+  append(root,append(intro,introText,actions));
+  const pair=node('div','vcs-result-grid');
+  const pos=panel();title(pos,'strategyResult');block(pos,'promise',p.positioning.promise);block(pos,'audience',p.positioning.audience);block(pos,'difference',p.positioning.differentiator);block(pos,'offer',p.positioning.offer);block(pos,'funnel',p.positioning.funnel);
+  const actionPanel=panel();title(actionPanel,'next');list(actionPanel,'next',p.next_actions);if(p.assumptions.length)list(actionPanel,'assumptions',p.assumptions);append(root,append(pair,pos,actionPanel));
+  const prof=panel();title(prof,'profileDesign');const layout=node('div','vcs-profile-layout'),pf=p.profile;
+  const left=node('div');block(left,'avatar',pf.avatar);block(left,'visual',pf.visual_direction);block(left,'typography',pf.type);list(left,'pinned',pf.pinned);list(left,'highlights',pf.highlights);
+  const palette=node('div','vcs-palette');pf.palette.forEach(color=>{const sw=node('div','vcs-swatch');const i=node('i');i.style.backgroundColor=safeColor(color);append(sw,i,node('span','',color));append(palette,sw)});append(left,node('h4','',t('palette')),palette);
+  const mock=node('div','vcs-profile-preview');append(mock,node('p','vcs-note',t('profileMock')));
+  const avatar=node('div','vcs-profile-avatar',pf.display_name.charAt(0).toUpperCase());avatar.style.backgroundColor=safeColor(pf.palette[0]);avatar.style.color=inkFor(pf.palette[0]);append(mock,append(node('div','vcs-profile-header'),avatar,node('b','',pf.display_name)),node('p','vcs-bio',pf.bio),node('p','vcs-profile-link',pf.cta+' · '+pf.link));
+  const highlights=node('div','vcs-profile-highlights');pf.highlights.forEach(h=>append(highlights,node('span','',h)));append(mock,highlights);
+  const feed=node('div','vcs-grid-preview');pf.grid.forEach(g=>{const tile=node('div','vcs-grid-tile');const c=safeColor(pf.palette[g.tone]);tile.style.backgroundColor=c;tile.style.color=inkFor(c);tile.title=g.visual;append(tile,node('small','',g.type),node('b','',g.label));append(feed,tile)});append(mock,feed);
+  const guide=node('details','vcs-details');append(guide,node('summary','',t('gridGuide')));const gul=node('ul','vcs-list');pf.grid.forEach(g=>append(gul,node('li','',g.label+' — '+g.visual)));append(guide,gul);append(left,guide);
+  append(root,append(prof,append(layout,left,mock)));
+  const pillars=panel();title(pillars,'pillars');const pg=node('div','vcs-pillars');p.pillars.forEach(pillar=>append(pg,append(node('div','vcs-pillar'),node('span','',pillar.share),node('h4','',pillar.name),node('p','',pillar.purpose),node('p','',pillar.formats))));append(root,append(pillars,pg));
+  const growthGrid=node('div','vcs-result-grid');const growth=panel();title(growth,'distribution');list(growth,'distribution',p.growth.distribution);list(growth,'community',p.growth.community);list(growth,'conversion',p.growth.conversion);list(growth,'production',p.growth.production);
+  const experiments=panel();title(experiments,'tests');p.growth.tests.forEach(x=>append(experiments,append(node('div','vcs-block'),node('h4','',x.hypothesis),node('p','',t('metric')+': '+x.metric),node('p','',t('action')+': '+x.decision))));append(root,append(growthGrid,growth,experiments));
+  const m=panel();title(m,'measurement');const table=node('table','vcs-metrics'),tr=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(tr,node('th','',t(k))));append(table,append(node('thead'),tr));const tbody=node('tbody');p.measurement.forEach(row=>{const r=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(r,node('td','',row[k])));append(tbody,r)});append(table,tbody);append(root,append(m,append(node('div','vcs-metrics-scroll'),table)));
+  const calendar=panel();title(calendar,'calendar');
+  for(let start=0;start<p.calendar.length;start+=7){
+    const week=node('div','vcs-week');append(week,node('h4','',t('week')+' '+(Math.floor(start/7)+1)));
+    p.calendar.slice(start,start+7).forEach((row,i)=>{
+      const day=node('details','vcs-day');if(start===0&&i===0)day.open=true;
+      append(day,append(node('summary'),node('span','',t('day')+' '+row.day),node('strong','',row.topic)));
+      const body=node('div','vcs-day-content');
+      for(const k of ['stage','format','objective','hook','execution','cta','kpi']){const line=node('p');append(line,node('b','',t(k==='kpi'?'metric':k)+': '),document.createTextNode(row[k]||''));append(body,line)}
+      if(row.cover)append(body,btn(t('makeCover')+' · 20 '+t('coins'),()=>transferCover(row,p)));
+      append(day,body);append(week,day);
+    });append(calendar,week);
+  }
+  append(root,calendar);
+  if(scroll)root.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+$('smmForm').addEventListener('submit',async e=>{
+  e.preventDefault();const days=Number(val('smmDays'));const cost=costs[days];let owner;
+  try{
+    if(!preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();setStatus('smmStatus',t('working'));
+    const body={days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
+    const json=await api('/api/smm-plan',body,owner);
+    if(!json.plan||!Array.isArray(json.plan.calendar))throw new Error(t('incomplete'));
+    state.plan=json.plan;state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
+    setStatus('smmStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
+  }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){state.busy='';updateButtons()}}
+});
+function loadImage(src){
+  return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(new Error(t('invalidFile'))),20000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(new Error(t('invalidFile')))};im.src=src});
+}
+async function prepReference(file){
+  if(!file)return '';
+  if(file.size>40*1024*1024)throw new Error(t('invalidFile'));
+  const url=URL.createObjectURL(file);let v;
+  try{
+    let source;
+    if(file.type.startsWith('video/')){
+      v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+      await new Promise((resolve,reject)=>{
+        let finished=false;const done=()=>{if(finished)return;finished=true;clearTimeout(timer);resolve()},fail=()=>{if(finished)return;finished=true;clearTimeout(timer);reject(new Error(t('invalidFile')))},timer=setTimeout(fail,18000);
+        v.onerror=fail;v.onloadeddata=()=>{if(v.duration&&Number.isFinite(v.duration)&&v.duration>.3){v.onseeked=done;try{v.currentTime=Math.min(1.2,v.duration*.3)}catch(e){done()}}else done()};v.src=url;v.load();
+      });source=v;
+    }else source=await loadImage(url);
+    const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+    if(!w||!h)throw new Error(t('invalidFile'));
+    const scale=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+    c.getContext('2d').drawImage(source,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84);
+  }finally{if(v){v.pause();v.removeAttribute('src');v.load()}URL.revokeObjectURL(url)}
+}
+function wrap(ctx,text,maxWidth){
+  const words=text.trim().split(/\s+/),lines=[];let line='';
+  for(const word of words){const candidate=line?line+' '+word:word;
+    if(ctx.measureText(candidate).width<=maxWidth){line=candidate;continue}
+    if(line){lines.push(line);line=''}
+    let part='';for(const char of word){if(part&&ctx.measureText(part+char).width>maxWidth){lines.push(part);part=char}else part+=char}line=part;
+  }if(line)lines.push(line);return lines;
+}
+function drawCover(){
+  if(!state.image)return;
+  const c=$('vcsCoverCanvas'),ctx=c.getContext('2d');if(!ctx)return;
+  const im=state.image,w=c.width,h=c.height,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight);
+  const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.clearRect(0,0,w,h);ctx.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);
+  const headline=val('vcsCoverHeadline'),brand=val('vcsCoverBrand');
+  if(headline||brand){
+    const align=val('vcsCoverAlign'),accent=safeColor(val('vcsCoverAccent')),margin=96;
+    let size=Math.max(68,Math.min(118,Number(val('vcsCoverFont'))||94)),lines=[];
+    for(;size>=44;size-=3){ctx.font='700 '+size+'px "VC Inter", Inter, sans-serif';lines=wrap(ctx,headline,w-margin*2);if(lines.length<=5)break}
+    const lh=size*1.15,brandH=brand?80:0,total=lines.length*lh+brandH+40;
+    let y=align==='top'?320:align==='center'?h/2-total/2:Math.min(1500-total,h-260-total);
+    y=Math.max(220,y);
+    const grad=ctx.createLinearGradient(0,y-260,0,Math.min(h,y+total+260));grad.addColorStop(0,'rgba(4,2,8,0)');grad.addColorStop(.25,'rgba(4,2,8,.68)');grad.addColorStop(.8,'rgba(4,2,8,.78)');grad.addColorStop(1,'rgba(4,2,8,0)');ctx.fillStyle=grad;ctx.fillRect(0,Math.max(0,y-260),w,Math.min(h,y+total+260)-Math.max(0,y-260));
+    ctx.textBaseline='top';ctx.fillStyle=accent;ctx.fillRect(margin,y,100,10);y+=34;
+    if(brand){ctx.font='600 33px "VC Inter", Inter, sans-serif';ctx.fillStyle='#fff';ctx.fillText(brand.slice(0,45),margin,y,w-margin*2);y+=brandH;}
+    ctx.font='700 '+size+'px "VC Inter", Inter, sans-serif';ctx.fillStyle='#fff';lines.forEach((line,i)=>ctx.fillText(line,margin,y+i*lh,w-margin*2));
+  }
+}
+$('vcsCoverForm').addEventListener('submit',async e=>{
+  e.preventDefault();let owner;
+  try{
+    if(!preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();
+    setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
+    setStatus('vcsCoverStatus',t('imageWorking'));
+    const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);
+    const json=await api('/api/smm-cover',{topic:val('vcsCoverTopic'),headline:val('vcsCoverHeadline'),brand:val('vcsCoverBrand'),style:val('vcsCoverStyle'),palette,reference},owner);
+    if(typeof json.image!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(json.image))throw new Error(t('incomplete'));
+    state.image=await loadImage(json.image);
+    if(B.user()?.email!==owner){state.image=null;throw new Error(t('network'))}
+    $('vcsCoverEmpty').hidden=true;$('vcsCoverCanvas').hidden=false;$('vcsCoverDownload').disabled=false;drawCover();if(document.fonts)document.fonts.ready.then(drawCover);
+    setStatus('vcsCoverStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
+  }catch(err){setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){state.busy='';updateButtons()}}
+});
+$('vcsCoverDownload').addEventListener('click',()=>{if(state.image){drawCover();$('vcsCoverCanvas').toBlob(blob=>{if(blob)fileDownload(blob,'ViralClip_Reels_Cover.png')},'image/png')}});
+for(const id of ['vcsCoverHeadline','vcsCoverBrand','vcsCoverAccent','vcsCoverAlign','vcsCoverFont'])$(id).addEventListener('input',drawCover);
+$('smmDays').addEventListener('change',updateButtons);
+$('vcsGateAction').addEventListener('click',()=>{if(!B.user())B.login();else location.hash='pricing'});
+for(const [id,tab] of [['vcsStrategyTab','strategy'],['vcsCoverTab','cover']]){
+  $(id).addEventListener('click',()=>setTab(tab));
+  $(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();setTab(e.key==='Home'?'strategy':e.key==='End'?'cover':tab==='strategy'?'cover':'strategy',true)}});
+}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>translate()));
+document.addEventListener('vcs-account-change',syncAccount);
+window.addEventListener('hashchange',()=>{if(location.hash==='#smm')B.refresh()});
+translate();setTab('strategy');
+})();
