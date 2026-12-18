@@ -1338,6 +1338,7 @@
 
 </style>
 <link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-52">
+<link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-55">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -3927,6 +3928,7 @@
       }
     } catch(e){}
     analyzeBtn.disabled = true;
+    window.VCLiquid?.start('video');
     scanEls.forEach(function(s){ if(s) s.classList.add('active'); });
     var apiKey = ''; // key only on server
 
@@ -3997,6 +3999,7 @@
       analyzeStatus.textContent = (err && err.message) ? err.message : String(err);
       showToast(t3('Analysis error','Ошибка анализа',"Tahlilda xato"));
     }
+    window.VCLiquid?.finish('video');
     scanEls.forEach(function(s){ if(s) s.classList.remove('active'); });
     analyzeBtn.disabled = false;
     updateAnalyzeBtn();
@@ -4922,6 +4925,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       btn.disabled = true;
       var old = btn.textContent;
       btn.textContent = t('acc_running', 'Auditing…');
+      window.VCLiquid?.start('account');
       try {
         var headers = authHeaders();
         var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/account-audit', {
@@ -5069,6 +5073,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       } catch(err){
         showToast(String(err.message||err));
       } finally {
+        window.VCLiquid?.finish('account');
         btn.disabled = false;
         btn.textContent = I18N[LANG].acc_btn||old;
         if(typeof syncLoginWarnings==='function')syncLoginWarnings();
@@ -5331,6 +5336,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     topic = String(topic).trim();
     if(!topic){ showToast(t3('Enter a topic','Напишите тему',"Mavzuni kiriting")); return; }
     window.__vcScriptBusy=true;
+    window.VCLiquid?.start('scripts');
     ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
     var out = document.getElementById('scriptOut');
     if(out) out.innerHTML = '<p style="color:var(--muted)">…</p>';
@@ -5419,6 +5425,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       showToast(String(err.message||err));
      } finally {
       window.__vcScriptBusy=false;
+      window.VCLiquid?.finish('scripts');
       ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=false;});
       if(typeof syncLoginWarnings==='function')syncLoginWarnings();
     }
@@ -5499,7 +5506,8 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
-<script src="/assets/studio-workspace.js?v=20261218-54" defer></script>
+<script src="/assets/viralclip-liquid.js?v=20261219-55" defer></script>
+<script src="/assets/studio-workspace.js?v=20261219-55" defer></script>
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
 </html>

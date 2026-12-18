@@ -238,13 +238,13 @@ function renderPlan(p,scroll=true){
 $('smmForm').addEventListener('submit',async e=>{
   e.preventDefault();const days=Number(val('smmDays'));const cost=costs[days];let owner;
   try{
-    if(!await preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();setStatus('smmStatus',t('working'));
+    if(!await preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();window.VCLiquid?.start('strategy');setStatus('smmStatus',t('working'));
     const body={days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
     const json=await api('/api/smm-plan',body,owner);
     if(!json.plan||!Array.isArray(json.plan.calendar))throw new Error(t('incomplete'));
     state.plan=json.plan;state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
     setStatus('smmStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
-  }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){state.busy='';updateButtons()}}
+  }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('strategy');state.busy='';updateButtons()}}
 });
 function loadImage(src){
   return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(new Error(t('invalidFile'))),20000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(new Error(t('invalidFile')))};im.src=src});
@@ -298,7 +298,7 @@ function drawCover(){
 $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
-    if(!await preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();
+    if(!await preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
     setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
     setStatus('vcsCoverStatus',t('imageWorking'));
     const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);
@@ -308,7 +308,7 @@ $('vcsCoverForm').addEventListener('submit',async e=>{
     if(B.user()?.email!==owner){state.image=null;throw new Error(t('network'))}
     $('vcsCoverEmpty').hidden=true;$('vcsCoverCanvas').hidden=false;$('vcsCoverDownload').disabled=false;drawCover();if(document.fonts)document.fonts.ready.then(drawCover);
     setStatus('vcsCoverStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
-  }catch(err){setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){state.busy='';updateButtons()}}
+  }catch(err){setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('cover');state.busy='';updateButtons()}}
 });
 $('vcsCoverDownload').addEventListener('click',()=>{if(state.image){drawCover();$('vcsCoverCanvas').toBlob(blob=>{if(blob)fileDownload(blob,'ViralClip_Reels_Cover.png')},'image/png')}});
 for(const id of ['vcsCoverHeadline','vcsCoverBrand','vcsCoverAccent','vcsCoverAlign','vcsCoverFont'])$(id).addEventListener('input',drawCover);
