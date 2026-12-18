@@ -877,3 +877,16 @@ body.tool-open #smmForm input:focus,body.tool-open #smmForm textarea:focus,body.
 #vcPayStatus{font-size:.85rem;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
 html[lang=uz] .hero h1 .line span{white-space:normal;overflow-wrap:normal}
 html[lang=uz] .mobile-tabs a{white-space:normal;text-align:center;font-size:clamp(9px,2.3vw,12px)}
+
+/* V5.2: legal navigation stays available on every route. */
+footer.wrap{row-gap:16px;min-width:0}
+footer .foot-links{flex-wrap:wrap;gap:10px 20px;min-width:0}
+footer .foot-legal{display:flex;flex:0 0 100%;width:100%;min-width:0;flex-wrap:wrap;gap:2px 20px;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+footer .foot-legal a{color:var(--muted);display:inline-flex;align-items:center;min-height:36px;max-width:100%;overflow-wrap:anywhere}
+footer .foot-legal a:hover,footer .foot-legal a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+  footer.wrap{align-items:flex-start;gap:12px;padding-block:24px 34px}
+  footer .foot-links{flex:0 0 100%;gap:8px 16px}
+  footer .foot-legal{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding-top:9px}
+  footer .foot-legal a{min-height:44px;font-size:13px}
+}

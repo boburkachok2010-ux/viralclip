@@ -1019,7 +1019,6 @@
     body.tool-open .hero,
     body.tool-open .marquee-strip,
     body.tool-open .demo-section,
-    body.tool-open footer,
     body.tool-open #how,
     body.tool-open #scores,
     body.tool-open #features,
@@ -1338,7 +1337,7 @@
   }
 
 </style>
-<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-51">
+<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-52">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -2023,6 +2022,12 @@
     <a href="#join" data-i18n="foot_waitlist">Waitlist</a>
   </div>
   <span class="copyright mono">© 2026 ViralClip</span>
+  <nav class="foot-legal" aria-label="Legal">
+    <a href="/terms/" data-i18n="foot_terms">Terms of Service</a>
+    <a href="/privacy/" data-i18n="foot_privacy">Privacy Policy</a>
+    <a href="/refunds/" data-i18n="foot_refunds">Refund Policy</a>
+    <a href="mailto:enodirjon2@gmail.com" data-i18n="foot_support">Contact support</a>
+  </nav>
 </footer>
 <div id="printReport" style="display:none;"></div>
 <div id="toast"></div>
@@ -2459,6 +2464,9 @@
   Object.assign(I18N.en,{admin_nav:"Admin",chip_expert:"Expert"});
   Object.assign(I18N.ru,{admin_nav:"Админ",chip_expert:"Эксперт"});
   Object.assign(I18N.uz,{admin_nav:"Boshqaruv",chip_expert:"Mutaxassis"});
+  Object.assign(I18N.en,{foot_terms:"Terms of Service",foot_privacy:"Privacy Policy",foot_refunds:"Refund Policy",foot_support:"Contact support"});
+  Object.assign(I18N.ru,{foot_terms:"Условия использования",foot_privacy:"Политика конфиденциальности",foot_refunds:"Политика возврата",foot_support:"Поддержка"});
+  Object.assign(I18N.uz,{foot_terms:"Foydalanish shartlari",foot_privacy:"Maxfiylik siyosati",foot_refunds:"Pulni qaytarish siyosati",foot_support:"Yordam xizmati"});
   Object.defineProperty(I18N, "uz", {value:Object.freeze(I18N.uz),writable:false,configurable:false});
   /* Dynamic recommendation pools (EN + RU) — chosen by seed */
   var RECO_POOL = {
@@ -5174,7 +5182,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     try { document.body.classList.toggle('tool-open', isTool); } catch(e){}
 
     // Hide marketing chrome on tool pages (fixes mobile overlap)
-    document.querySelectorAll('.marquee-strip, .hero, footer, #how, #scores').forEach(function(el){
+    document.querySelectorAll('.marquee-strip, .hero, #how, #scores').forEach(function(el){
       if(!el) return;
       el.style.display = isTool ? 'none' : '';
     });
@@ -5199,7 +5207,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     });
 
     // Home / marketing sections
-    document.querySelectorAll('body > section, main > section, body > footer, body > .hero').forEach(function(sec){
+    document.querySelectorAll('body > section, main > section, body > .hero').forEach(function(sec){
       var id = sec.id || '';
       if(id === 'analyzer' || id === 'account-audit' || id === 'pricing' || id === 'page-scripts' || id === 'page-smm' || id === 'admin-panel') return;
       if(id === 'authModal' || (sec.classList && sec.classList.contains('modal-backdrop'))) return;
