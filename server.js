@@ -2062,12 +2062,34 @@ function finishStudio(user,cost,field){
   if(!updated)throw new Error('Account unavailable');
   return {user:publicUser(updated),charged:isAdminUser(updated)?0:cost};
 }
+// Localized, actionable explanations with a non-sensitive error code.
+const COVER_ERRORS={
+ AI_ORG_VERIFY:['OpenAI requires organization verification for the image model.','OpenAI требует подтвердить организацию для генерации изображений.','OpenAI rasm yaratish uchun tashkilotni tasdiqlashni talab qilmoqda.'],
+ AI_QUOTA:['The OpenAI API balance or usage limit is exhausted. Check API billing.','Закончился баланс или лимит OpenAI API. Проверьте раздел Billing в OpenAI Platform.','OpenAI API balansi yoki limiti tugagan. Billing bo‘limini tekshiring.'],
+ AI_KEY:['The OpenAI API key was rejected. Check the server configuration.','OpenAI отклонил API-ключ. Проверьте настройки сервера.','OpenAI API kalitini rad etdi. Server sozlamalarini tekshiring.'],
+ AI_MODEL_ACCESS:['The OpenAI project has no access to the selected image model.','У проекта OpenAI нет доступа к выбранной модели изображений. Проверьте доступ к модели.','OpenAI loyihasi tanlangan rasm modeliga kira olmaydi. Modelga ruxsatni tekshiring.'],
+ AI_MODEL_CONFIG:['The configured image model is incompatible. Select a GPT Image model.','Настроенная модель изображений несовместима. Выберите подходящую модель GPT Image.','Sozlangan rasm modeli mos emas. GPT Image modelini tanlang.'],
+ AI_CONTENT:['OpenAI could not generate this content. Try another topic or reference.','OpenAI не смог создать изображение по этому запросу. Попробуйте другую тему или референс.','OpenAI ushbu so‘rov bo‘yicha rasm yarata olmadi. Boshqa mavzu yoki namuna yozing.'],
+ AI_RATE_LIMIT:['OpenAI image request limit reached. Wait and try again.','Достигнут лимит запросов OpenAI. Подождите и попробуйте снова.','OpenAI so‘rovlari limiti tugadi. Kutib, qayta urinib ko‘ring.'],
+ AI_INVALID_REQUEST:['OpenAI rejected the image request parameters. Contact support with the error code.','OpenAI отклонил параметры запроса к модели изображений. Передайте код ошибки в поддержку.','OpenAI rasm so‘rovi parametrlarini rad etdi. Xato kodini yordam xizmatiga yuboring.'],
+ AI_TIMEOUT:['OpenAI did not return the image in time. Try again later.','OpenAI не успел вернуть изображение. Попробуйте позже.','OpenAI rasmni o‘z vaqtida qaytarmadi. Keyinroq urinib ko‘ring.'],
+ AI_NETWORK:['The server could not connect to OpenAI. Try again later.','Сервер не смог подключиться к OpenAI. Попробуйте позже.','Server OpenAI xizmatiga ulana olmadi. Keyinroq urinib ko‘ring.'],
+ AI_PROVIDER_DOWN:['OpenAI image generation is temporarily unavailable.','Сервис изображений OpenAI временно недоступен.','OpenAI rasm xizmati vaqtincha ishlamayapti.'],
+ AI_BAD_RESPONSE:['OpenAI returned an incomplete or invalid image.','OpenAI вернул неполное или повреждённое изображение.','OpenAI to‘liq bo‘lmagan yoki buzilgan rasm qaytardi.'],
+ AI_UNAVAILABLE:['OpenAI could not complete the image.','OpenAI не смог завершить генерацию изображения.','OpenAI rasm yaratishni yakunlay olmadi.']
+};
 function studioError(res,err,kind){
   const status=err.status===400?400:err.status===429?429:502;
-  console.error('[studio-'+kind+']',String(err.message||'error').slice(0,240),err.providerStatus?'provider HTTP '+err.providerStatus:'');
+  const reason=kind==='cover'&&Object.hasOwn(COVER_ERRORS,err.code)?err.code:null;
+  if(reason){
+    // Provider metadata only; never log credentials, prompts, response bodies or raw error text.
+    console.error('[studio-cover]',reason,JSON.stringify({status:err.providerStatus,code:err.providerCode,type:err.providerType,param:err.providerParam,requestId:err.requestId,model:err.model}));
+    const [en,ru,uz]=COVER_ERRORS[reason];
+    return res.status(status).json({code:reason,error:en+' No coins were charged. ['+reason+']',error_ru:ru+' Монеты не списаны. ['+reason+']',error_uz:uz+' Tanga yechilmadi. ['+reason+']'});
+  }
+  console.error('[studio-'+kind+']',kind==='cover'?'unexpected cover failure':String(err.message||'error').slice(0,240),err.providerStatus?'provider HTTP '+err.providerStatus:'');
   const message=status===400?String(err.message):'AI generation failed. No coins were charged.';
-  if(err.code==='AI_PROVIDER_ACCESS')return res.status(status).json({code:'AI_PROVIDER_ACCESS',error:'The AI image provider refused access or has insufficient API quota. This is not a ViralClip subscription issue. No coins charged.',error_ru:'Сервис генерации изображений отклонил доступ или исчерпан лимит API. Это не проблема подписки ViralClip. Монеты не списаны.',error_uz:'AI rasm xizmati kirishni rad etdi yoki API limiti tugagan. Bu ViralClip obunasi muammosi emas. Tanga yechilmadi.'});
-  res.status(status).json({error:message,error_ru:status===400?message:'Генерация не завершилась. Монеты не списаны.'});
+  res.status(status).json({error:message,error_ru:status===400?message:'Генерация не завершилась. Монеты не списаны.',error_uz:status===400?'So‘rov ma’lumotlari noto‘g‘ri.':'Yaratish yakunlanmadi. Tanga yechilmadi.'});
 }
 app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async(req,res)=>{
   try{
@@ -2084,7 +2106,7 @@ app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(asyn
   try {
     const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
     const input=studioService.parseCover(req.body||{});
-    if(!hasKey())return res.status(503).json({error:'AI image service not configured',error_ru:'AI-генерация изображений не настроена'});
+    if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
     const image=await studioService.generateCover(fetch,OPENAI_API_KEY,input,{
       model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1',
       quality:['low','medium','high'].includes(process.env.OPENAI_IMAGE_QUALITY)?process.env.OPENAI_IMAGE_QUALITY:'medium'
