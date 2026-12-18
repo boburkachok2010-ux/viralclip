@@ -14,6 +14,7 @@ const cors = require('cors');
 const multer = require('multer');
 const OpenAI = require('openai');
 const studioService = require('./studio-service');
+const {createBilling}=require('./paddle-billing');
 
 const REELS_PROMPT_RU = (() => {
   try {
@@ -76,16 +77,16 @@ app.use((req, res, next) => {
   // CSP: tight enough for grade boost; allows current inline UI + Google sign-in
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://www.gstatic.com https://cdnjs.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.paddle.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: data:",
-    "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com",
-    "frame-src 'self' https://accounts.google.com",
+    "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://*.paddle.com https://*.paddle.net",
+    "frame-src 'self' https://accounts.google.com https://*.paddle.com https://*.paddle.net",
     "font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://*.paddle.com",
     "frame-ancestors 'self'",
     "upgrade-insecure-requests"
   ].join('; ');
@@ -103,6 +104,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Token'],
   maxAge: 86400
 }));
+// Raw body must reach Paddle webhook before JSON parsing.
+app.post('/api/billing/paddle/webhook', express.raw({type:'application/json',limit:'1mb'}), (req,res)=>paddle.webhook(req,res));
 app.use(express.json({ limit: '30mb' }));
 
 const buckets = new Map();
@@ -421,7 +424,7 @@ app.post(
             (language === 'en' ? hardEn : hardRu) +
             '\n\nINPUT_CONTRACT_JSON:\n' + JSON.stringify(contract) +
             '\nCTA window starts at ' + (duration * 0.8).toFixed(1) + 's.\n' +
-            (language === 'uz' ? '\n\nJAVOB TILI: faqat o\'zbekcha. overall_comment, title, advice — o\'zbek tilida. Ruscha yozmang.\n' : '') +
+            (language === 'uz' ? '\n\nJAVOB TILI: faqat lotin yozuvidagi tabiiy o\'zbekcha. Barcha foydalanuvchiga ko\'rinadigan qiymatlarni tarjima qiling; JSON kalitlari va enum kodlarini saqlang. Ruscha yozmang.\n' : '') +
             '\n\n' +
             metricsBlock +
             '\n\nFrames (look at each image):'
@@ -440,7 +443,7 @@ app.post(
       const openai = client();
       const sysContent = language === 'en'
         ? systemEn
-        : (systemRu + (language === 'uz' ? '\n\nCRITICAL: Entire JSON output (overall_comment, title, advice) MUST be in Uzbek (o\'zbek tili). Do not use Russian.' : ''));
+        : (systemRu + (language === 'uz' ? '\n\nCRITICAL: All user-facing text values must be fluent Latin-script Uzbek (o\'zbek tili); preserve JSON schema keys, enum codes, timestamps and genuine quotes. Do not use Russian filler.' : ''));
       if (!sysContent || sysContent.length < 200) {
         console.warn('[analyze] system prompt short — check prompts/ folder on server');
       }
@@ -855,6 +858,12 @@ function authUser(req) {
     try { writeJson('users.json', users); } catch (e) { console.warn('[authUser] rehydrate write failed', e.message); }
     console.warn('[authUser] rehydrated missing user from valid token:', email);
   }
+  if(user.billingEnvironment==='sandbox' && process.env.PADDLE_ENV==='live'){
+    // Sandbox test accounts must not carry fake purchased balance into live.
+    // Preserve payment history for audit; use a separate staging DATA_DIR.
+    user.plan='free';user.planExpires=null;user.coins=0;user.billingEnvironment='sandbox-reset';
+    updateUser(user.email,u=>{u.plan=user.plan;u.planExpires=null;u.coins=0;u.billingEnvironment='sandbox-reset';});
+  }
   return user;
 }
 
@@ -877,7 +886,7 @@ function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email));
 }
 function activePlan(user) {
-  if(!user) return 'free';
+  if(!user || (user.billingEnvironment==='sandbox' && process.env.PADDLE_ENV==='live')) return 'free';
   const plan=String(user.plan||'free').toLowerCase();
   const until=Date.parse(user.planExpires||'');
   return Object.hasOwn(PRODUCTS,plan) && Number.isFinite(until) && until>Date.now() ? plan : 'free';
@@ -901,6 +910,8 @@ function lockedFeature(handler) {
     finally { activeFeatureUsers.delete(key); }
   };
 }
+
+const paddle=createBilling({products:PRODUCTS,readUsers:()=>readJson('users.json',[]),writeUsers:users=>writeJson('users.json',users),authUser,publicUser,isAdmin:isAdminUser,featureLocks:activeFeatureUsers});
 
 function ensureQuotaFields(u) {
   if (!u) return u;
@@ -986,6 +997,7 @@ function publicUser(u) {
     name: u.name || '',
     coins: Number(u.coins) || 0,
     plan: activePlan(u),
+    paddleSubscription: paddle.current(u),
     planExpires: u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
     isAdmin: isAdminEmail(u.email),
@@ -1206,96 +1218,13 @@ app.get('/api/auth/me', (req, res) => {
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
   res.json({ ok: true, user: publicUser(user), products: PRODUCTS, coinsPerAnalysis: COINS_PER_ANALYSIS });
 });
-// ----- Billing: catalog -----
-app.get('/api/billing/catalog', (req, res) => {
-  res.json({
-    coinsPerAnalysis: COINS_PER_ANALYSIS,
-    signupBonus: SIGNUP_BONUS_COINS,
-    freeLimits: { video: FREE_VIDEO_LIMIT, account: FREE_ACCOUNT_LIMIT, script: FREE_SCRIPT_LIMIT },
-    products: PRODUCTS,
-    paymentProvider: 'manual',
-    studioCosts: { strategy: studioService.PLAN_COSTS, cover: studioService.COVER_COST },
-    paymeEnabled: true,
-    clickEnabled: true
-  });
+// ----- Paddle-only billing (old manual ordering disabled) -----
+app.get('/api/billing/catalog', (req,res)=>{
+  const u=authUser(req);
+  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST},paddle:paddle.config(u)});
 });
-
-// ----- Manual billing (Payme / Click) — Stripe removed -----
-app.post('/api/billing/checkout', async (req, res) => {
-  const requestedProduct=String(req.body?.productId||'');
-  if (!Object.hasOwn(PRODUCTS,requestedProduct)) return res.status(400).json({error:'Only subscriptions are available',error_ru:'Доступны только подписки'});
-  if (String(process.env.FREE_MODE || '1') !== '0') {
-    return res.json({
-      ok: true,
-      freeMode: true,
-      message: 'Payments are temporarily disabled',
-      message_ru: 'Оплата временно отключена.'
-    });
-  }
-
-  try {
-    const user = authUser(req);
-    if (!user) {
-      return res.status(401).json({
-        error: 'Login required',
-        error_ru: 'Сначала войдите в аккаунт'
-      });
-    }
-    const productId = String((req.body && req.body.productId) || '');
-    const product = PRODUCTS[productId];
-    if (!product) {
-      return res.status(400).json({ error: 'Unknown product', error_ru: 'Неизвестный тариф' });
-    }
-
-    const orderId = 'vc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-    const orders = readJson('payment_orders.json', []);
-    orders.push({
-      id: orderId,
-      email: user.email,
-      productId,
-      coins: product.coins,
-      kind: product.kind || 'pack',
-      amountUsd: product.amountUsd,
-      status: 'pending',
-      createdAt: new Date().toISOString()
-    });
-    writeJson('payment_orders.json', orders.slice(-500));
-
-    const paymeId = process.env.PAYME_ID || process.env.PAYME_MERCHANT_ID || '';
-    const clickExtra = process.env.CLICK_EXTRA || '';
-    const telegram = process.env.PAYMENT_TELEGRAM || process.env.ADMIN_TELEGRAM || '';
-
-    res.json({
-      ok: true,
-      manual: true,
-      orderId,
-      productId,
-      coins: product.coins,
-      instructions: {
-        ru:
-          'Оплата через Payme или Click.\\n' +
-          '1) Переведите сумму за тариф «' + productId + '».\\n' +
-          '2) В комментарии укажите: ' + orderId + ' и ваш email (' + user.email + ').\\n' +
-          '3) Напишите админу — монеты начислят вручную.\\n' +
-          (telegram ? ('Telegram: ' + telegram + '\\n') : '') +
-          (paymeId ? ('Payme: ' + paymeId + '\\n') : 'Реквизиты Payme/Click уточните у админа.\\n'),
-        en:
-          'Pay via Payme or Click.\\n' +
-          '1) Transfer for plan «' + productId + '».\\n' +
-          '2) Comment: ' + orderId + ' + your email (' + user.email + ').\\n' +
-          '3) Message admin — coins are added manually.\\n' +
-          (telegram ? ('Telegram: ' + telegram + '\\n') : '')
-      },
-      telegram: telegram || null,
-      payme: paymeId || null,
-      click: clickExtra || null
-    });
-  } catch (err) {
-    console.error('[checkout-manual]', err.message);
-    res.status(500).json({ error: err.message || 'Checkout failed' });
-  }
-});
-
+app.post('/api/billing/checkout',rateLimit('checkout',12,60000),paddle.checkout);
+app.post('/api/billing/portal',rateLimit('portal',12,60000),paddle.portal);
 // Admin: list pending manual payment orders
 app.get('/api/admin/payment-orders', (req, res) => {
   if (!requireAdmin(req, res)) return;
@@ -1310,6 +1239,7 @@ app.post('/api/admin/payment-orders/complete', (req, res) => {
   const i = orders.findIndex((o) => o.id === orderId);
   if (i < 0) return res.status(404).json({ error: 'Order not found' });
   const o = orders[i];
+  if (!Object.hasOwn(PRODUCTS,o.productId) || o.kind!=='sub') return res.status(400).json({error:'Only subscriptions are available'});
   if (o.status === 'completed') return res.json({ ok: true, already: true });
   updateUser(String(o.email).toLowerCase(), (u) => {
     u.coins = (Number(u.coins) || 0) + (Number(o.coins) || 0);
@@ -1391,7 +1321,7 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lock
       }
     }
 
-    const langName = language === 'en' ? 'English' : (language === 'uz' ? 'Uzbek' : 'Russian');
+    const langName = language === 'en' ? 'English' : (language === 'uz' ? 'Uzbek in Latin script (o‘zbek tili)' : 'Russian');
     const system = `SYSTEM PROMPT: INSTAGRAM INTELLIGENCE AUDITOR
 
 1. IDENTITY & MISSION
@@ -1864,7 +1794,7 @@ app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), lo
     const resources = String(body.resources || '').trim().slice(0, 300);
     const ideaSeed = String(body.idea || '').trim().slice(0, 2000);
     const count = extractIdeaCount(topic, body.count || 6);
-    const langName = language === 'en' ? 'English' : (language === 'uz' ? 'Uzbek' : 'Russian');
+    const langName = language === 'en' ? 'English' : (language === 'uz' ? 'Uzbek in Latin script (o‘zbek tili)' : 'Russian');
     const model = process.env.OPENAI_TEXT_MODEL || process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini';
 
     const productFacts = `CONFIRMED VIRALCLIP FEATURES ONLY:

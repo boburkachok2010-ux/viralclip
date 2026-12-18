@@ -1338,7 +1338,7 @@
   }
 
 </style>
-<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-4">
+<link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-5">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1347,23 +1347,23 @@
   <div class="modal-card" style="max-width:420px;width:92%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;">
     <button type="button" data-close style="position:absolute;right:14px;top:12px;opacity:.6;font-size:20px;">×</button>
     <div style="display:flex;gap:8px;margin-bottom:18px;">
-      <button type="button" id="tabLogin" class="btn-primary" style="flex:1;padding:10px;border:none;border-radius:10px;cursor:pointer;">Log in</button>
-      <button type="button" id="tabRegister" class="btn-ghost" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;">Sign up</button>
+      <button type="button" id="tabLogin" class="btn-primary" style="flex:1;padding:10px;border:none;border-radius:10px;cursor:pointer;" data-i18n="auth_login_btn">Log in</button>
+      <button type="button" id="tabRegister" class="btn-ghost" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;" data-i18n="auth_reg_btn">Sign up</button>
     </div>
     <form id="loginForm">
       <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;" data-i18n="auth_email">Email</label>
       <input type="email" id="loginEmail" required placeholder="you@domain.com" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:12px;">
       <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;" data-i18n="auth_pass">Password</label>
-      <input type="password" id="loginPass" required minlength="6" placeholder="••••••••" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:16px;">
+      <input type="password" id="loginPass" required minlength="8" placeholder="••••••••" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:16px;">
       <button type="submit" class="btn-primary" style="width:100%;padding:12px;border:none;border-radius:12px;cursor:pointer;" data-i18n="auth_login_btn">Log in</button>
     </form>
     <form id="registerForm" style="display:none;">
       <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;" data-i18n="auth_name">Name</label>
-      <input type="text" id="regName" placeholder="Name" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:12px;">
+      <input type="text" id="regName" placeholder="Name" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:12px;" data-i18n-placeholder="regName_ph">
       <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;" data-i18n="auth_email">Email</label>
       <input type="email" id="regEmail" required placeholder="you@domain.com" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:12px;">
       <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;" data-i18n="auth_pass">Password (min 6)</label>
-      <input type="password" id="regPass" required minlength="6" placeholder="••••••••" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:16px;">
+      <input type="password" id="regPass" required minlength="8" placeholder="••••••••" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);margin-bottom:16px;">
       <button type="submit" class="btn-primary" style="width:100%;padding:12px;border:none;border-radius:12px;cursor:pointer;" data-i18n="auth_reg_btn">Create account</button>
     </form>
     <p id="authErr" style="color:var(--accent);font-size:13px;margin-top:12px;display:none;"></p>
@@ -1526,9 +1526,9 @@
   </div>
   <div class="studio-layout has-rails">
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip"><div class="chip-k">01</div><div class="chip-t">Сила хука</div><div class="chip-d">Первые 1–3 сек: есть ли причина не свайпнуть</div><div class="mini-bar"><i style="width:78%"></i></div></div>
-      <div class="studio-chip soft"><div class="chip-k">02</div><div class="chip-t">Темп ролика</div><div class="chip-d">Склейки, паузы, «визуальный простой»</div><div class="mini-bar"><i style="width:64%"></i></div></div>
-      <div class="studio-chip"><div class="chip-k">03</div><div class="chip-t">Тайминг субтитров</div><div class="chip-d">Текст в ритм речи, не перекрывает лицо</div><div class="mini-bar"><i style="width:71%"></i></div></div>
+      <div class="studio-chip"><div class="chip-k">01</div><div class="chip-t" data-i18n="rail_0">Сила хука</div><div class="chip-d" data-i18n="rail_1">Первые 1–3 сек: есть ли причина не свайпнуть</div><div class="mini-bar"><i style="width:78%"></i></div></div>
+      <div class="studio-chip soft"><div class="chip-k">02</div><div class="chip-t" data-i18n="rail_2">Темп ролика</div><div class="chip-d" data-i18n="rail_3">Склейки, паузы, «визуальный простой»</div><div class="mini-bar"><i style="width:64%"></i></div></div>
+      <div class="studio-chip"><div class="chip-k">03</div><div class="chip-t" data-i18n="rail_4">Тайминг субтитров</div><div class="chip-d" data-i18n="rail_5">Текст в ритм речи, не перекрывает лицо</div><div class="mini-bar"><i style="width:71%"></i></div></div>
     </aside>
     <div class="studio-main">
   <div class="analyzer-shell reveal">
@@ -1563,13 +1563,13 @@
   <a id="loginWarnLink" data-i18n="login_warn_link">Создать аккаунт</a>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;">
-            <input id="analyzeNiche" placeholder="Ниша (необяз.)" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);font-size:13px;">
+            <input id="analyzeNiche" placeholder="Ниша (необяз.)" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);font-size:13px;" data-i18n-placeholder="analyzeNiche_ph">
             <select id="analyzeGoal" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);font-size:13px;">
-              <option value="views">Цель: просмотры</option>
-              <option value="leads">Цель: заявки</option>
-              <option value="followers">Цель: подписчики</option>
-              <option value="sales">Цель: продажи</option>
-              <option value="educate">Цель: обучить</option>
+              <option value="views" data-i18n="extra_0">Цель: просмотры</option>
+              <option value="leads" data-i18n="extra_1">Цель: заявки</option>
+              <option value="followers" data-i18n="extra_2">Цель: подписчики</option>
+              <option value="sales" data-i18n="extra_3">Цель: продажи</option>
+              <option value="educate" data-i18n="extra_4">Цель: обучить</option>
             </select>
           </div>
           <button type="button" class="btn-primary btn-block magnetic" id="analyzeBtn" disabled data-i18n="analyze_btn">Analyze video</button>
@@ -1582,7 +1582,7 @@
           <div class="result-bars" id="resultBars"></div>
           <button class="btn-ghost btn-block magnetic" id="analyzeAnotherBtn" type="button" data-i18n="another_btn">Analyze another clip</button>
           <div class="result-actions" id="resultActions" style="display:none;">
-            <button type="button" id="btnExportMarkers" title="Markers">Markers</button>
+            <button type="button" id="btnExportMarkers" title="Markers" data-i18n="extra_42">Markers</button>
             <button type="button" id="btnExportPdf">PDF</button>
             <button type="button" id="btnCompareVer">v1 / v2</button>
           </div>
@@ -1615,15 +1615,15 @@
   </div>
     </div><!-- /.studio-main -->
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip soft"><div class="chip-k">04</div><div class="chip-t">Чистота звука</div><div class="chip-d">Голос vs музыка, шумы, провалы громкости</div><div class="mini-bar"><i style="width:69%"></i></div></div>
-      <div class="studio-chip"><div class="chip-k">05</div><div class="chip-t">Место CTA</div><div class="chip-d">Когда просить действие — не в мёртвой зоне</div><div class="mini-bar"><i style="width:52%"></i></div></div>
-      <div class="studio-chip soft"><div class="chip-k">06</div><div class="chip-t">CTR обложки</div><div class="chip-d">Кадр-стоп: читается ли тема без звука</div><div class="mini-bar"><i style="width:60%"></i></div></div>
+      <div class="studio-chip soft"><div class="chip-k">04</div><div class="chip-t" data-i18n="rail_6">Чистота звука</div><div class="chip-d" data-i18n="rail_7">Голос vs музыка, шумы, провалы громкости</div><div class="mini-bar"><i style="width:69%"></i></div></div>
+      <div class="studio-chip"><div class="chip-k">05</div><div class="chip-t" data-i18n="rail_8">Место CTA</div><div class="chip-d" data-i18n="rail_9">Когда просить действие — не в мёртвой зоне</div><div class="mini-bar"><i style="width:52%"></i></div></div>
+      <div class="studio-chip soft"><div class="chip-k">06</div><div class="chip-t" data-i18n="rail_10">CTR обложки</div><div class="chip-d" data-i18n="rail_11">Кадр-стоп: читается ли тема без звука</div><div class="mini-bar"><i style="width:60%"></i></div></div>
     </aside>
   </div><!-- /.studio-layout -->
   <div class="studio-below" aria-hidden="true">
-    <div class="studio-chip soft"><div class="chip-k">Превью аудита</div><div class="chip-t">Таймкод · проблема · фикс</div><div class="chip-d">0:02 — слабый хук → текст «СТОП» + жест в камеру</div></div>
-    <div class="studio-chip soft"><div class="chip-k">Превью аудита</div><div class="chip-t">CapCut-путь</div><div class="chip-d">Текст → стиль → контур · WHOOSH на склейке 0:07</div></div>
-    <div class="studio-chip soft"><div class="chip-k">Итог</div><div class="chip-t">Одна шкала 0–100</div><div class="chip-d">Хук · темп · субтитры · звук · CTA — без воды</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_12">Превью аудита</div><div class="chip-t" data-i18n="rail_13">Таймкод · проблема · фикс</div><div class="chip-d" data-i18n="rail_14">0:02 — слабый хук → текст «СТОП» + жест в камеру</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_12">Превью аудита</div><div class="chip-t" data-i18n="rail_15">CapCut-путь</div><div class="chip-d" data-i18n="rail_16">Текст → стиль → контур · WHOOSH на склейке 0:07</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_17">Итог</div><div class="chip-t" data-i18n="rail_18">Одна шкала 0–100</div><div class="chip-d" data-i18n="rail_19">Хук · темп · субтитры · звук · CTA — без воды</div></div>
   </div>
 </section>
 
@@ -1701,9 +1701,9 @@
   </p>
   <div class="studio-layout has-rails">
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip"><div class="chip-k">Bio</div><div class="chip-t">Позиционирование</div><div class="chip-d">Кто ты, для кого, какой оффер за 1 экран</div></div>
-      <div class="studio-chip soft"><div class="chip-k">Столпы</div><div class="chip-t">Контент-рубрики</div><div class="chip-d">3–5 повторяемых тем, а не хаос рилсов</div></div>
-      <div class="studio-chip"><div class="chip-k">Хуки</div><div class="chip-t">Паттерн первых секунд</div><div class="chip-d">Боль / результат / интрига — что у вас чаще</div></div>
+      <div class="studio-chip"><div class="chip-k">Bio</div><div class="chip-t" data-i18n="rail_20">Позиционирование</div><div class="chip-d" data-i18n="rail_21">Кто ты, для кого, какой оффер за 1 экран</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_22">Столпы</div><div class="chip-t" data-i18n="rail_23">Контент-рубрики</div><div class="chip-d" data-i18n="rail_24">3–5 повторяемых тем, а не хаос рилсов</div></div>
+      <div class="studio-chip"><div class="chip-k" data-i18n="rail_25">Хуки</div><div class="chip-t" data-i18n="rail_26">Паттерн первых секунд</div><div class="chip-d" data-i18n="rail_27">Боль / результат / интрига — что у вас чаще</div></div>
     </aside>
     <div class="studio-main">
   <div class="account-grid reveal">
@@ -1714,23 +1714,23 @@
     </div>
       <div class="vc-field vc-field-half">
       <label data-i18n="acc_niche">Niche</label>
-      <input id="accNiche" placeholder="e.g. fitness coach / IELTS / local cafe" />
+      <input id="accNiche" placeholder="e.g. fitness coach / IELTS / local cafe" data-i18n-placeholder="accNiche_ph">
     </div>
       <div class="vc-field vc-field-wide">
       <label data-i18n="acc_goal">Goal</label>
-      <input id="accGoal" placeholder="followers / leads / sales / personal brand" />
+      <input id="accGoal" placeholder="followers / leads / sales / personal brand" data-i18n-placeholder="accGoal_ph">
     </div>
       <div class="vc-field vc-field-wide">
       <label data-i18n="acc_bio">Bio (paste current)</label>
-      <textarea id="accBio" placeholder="Your current Instagram bio..."></textarea>
+      <textarea id="accBio" placeholder="Your current Instagram bio..." data-i18n-placeholder="accBio_ph"></textarea>
     </div>
       <div class="vc-field vc-field-wide">
       <label data-i18n="acc_stats">Stats (optional)</label>
-      <input id="accStats" placeholder="12k followers · avg Reels 3k views · ER ~2%" />
+      <input id="accStats" placeholder="12k followers · avg Reels 3k views · ER ~2%" data-i18n-placeholder="accStats_ph">
     </div>
       <div class="vc-field vc-field-wide">
       <label data-i18n="acc_posts">Recent posts / Reels (links or short notes)</label>
-      <textarea id="accPosts" placeholder="1) Reel about X — weak hook&#10;2) https://instagram.com/reel/...&#10;3) Carousel tips — good saves"></textarea>
+      <textarea id="accPosts" placeholder="1) Reel about X — weak hook&#10;2) https://instagram.com/reel/...&#10;3) Carousel tips — good saves" data-i18n-placeholder="accPosts_ph"></textarea>
     </div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted);">
         <input type="checkbox" id="accAutoFetch" checked />
@@ -1768,15 +1768,15 @@
 
     </div>
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip soft"><div class="chip-k">Сетка</div><div class="chip-t">Визуальный ритм</div><div class="chip-d">Обложки, лица, текст — читается ли профиль</div></div>
-      <div class="studio-chip"><div class="chip-k">CTA</div><div class="chip-t">Путь к действию</div><div class="chip-d">Direct, WhatsApp, сайт — один ясный шаг</div></div>
-      <div class="studio-chip soft"><div class="chip-k">Инсайт</div><div class="chip-t">Пример вывода</div><div class="chip-d">«Хуки сильные, но CTA на 4/10 — лиды теряются»</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_28">Сетка</div><div class="chip-t" data-i18n="rail_29">Визуальный ритм</div><div class="chip-d" data-i18n="rail_30">Обложки, лица, текст — читается ли профиль</div></div>
+      <div class="studio-chip"><div class="chip-k">CTA</div><div class="chip-t" data-i18n="rail_31">Путь к действию</div><div class="chip-d" data-i18n="rail_32">Direct, WhatsApp, сайт — один ясный шаг</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_33">Инсайт</div><div class="chip-t" data-i18n="rail_34">Пример вывода</div><div class="chip-d" data-i18n="rail_35">«Хуки сильные, но CTA на 4/10 — лиды теряются»</div></div>
     </aside>
   </div>
   <div class="studio-below" aria-hidden="true">
-    <div class="studio-chip soft"><div class="chip-k">Профиль</div><div class="chip-t">Ниша → оффер</div><div class="chip-d">Совпадает ли bio с последними 9 рилсами</div></div>
-    <div class="studio-chip soft"><div class="chip-k">Reels</div><div class="chip-t">Удержание</div><div class="chip-d">Где типичный спад: 0:02 / середина / финал</div></div>
-    <div class="studio-chip soft"><div class="chip-k">Рост</div><div class="chip-t">Приоритет правок</div><div class="chip-d">Топ-3 действия на 7 дней, не список из 30</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_36">Профиль</div><div class="chip-t" data-i18n="rail_37">Ниша → оффер</div><div class="chip-d" data-i18n="rail_38">Совпадает ли bio с последними 9 рилсами</div></div>
+    <div class="studio-chip soft"><div class="chip-k">Reels</div><div class="chip-t" data-i18n="rail_39">Удержание</div><div class="chip-d" data-i18n="rail_40">Где типичный спад: 0:02 / середина / финал</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="rail_41">Рост</div><div class="chip-t" data-i18n="rail_42">Приоритет правок</div><div class="chip-d" data-i18n="rail_43">Топ-3 действия на 7 дней, не список из 30</div></div>
   </div>
 </section>
 
@@ -1793,35 +1793,35 @@
   <div class="studio-ticks" aria-hidden="true"></div>
   <div class="studio-layout has-rails">
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip"><div class="chip-k">Meme</div><div class="chip-t">До 15 сек</div><div class="chip-d">Хук: «Монтажёры после правок клиента:»</div></div>
-      <div class="studio-chip soft"><div class="chip-k">Sketch</div><div class="chip-t">Мини-сцена</div><div class="chip-d">Два состояния: до / после одного действия</div></div>
-      <div class="studio-chip"><div class="chip-k">Expert</div><div class="chip-t">Talking head</div><div class="chip-d">Тезис → пример → ошибка → вывод</div></div>
+      <div class="studio-chip"><div class="chip-k" data-i18n="extra_7">Meme</div><div class="chip-t" data-i18n="extra_14">До 15 сек</div><div class="chip-d" data-i18n="extra_15">Хук: «Монтажёры после правок клиента:»</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_8">Sketch</div><div class="chip-t" data-i18n="extra_16">Мини-сцена</div><div class="chip-d" data-i18n="extra_17">Два состояния: до / после одного действия</div></div>
+      <div class="studio-chip"><div class="chip-k">Expert</div><div class="chip-t" data-i18n="extra_9">Talking head</div><div class="chip-d" data-i18n="extra_18">Тезис → пример → ошибка → вывод</div></div>
     </aside>
     <div class="studio-main">
 <div class="script-form reveal" style="max-width:640px;margin-top:8px;">
     <div class="vc-field vc-field-wide">
       <label data-i18n="scripts_topic">Тема / задача</label>
-    <textarea id="scriptTopic" placeholder="Напр: 5 идей для курсов IELTS в Ташкенте"></textarea>
+    <textarea id="scriptTopic" placeholder="Напр: 5 идей для курсов IELTS в Ташкенте" data-i18n-placeholder="scriptTopic_ph"></textarea>
     </div>
     <div class="vc-field vc-field-half">
       <label data-i18n="scripts_audience">Аудитория (необязательно)</label>
-    <input id="scriptAudience" placeholder="студенты 16–25" />
+    <input id="scriptAudience" placeholder="студенты 16–25" data-i18n-placeholder="scriptAudience_ph">
     </div>
     <div class="vc-field vc-field-half">
       <label data-i18n="scripts_goal">Цель</label>
-    <input id="scriptGoal" placeholder="подписка / заявки / юмор" />
+    <input id="scriptGoal" placeholder="подписка / заявки / юмор" data-i18n-placeholder="scriptGoal_ph">
     </div>
     <div class="vc-field vc-field-third">
       <label data-i18n="scripts_format">Формат</label>
     <select id="scriptFormat">
-      <option value="">Auto</option>
-      <option value="meme">Meme</option>
-      <option value="sketch">Sketch</option>
-      <option value="talking_head">Talking head</option>
-      <option value="cinematic">Cinematic</option>
-      <option value="ugc">UGC / product</option>
-      <option value="tutorial">Tutorial</option>
-      <option value="story">Story</option>
+      <option value="" data-i18n="extra_6">Auto</option>
+      <option value="meme" data-i18n="fmt_meme">Meme</option>
+      <option value="sketch" data-i18n="fmt_sketch">Sketch</option>
+      <option value="talking_head" data-i18n="fmt_talking_head">Talking head</option>
+      <option value="cinematic" data-i18n="extra_10">Cinematic</option>
+      <option value="ugc" data-i18n="extra_11">UGC / product</option>
+      <option value="tutorial" data-i18n="extra_12">Tutorial</option>
+      <option value="story" data-i18n="extra_13">Story</option>
     </select>
     </div>
     <div class="vc-field vc-field-third">
@@ -1829,7 +1829,7 @@
     <input id="scriptDuration" type="number" min="8" max="90" value="20" />
     </div>
     <div class="vc-field vc-field-third">
-      <label>Число идей (если не указано в теме)</label>
+      <label data-i18n="extra_5">Число идей (если не указано в теме)</label>
     <input id="scriptCount" type="number" min="3" max="10" value="6" />
     </div>
     <div class="script-actions">
@@ -1841,15 +1841,15 @@
 
     </div>
     <aside class="studio-rail" aria-hidden="true">
-      <div class="studio-chip soft"><div class="chip-k">Cinematic</div><div class="chip-t">Атмосфера</div><div class="chip-d">Кадр + текст на экране, минимум болтовни</div></div>
-      <div class="studio-chip"><div class="chip-k">Хук</div><div class="chip-t">Готовые фразы</div><div class="chip-d">Боль · результат · число · запрет</div></div>
-      <div class="studio-chip soft"><div class="chip-k">Съёмка</div><div class="chip-t">Что в кадре</div><div class="chip-d">1 локация · 1 актёр · без лишнего реквизита</div></div>
+      <div class="studio-chip soft"><div class="chip-k">Cinematic</div><div class="chip-t" data-i18n="extra_19">Атмосфера</div><div class="chip-d" data-i18n="extra_20">Кадр + текст на экране, минимум болтовни</div></div>
+      <div class="studio-chip"><div class="chip-k" data-i18n="extra_21">Хук</div><div class="chip-t" data-i18n="extra_22">Готовые фразы</div><div class="chip-d" data-i18n="extra_23">Боль · результат · число · запрет</div></div>
+      <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_24">Съёмка</div><div class="chip-t" data-i18n="extra_25">Что в кадре</div><div class="chip-d" data-i18n="extra_26">1 локация · 1 актёр · без лишнего реквизита</div></div>
     </aside>
   </div>
   <div class="studio-below" aria-hidden="true">
-    <div class="studio-chip soft"><div class="chip-k">Идея</div><div class="chip-t">Не «полезный пост»</div><div class="chip-d">Конкретная механика: твист, список, спор</div></div>
-    <div class="studio-chip soft"><div class="chip-k">Сцена</div><div class="chip-t">0–3 / 3–10 / финал</div><div class="chip-d">Что сказать и что показать по секундам</div></div>
-    <div class="studio-chip soft"><div class="chip-k">CTA</div><div class="chip-t">Один шаг</div><div class="chip-d">Коммент-код · сохранение · директ</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_27">Идея</div><div class="chip-t" data-i18n="extra_28">Не «полезный пост»</div><div class="chip-d" data-i18n="extra_29">Конкретная механика: твист, список, спор</div></div>
+    <div class="studio-chip soft"><div class="chip-k" data-i18n="extra_30">Сцена</div><div class="chip-t" data-i18n="extra_31">0–3 / 3–10 / финал</div><div class="chip-d" data-i18n="extra_32">Что сказать и что показать по секундам</div></div>
+    <div class="studio-chip soft"><div class="chip-k">CTA</div><div class="chip-t" data-i18n="extra_33">Один шаг</div><div class="chip-d" data-i18n="extra_34">Коммент-код · сохранение · директ</div></div>
   </div>
 </section>
 
@@ -1959,7 +1959,8 @@
       <button type="button" class="btn-ghost" data-buy="studio" data-vcs="chooseStudio">Выбрать Studio</button>
     </div>
   </div>
-  <p class="vcs-price-note" data-vcs="paymentNote">Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.</p>
+  <p class="vcs-price-note" id="vcPaymentNote" data-i18n="payment_pending">Оплата пока не настроена.</p>
+  <div class="vcs-pay-actions"><button class="btn-ghost" type="button" id="vcPayManage" hidden>Manage subscription</button><button class="btn-ghost" type="button" id="vcPayRefresh" hidden>Check status</button><p role="status" aria-live="polite" id="vcPayStatus"></p></div>
 </section>
 
 <section class="wrap cta-section" id="join">
@@ -1978,35 +1979,35 @@
 <section class="wrap" id="admin-panel" style="display:none;padding-top:48px;padding-bottom:80px;">
   <div style="border:1px solid rgba(255,59,92,0.35);border-radius:20px;padding:28px 22px;background:linear-gradient(180deg,rgba(255,59,92,0.08),transparent);">
     <span class="kicker" style="color:var(--accent);">ADMIN</span>
-    <h2 style="margin:8px 0 6px;font-size:clamp(26px,4vw,40px);">Панель админа</h2>
-    <p style="color:var(--muted);max-width:560px;margin:0 0 20px;">Кто зарегистрировался / заходил. Выдача монет после оплаты в Telegram.</p>
+    <h2 style="margin:8px 0 6px;font-size:clamp(26px,4vw,40px);" data-i18n="extra_35">Панель админа</h2>
+    <p style="color:var(--muted);max-width:560px;margin:0 0 20px;" data-i18n="extra_36">Кто зарегистрировался / заходил. Выдача монет после оплаты в Telegram.</p>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:end;">
       <div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Email пользователя</label>
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="extra_37">Email пользователя</label>
         <input id="adminGrantEmail" type="email" placeholder="user@gmail.com" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);min-width:240px;">
       </div>
       <div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Монеты (+ или −)</label>
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="extra_38">Монеты (+ или −)</label>
         <input id="adminGrantCoins" type="number" value="100" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);width:120px;">
       </div>
-      <button type="button" class="btn-primary" id="adminGrantBtn" style="border:none;padding:10px 18px;cursor:pointer;">Выдать монеты</button>
-      <button type="button" class="btn-ghost" id="adminRefreshBtn" style="padding:10px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;">Обновить</button>
+      <button type="button" class="btn-primary" id="adminGrantBtn" style="border:none;padding:10px 18px;cursor:pointer;" data-i18n="extra_39">Выдать монеты</button>
+      <button type="button" class="btn-ghost" id="adminRefreshBtn" style="padding:10px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;" data-i18n="extra_40">Обновить</button>
     </div>
     <div style="overflow:auto;border:1px solid var(--line);border-radius:16px;">
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
         <thead>
           <tr style="text-align:left;color:var(--muted);border-bottom:1px solid var(--line);">
             <th style="padding:10px 12px;">Email</th>
-            <th style="padding:10px 12px;">Имя</th>
-            <th style="padding:10px 12px;">Монеты</th>
-            <th style="padding:10px 12px;">План</th>
-            <th style="padding:10px 12px;">Вход</th>
-            <th style="padding:10px 12px;">Последний логин</th>
+            <th style="padding:10px 12px;" data-i18n="rail_44">Имя</th>
+            <th style="padding:10px 12px;" data-i18n="rail_45">Монеты</th>
+            <th style="padding:10px 12px;" data-i18n="rail_46">План</th>
+            <th style="padding:10px 12px;" data-i18n="rail_47">Вход</th>
+            <th style="padding:10px 12px;" data-i18n="rail_48">Последний логин</th>
             <th style="padding:10px 12px;"></th>
           </tr>
         </thead>
         <tbody id="adminUsersBody">
-          <tr><td colspan="7" style="padding:16px;color:var(--muted);">Загрузка…</td></tr>
+          <tr><td colspan="7" style="padding:16px;color:var(--muted);" data-i18n="rail_49">Загрузка…</td></tr>
         </tbody>
       </table>
     </div>
@@ -2252,138 +2253,209 @@
       strength_cta:'CTA стоит после кульминации — правильное место для удержания.',
       strength_thumb:'Стоп-кадр обложки с чёткой эмоцией и высоким контрастом.'
     },
-  uz: {
-      prism_link:"Yorug‘lik bilan o‘ynang", prism_desc:"Shaklni aylantirish uchun suring. Yorug‘lik to‘lqinini yuborish uchun unga yoki tugmaga bosing.", prism_pulse:"Yorug‘lik impulsini yuborish",
-    nav_home:'Bosh sahifa', nav_analyze:'Tahlil', nav_scripts:'Stsenariylar', nav_smm:'SMM-plan',
-    nav_scoring:'Baholash',
-    nav_account_audit:'IG akkaunt',
-    nav_pricing:'Narxlar',
-    nav_account:'Kirish',
-    nav_logout:'Chiqish',
-    nav_try:'Sinab ko\'ring',
-    hero_eyebrow:'AI video audit · bepul',
-    hero_h1_1:'Videongiz',
-    hero_h1_2:'ko\'rishlarni yo\'qotmoqda.',
-    hero_h1_3:'Nima uchunligini biling.',
-    hero_sub:'ViralClip joylashtirishdan oldin hook, temp, subtitr va thumbnailni baholaydi — xato tahrirda tuzatiladi, o\'lik postda emas.',
-    hero_cta:'Videoni tahlil qilish',
-    hero_secondary:'Qanday ishlaydi',
-    analyzer_kicker:'Tahlil',
-    analyzer_h2:'Klipni yuklang. Audit oling.',
-    analyzer_p:'Qisqa videolar (Reels / Shorts / TikTok). AI kadrlar, temp va nutqni tekshiradi.',
-    analyzer_nofile:'Fayl tanlanmagan',
-    analyze_btn:'Videoni tahlil qilish',
-    another_btn:'Yana bir klip tahlil qilish',
-    file_meta_default:'MP4 yoki MOV · 2 daqiqagacha',
-    auth_email:'Email',
-    auth_pass:'Parol',
-    auth_name:'Ism',
-    auth_or:'yoki', marquee_text:'Hook · Temp · Subtitr · Audio · CTA · Thumbnail · Hook · Temp · ', auth_login_btn:'Kirish',
-    auth_reg_btn:'Akkount yaratish',
-    auth_note:'Bepul beta. Hozircha to\'lov yo\'q.',
-    scores_kicker:'Nima baholanadi',
-    scores_h2:'Olti signal. Bitta haqiqat raqami.',
-    scores_p:'Har bir metrika montajda o\'zgartirish mumkin bo\'lgan narsaga bog\'langan.',
-    sc1_label:'Hook kuchi',
-    sc1_desc:'Birinchi soniya ikkinchisini oqlaydimi?',
-    sc2_label:'Temp',
-    sc2_desc:'Montaj qayerda cho\'ziladi va qayerda nafas olish kerak.',
-    sc3_label:'Subtitr vaqti',
-    sc3_desc:'Matn ekranda aynan gap tushganda chiqadi.',
-    sc4_label:'Audio',
-    sc4_desc:'Ovoz miksda ustun, iflos intro yo\'q.',
-    sc5_label:'CTA',
-    sc5_desc:'Obuna, izoh yoki havola — to\'g\'ri paytda so\'raladi.',
-    sc6_label:'Thumbnail',
-    sc6_desc:'Lentada barmoqni to\'xtatadigan kadr.',
-    demo_kicker:'Namuna audit',
-    demo_h2:'Kadrma-kadr tahlil qanday ko\'rinadi',
-    acc_kicker:'Bepul · beta',
-    acc_h2:'Instagram akkaunt auditi',
-    acc_p:'Bitta video emas — butun profil: bio, ustunlar, hooklar, setka, CTA. Hozircha bepul.',
-    acc_user:'Instagram username',
-    acc_niche:'Nisha',
-    acc_goal:'Maqsad',
-    acc_bio:'Bio (joriy matn)',
-    acc_stats:'Statistika (ixtiyoriy)',
-    acc_posts:'So\'nggi postlar / Reels',
-    acc_btn:'Akkaunt auditini ishga tushirish',
-    acc_hint:'Hozircha bepul. Video kadr tahlilini almashtirmaydi.',
-    acc_score_label:'Akkaunt bahosi',
-    acc_strengths:'Kuchli tomonlar',
-    acc_weak:'Zaif tomonlar',
-    acc_actions:'Ustuvor harakatlar',
-    acc_bio_new:'Bio varianti',
-    acc_pillars:'Kontent ustunlari',
-    acc_ideas:'Kontent g\'oyalari',
-    acc_week:'7 kunlik reja',
-    acc_live:'Ommaviy Instagram profilini tortish (Apify)',
-    acc_running:'Akkaunt tahlil qilinmoqda…',
-    join_h2:'Kutish ro\'yxatiga qo\'shiling',
-    join_p:'Yangilanishlar va ochilish haqida xabar beramiz.',
-    join_btn:'Qo\'shilish',
-    footer_tag:'ViralClip · bepul beta',
-    toast_audit_done:'✓ Audit tayyor',
-    result_of:'/ 100 jami',
-    cost_label:'Narx',
-    cost_value:'Bepul'
-  ,
-    demo1_meta:'0:00 · hook · muhim',
-    demo1_tag:'Kuchli lahzani 1-kadrga',
-    demo1_title:'Zaif ochilish kadri',
-    demo1_txt:'Birinchi soniya — statik o\'rta plan, ekranda va\'da yo\'q. Salomni olib tashlang, kuchli yuz/harakat va 0:00.5 da 3–5 so\'zlik matn qo\'ying.',
-    demo2_meta:'0:07 · pacing · muhim',
-    demo2_tag:'Har 2–3 soniyada o\'zgarish',
-    demo2_title:'O\'lik joy — kam harakat',
-    demo2_txt:'Bir rakurs ~4s reza va matn o\'zgarishisiz. Jump cut, engil punch-in yoki kalit so\'zga qisqa matn qo\'shing.',
-    demo3_meta:'0:12 · captions · o\'rta',
-    demo3_tag:'Safe-zone + qisqa qatorlar',
-    demo3_title:'Subtitr yuzni yopadi',
-    demo3_txt:'Uzun qator og\'izni yopadi va past (UI zona). 3–5 so\'z, yuqori kontrast, markaz/yuqori — butun paragraf emas.',
-    demo4_meta:'0:18 · cta · muhim',
-    demo4_tag:'CTA oxirgi 15%',
-    demo4_title:'Payoffdan keyin CTA yo\'q',
-    demo4_txt:'Rolik oxirgi maslahatda uziladi. Asosiy fikrdan keyin 1–2s: nutq + matn («saqlang» / «2-qism»).',
-    demo_cta:'Klipingizni tekshiring →',
-    demo_p:'O‘z klipingizni yuklagandan keyingi maslahatlar formati — taymkod bilan.',
-    dz_sub:'yoki bosing — MP4, MOV, 500MB gacha',
-    dz_title:'Videoni shu yerga tashlang',
-    foot_product:'Mahsulot',
-    foot_scoring:'Baholash',
-    foot_waitlist:'Ro\'yxat',
-    founder_attr:'— ViralClip asoschisi',
-    founder_quote:'«Men o\'n to\'rt yoshimdan boshqalarning kanallarini montaj qilaman. ViralClip — o\'shanda bo\'lishini xohlagan vosita: mualliflar uchun, komitet uchun emas.»',
-    ft_h:'Klipingizdagi asosiy kadrlar',
-    hero_cta1:'Bepul audit →',
-    hero_cta2:'Qanday ishlaydi',
-    how_h2:'Bitta yuklash — to\'liq tahlil, nashrdan oldin.',
-    how_kicker:'Qanday ishlaydi',
-    join_kicker:'Kutish ro\'yxati',
-    join_note:'har hafta ochiladi · istalgan vaqtda chiqish mumkin',
-    join_success:'✓ Ro\'yxatdasiz — tez orada emailni tekshiring.',
-    limit_note:'Hozircha bepul beta.',
-    pricing_h2:'Tangalar va tariflar',
-    pricing_kicker:'Narxlar',
-    pricing_p:'1 tahlil = 10 tanga. Yangi akkauntga 10 tanga. Sotib olish uchun login kerak.',
-    problem_h2:'Soatlab montaj. Uch soniyada hukm.',
-    problem_kicker:'Muammo',
-    problem_p1:'Ko\'p ijodkorlar muvaffaqiyatsizlikni faqat joylagandan keyin bilishadi.',
-    problem_p2:'ViralClip platforma tahlilini nashrdan OLDIN qiladi.',
-    reco_title:'Muhim muammolar va tuzatishlar',
-    scroll_cue:'PASTGA',
-    step1_p:'Xom montaj yoki final eksport — vertikal, istalgan platforma.',
-    step1_title:'Klipni yuklang',
-    step2_p:'Model hook, temp, subtitr, ovoz va CTA ni baholaydi.',
-    step2_title:'Audit ketmoqda',
-    step3_p:'Qayerda e\'tibor tushishini va nima kesish/siljitish kerakligini ko\'rsatadi.',
-    step3_title:'Belgilanganini tuzating',
-    strengths_title:'Nima allaqachon ishlaydi',
-    style_preview_title:'Ushbu klip uchun subtitr uslublari',
-    swap_btn:'Boshqasini tanlash',
-    three_sec_label:'tomoshabin sveyp qilish yoki qolishni hal qiladigan soniyalar'
+      uz: {
+  "prism_link": "Yorug‘lik bilan o‘ynang",
+  "prism_desc": "Shaklni aylantirish uchun uni suring. Yorug‘lik to‘lqinini yuborish uchun shakl yoki tugmani bosing.",
+  "prism_pulse": "Yorug‘lik to‘lqinini yuborish",
+  "nav_home": "Bosh sahifa",
+  "nav_analyze": "Video tahlili",
+  "nav_scripts": "Ssenariylar",
+  "nav_smm": "SMM studiyasi",
+  "nav_scoring": "Baholash",
+  "nav_try": "Bepul sinab ko‘ring",
+  "nav_account": "Kirish",
+  "nav_logout": "Chiqish",
+  "nav_account_audit": "Instagram tahlili",
+  "nav_pricing": "Tariflar",
+  "auth_email": "Elektron pochta",
+  "auth_pass": "Parol",
+  "auth_name": "Ism",
+  "auth_or": "yoki",
+  "auth_login_btn": "Kirish",
+  "auth_reg_btn": "Ro‘yxatdan o‘tish",
+  "auth_note": "Ro‘yxatdan o‘tganda 2 ta bepul video tahlili va 10 ta bonus tanga beriladi.",
+  "login_warn_title": "To‘liq tahlil uchun tizimga kiring",
+  "login_warn_body": "Tizimga kiring va 2 ta bepul video tahlilidan foydalaning. Maxsus vositalar tegishli tarifda mavjud.",
+  "login_warn_link": "Bepul hisob ochish",
+  "scripts_kicker": "Ssenariy ustaxonasi",
+  "scripts_h2": "G‘oyalar va suratga olishga tayyor ssenariylar",
+  "scripts_p": "G‘oyalar va tayyor ssenariylar: Pro yoki Studio · har bir so‘rov 10 tanga.",
+  "scripts_login_body": "Faol Pro yoki Studio obunasi bilan tizimga kiring.",
+  "scripts_topic": "Mavzu / vazifa",
+  "scripts_audience": "Auditoriya (ixtiyoriy)",
+  "scripts_goal": "Maqsad",
+  "scripts_format": "Format",
+  "scripts_duration": "Davomiyligi (soniya)",
+  "scripts_btn_ideas": "G‘oyalar yaratish · 10 tanga",
+  "scripts_btn_full": "To‘liq ssenariy · 10 tanga",
+  "hero_eyebrow": "Videoni e’lon qilishdan oldin tahlil qiling",
+  "hero_h1_1": "Videoni yuklang.",
+  "hero_h1_2": "Soniyama-soniya tavsiyalar oling.",
+  "hero_h1_3": "So‘ng e’lon qiling.",
+  "hero_sub": "ViralClip videoning sust boshlanishi, cho‘zilgan joylari va matn yetishmaydigan qismlarini aniq vaqt belgilari bilan ko‘rsatadi. Birinchi tahlil bepul. Karta kerak emas.",
+  "hero_cta1": "Bepul video tahlili →",
+  "hero_cta2": "Namunani ko‘rish",
+  "hero_cta": "Videoni tahlil qilish",
+  "hero_secondary": "Qanday ishlaydi",
+  "scroll_cue": "PASTGA",
+  "marquee_text": "<b>Boshlanish kuchi</b> — Montaj sur’ati — Subtitr vaqti — Ovoz ravshanligi — Harakatga chaqiriq — Muqova —",
+  "analyzer_kicker": "Video tahlili",
+  "analyzer_h2": "Reels videongizni yuklang. Aniq tavsiyalar oling.",
+  "analyzer_p": "Qaysi joyni qisqartirish, almashtirish yoki ekranga matn qo‘shish kerakligini bilib oling.",
+  "analyzer_nofile": "Fayl tanlanmagan",
+  "dz_title": "Videoni shu yerga tashlang",
+  "dz_sub": "yoki fayl tanlang — MP4, MOV, 500 MB gacha",
+  "swap_btn": "Boshqa video tanlash",
+  "cost_label": "Narxi",
+  "cost_value": "Bepul",
+  "file_meta_default": "MP4 yoki MOV · 1 daqiqagacha",
+  "analyze_btn": "Videoni tahlil qilish",
+  "need_coins_btn": "Videoni tahlil qilish",
+  "result_of": "/ 100 ball",
+  "another_btn": "Boshqa videoni tahlil qilish",
+  "problem_kicker": "Muammo",
+  "problem_h2": "Soatlab montaj qilasiz. Tomoshabin esa uch soniyada qaror qiladi.",
+  "problem_p1": "Ko‘pchilik ijodkorlar video samara bermaganini faqat e’lon qilgandan keyin biladi. Sust boshlanish, kech chiqqan subtitr yoki e’tiborni tortmaydigan muqova avvalroq tuzatilishi mumkin.",
+  "problem_p2": "ViralClip videoni e’lon qilishdan oldin kadrma-kadr, soniyama-soniya tahlil qiladi.",
+  "three_sec_label": "tomoshabin videoni davom ettirish yoki o‘tkazib yuborishga qaror qiladigan soniyalar",
+  "how_kicker": "Qanday ishlaydi",
+  "how_h2": "Bir marta yuklang — e’lon qilishdan oldin to‘liq tahlil oling.",
+  "step1_title": "Videoni yuklang",
+  "step1_p": "Dastlabki montaj yoki tayyor vertikal videoni yuklang.",
+  "step2_title": "Tahlilni oling",
+  "step2_p": "Sun’iy intellekt boshlanish, montaj sur’ati, subtitrlar, ovoz va harakatga chaqiriqni baholaydi.",
+  "step3_title": "Ko‘rsatilgan kamchiliklarni tuzating",
+  "step3_p": "Tahlil e’tibor susayadigan joylarni va kerakli montaj o‘zgarishlarini aniq ko‘rsatadi.",
+  "scores_kicker": "Nimalar baholanadi",
+  "scores_h2": "Olti mezon. Bitta umumiy baho.",
+  "scores_p": "Har bir mezon videodagi aniq vaqt va amaliy tahrirlash tavsiyasi bilan bog‘langan.",
+  "sc1_label": "Boshlanish kuchi",
+  "sc1_desc": "Birinchi soniya tomoshabinni ushlab qola oladimi?",
+  "sc2_label": "Montaj sur’ati",
+  "sc2_desc": "Qaysi sahna cho‘zilgan, qayerda esa tanaffus kerak?",
+  "sc3_label": "Subtitr vaqti",
+  "sc3_desc": "Matn aytilgan gap bilan bir vaqtda chiqadimi?",
+  "sc4_label": "Ovoz ravshanligi",
+  "sc4_desc": "Nutq aniq eshitiladimi, musiqa unga xalaqit bermaydimi?",
+  "sc5_label": "Harakatga chaqiriq",
+  "sc5_desc": "Obuna, izoh yoki havolaga o‘tish taklifi o‘z o‘rnidami?",
+  "sc6_label": "Muqova",
+  "sc6_desc": "Muqova tomoshabinning e’tiborini jalb qiladimi?",
+  "compare_kicker": "Bir video, ikki xil natija",
+  "compare_h2": "Uchta tuzatish nimani o‘zgartirganini ko‘ring.",
+  "after_tag": "ViralClipdan keyin",
+  "before_tag": "Oldin",
+  "views_lbl": "ko‘rishlar:",
+  "demo_kicker": "Tahlil namunasi",
+  "demo_h2": "Kadrma-kadr tahlil qanday ko‘rinadi?",
+  "demo_p": "Videongiz uchun xuddi shunday aniq vaqt belgilari va amaliy tavsiyalar olasiz.",
+  "demo1_meta": "0:00 · boshlanish · muhim",
+  "demo1_title": "Sust boshlanish",
+  "demo1_txt": "Birinchi soniyada harakatsiz kadr va aniq g‘oya yo‘q. Salomlashuvni qisqartiring, kuchli harakat yoki yuz ifodasidan boshlang va 0,5 soniyagacha 3–5 ta yirik so‘z chiqaring.",
+  "demo1_tag": "Asosiy natijani birinchi kadrda ko‘rsating",
+  "demo2_meta": "0:07 · montaj sur’ati · muhim",
+  "demo2_title": "Cho‘zilib ketgan sahna",
+  "demo2_txt": "Bir xil rakurs taxminan 4 soniya davom etadi. Kadrni almashtiring, biroz yaqinlashtiring yoki muhim so‘zga qisqa matn qo‘shing.",
+  "demo2_tag": "Har 2–3 soniyada yangilik",
+  "demo3_meta": "0:12 · subtitrlar · o‘rta",
+  "demo3_title": "Subtitrlar yuzni yopib qo‘ygan",
+  "demo3_txt": "Uzun matn og‘izni yopib, ekranning juda pastida turibdi. Matnni 3–5 so‘zli qismlarga bo‘ling, kontrastni oshiring va qulayroq joylashtiring.",
+  "demo3_tag": "Xavfsiz joylashuv va qisqa qatorlar",
+  "demo4_meta": "0:18 · chaqiriq · muhim",
+  "demo4_title": "Aniq harakatga chaqiriq yo‘q",
+  "demo4_txt": "Video so‘nggi maslahat bilan tugaydi. Asosiy fikrdan keyin 1–2 soniya davomida ovozli va yozma chaqiriq qo‘shing: «Saqlab qo‘ying» yoki «2-qism».",
+  "demo4_tag": "Chaqiriq videoning oxirgi 15 foizida",
+  "demo_cta": "Videongizni tahlil qiling →",
+  "founder_quote": "«Men o‘n to‘rt yoshimdan boshqalarning kanallari uchun video montaj qilaman. ViralClip — o‘sha paytda o‘zimga kerak bo‘lgan, montajchilar uchun yaratilgan vosita.»",
+  "founder_attr": "— Bobur · @viralclip_ru · ViralClip asoschisi",
+  "acc_kicker": "Maxsus vosita · Studio",
+  "acc_h2": "Instagram profilini tahlil qilish",
+  "acc_p": "Profil tavsifi, kontent yo‘nalishlari, tashqi ko‘rinishi va harakatga chaqiriqlarni tahlil qiling. Faqat Studio · 10 tanga.",
+  "acc_user": "Instagram foydalanuvchi nomi",
+  "acc_niche": "Faoliyat sohasi",
+  "acc_goal": "Maqsad",
+  "acc_bio": "Profilning joriy tavsifi (bio)",
+  "acc_stats": "Statistika (ixtiyoriy)",
+  "acc_posts": "So‘nggi postlar va Reels",
+  "acc_live": "Ochiq Instagram profilidan ma’lumot olish (Apify)",
+  "acc_btn": "Profilni tahlil qilish · 10 tanga",
+  "acc_hint": "Faqat Studio · har bir profil tahlili 10 tanga.",
+  "acc_score_label": "Profil bahosi",
+  "acc_strengths": "Kuchli tomonlar",
+  "acc_weak": "Kamchiliklar",
+  "acc_actions": "Birinchi navbatdagi vazifalar",
+  "acc_bio_new": "Yangi profil tavsifi",
+  "acc_pillars": "Kontent yo‘nalishlari",
+  "acc_ideas": "Kontent g‘oyalari",
+  "acc_week": "7 kunlik reja",
+  "acc_running": "Profil tahlil qilinmoqda…",
+  "acc_err": "Profilni tahlil qilib bo‘lmadi",
+  "pricing_kicker": "Obunalar",
+  "pricing_h2": "O‘zingizga mos tarifni tanlang",
+  "pricing_p": "Har oylik obunaga tangalar kiradi. Tangalar alohida sotilmaydi.",
+  "sub1_name": "Bepul",
+  "per_mo": "/ oy",
+  "sub1_f1": "Boshlang‘ich tangalar",
+  "sub1_f2": "Obuna orqali davom eting",
+  "sub1_f3": "Standart tezlik",
+  "current_plan": "Joriy tarif",
+  "most_popular": "Ommabop",
+  "sub2_name": "Pro",
+  "unlimited_audits": "Tarifdagi tahlillar",
+  "full_history": "To‘liq tarix",
+  "sub2_btn": "Pro tarifini tanlash",
+  "sub3_name": "Studio",
+  "team_seats": "Jamoa",
+  "api_access": "API orqali kirish",
+  "sub3_btn": "Studio tarifini tanlash",
+  "join_kicker": "Yangiliklardan xabardor bo‘ling",
+  "join_h2": "Yangiliklar ro‘yxatiga qo‘shiling",
+  "join_p": "Bepul video tahlilidan boshlang. Ko‘proq vosita kerak bo‘lsa, obuna tanlang.",
+  "join_email_ph": "siz@misol.uz",
+  "join_btn": "Qo‘shilish",
+  "join_note": "Istalgan vaqtda ro‘yxatdan chiqishingiz mumkin",
+  "join_success": "✓ Ro‘yxatga qo‘shildingiz.",
+  "foot_product": "Mahsulot",
+  "foot_scoring": "Baholash",
+  "foot_waitlist": "Yangiliklar",
+  "footer_tag": "ViralClip · videoni e’lon qilishdan oldin tahlil qiling",
+  "paywall_title": "Tarifni tanlang",
+  "paywall_sub": "Obunadagi tangalardan foydalaning",
+  "toast_choose_video": "Iltimos, video faylni tanlang",
+  "toast_audit_done": "✓ Tahlil tayyor",
+  "toast_audit_done_coins": "✓ Tahlil tayyor",
+  "toast_sub_done": "✓ Obuna faollashtirildi",
+  "sub_confirm_title": "Obunani tasdiqlash",
+  "sub_confirm_sub": "Obuna shartlarini to‘lov oynasida tekshiring.",
+  "limit_note": "1 daqiqagacha video · Kadrlar, harakat, montaj, ovoz va nutq tahlili",
+  "toast_too_long": "Video 1 daqiqadan uzun. Uni qisqartirib, yana yuklang.",
+  "file_warn_too_long": "Juda uzun — ko‘pi bilan 1 daqiqa",
+  "reco_title": "Muhim kamchiliklar va tuzatishlar",
+  "strengths_title": "Videoning kuchli tomonlari",
+  "style_preview_title": "Videongizga mos subtitr uslublari",
+  "ft_h": "Videoning asosiy kadrlari",
+  "iss_bad": "Tuzatish kerak",
+  "iss_good": "Yaxshi ishlayapti",
+  "fix_l": "Nima qilish kerak",
+  "strength_hook": "Boshlanish ta’sirli — birinchi soniyadayoq harakat va aniq mavzu bor.",
+  "strength_pacing": "Kadrlar almashinuvi yaxshi sur’atda.",
+  "strength_captions": "Subtitrlar aytilgan gapga mos vaqtda chiqadi.",
+  "strength_audio": "Nutq ravshan, fon musiqasi xalaqit bermaydi.",
+  "strength_cta": "Chaqiriq asosiy fikrdan keyin keladi.",
+  "strength_thumb": "Muqovada aniq ifoda va kuchli kontrast bor."
+,
+  "steps": ["Kadrlar olinmoqda…","Harakat va montaj tahlili…","Ovoz tahlili…","Nutq aniqlanmoqda…","Mezonlar bo‘yicha baholash…"],
+  "reach_template": function(a,b){ return "Taxminiy yaxshilanish: <b>+"+a+"%</b> dan <b>+"+b+"%</b> gacha; ko‘rishlar kafolatlanmaydi."; }
 }
   };
 
+  Object.assign(I18N.en,{"regName_ph": "Name", "analyzeNiche_ph": "Niche (optional)", "accNiche_ph": "Fitness / IELTS / café", "accGoal_ph": "Followers / leads / sales", "accBio_ph": "Your current Instagram bio", "accStats_ph": "12k followers · 3k average views", "accPosts_ph": "1) Reel topic and notes\n2) Post link", "scriptTopic_ph": "5 ideas for IELTS courses in Tashkent", "scriptAudience_ph": "Students aged 16–25", "scriptGoal_ph": "Followers / leads / humor", "extra_0": "Goal: views", "extra_1": "Goal: leads", "extra_2": "Goal: followers", "extra_3": "Goal: sales", "extra_4": "Goal: educate", "extra_5": "Number of ideas (if not specified)", "extra_6": "Auto", "extra_7": "Meme", "extra_8": "Sketch", "extra_9": "Talking head", "extra_10": "Cinematic", "extra_11": "UGC / product", "extra_12": "Tutorial", "extra_13": "Story", "extra_14": "Up to 15 sec", "extra_15": "Hook: “Editors after client revisions”", "extra_16": "Mini scene", "extra_17": "Two states: before / after", "extra_18": "Claim → example → mistake → conclusion", "extra_19": "Atmosphere", "extra_20": "Frame + on-screen text, minimal speech", "extra_21": "Hook", "extra_22": "Ready-to-use lines", "extra_23": "Pain · result · number · restriction", "extra_24": "Filming", "extra_25": "What to film", "extra_26": "1 location · 1 actor · simple props", "extra_27": "Idea", "extra_28": "More than a generic post", "extra_29": "A concrete mechanic: twist, list, debate", "extra_30": "Scene", "extra_31": "0–3 / 3–10 / ending", "extra_32": "What to say and show by second", "extra_33": "One step", "extra_34": "Comment keyword · save · DM", "extra_35": "Admin dashboard", "extra_36": "Registered users and manual support adjustments.", "extra_37": "User email", "extra_38": "Coins (+ or −)", "extra_39": "Adjust coins", "extra_40": "Refresh", "extra_42": "Markers", "fmt_meme": "Meme", "fmt_sketch": "Sketch", "fmt_talking_head": "Talking head", "fmt_cinematic": "Cinematic", "fmt_ugc": "UGC / product", "fmt_tutorial": "Tutorial", "fmt_story": "Story", "nav_pricing": "Pricing"});
+  Object.assign(I18N.ru,{"regName_ph": "Имя", "analyzeNiche_ph": "Ниша (необяз.)", "accNiche_ph": "Фитнес / IELTS / кофейня", "accGoal_ph": "Подписчики / заявки / продажи", "accBio_ph": "Текущее описание профиля", "accStats_ph": "12 тыс. подписчиков · 3 тыс. просмотров", "accPosts_ph": "1) Тема и описание Reels\n2) Ссылка на пост", "scriptTopic_ph": "5 идей для курсов IELTS в Ташкенте", "scriptAudience_ph": "Студенты 16–25", "scriptGoal_ph": "Подписки / заявки / юмор", "extra_0": "Цель: просмотры", "extra_1": "Цель: заявки", "extra_2": "Цель: подписчики", "extra_3": "Цель: продажи", "extra_4": "Цель: обучить", "extra_5": "Число идей (если не указано в теме)", "extra_6": "Авто", "extra_7": "Мем", "extra_8": "Скетч", "extra_9": "Говорящая голова", "extra_10": "Кинематографичный", "extra_11": "UGC / продукт", "extra_12": "Инструкция", "extra_13": "История", "extra_14": "До 15 сек", "extra_15": "Хук: «Монтажёры после правок клиента:»", "extra_16": "Мини-сцена", "extra_17": "Два состояния: до / после одного действия", "extra_18": "Тезис → пример → ошибка → вывод", "extra_19": "Атмосфера", "extra_20": "Кадр + текст на экране, минимум болтовни", "extra_21": "Хук", "extra_22": "Готовые фразы", "extra_23": "Боль · результат · число · запрет", "extra_24": "Съёмка", "extra_25": "Что в кадре", "extra_26": "1 локация · 1 актёр · без лишнего реквизита", "extra_27": "Идея", "extra_28": "Не «полезный пост»", "extra_29": "Конкретная механика: твист, список, спор", "extra_30": "Сцена", "extra_31": "0–3 / 3–10 / финал", "extra_32": "Что сказать и что показать по секундам", "extra_33": "Один шаг", "extra_34": "Коммент-код · сохранение · директ", "extra_35": "Панель админа", "extra_36": "Пользователи и ручные корректировки баланса.", "extra_37": "Email пользователя", "extra_38": "Монеты (+ или −)", "extra_39": "Выдать монеты", "extra_40": "Обновить", "extra_42": "Маркеры", "fmt_meme": "Мем", "fmt_sketch": "Скетч", "fmt_talking_head": "Говорящая голова", "fmt_cinematic": "Кинематографичный", "fmt_ugc": "UGC / продукт", "fmt_tutorial": "Инструкция", "fmt_story": "История", "nav_pricing": "Тарифы"});
+  Object.assign(I18N.uz,{"regName_ph": "Ism", "analyzeNiche_ph": "Soha (ixtiyoriy)", "accNiche_ph": "Fitnes / IELTS / qahvaxona", "accGoal_ph": "Obunachilar / murojaatlar / sotuvlar", "accBio_ph": "Instagram profilingizning joriy tavsifi", "accStats_ph": "12 ming obunachi · o‘rtacha 3 ming ko‘rish", "accPosts_ph": "1) Reels mavzusi va izoh\n2) Post havolasi", "scriptTopic_ph": "Toshkentdagi IELTS kurslari uchun 5 ta g‘oya", "scriptAudience_ph": "16–25 yoshdagi talabalar", "scriptGoal_ph": "Obunachilar / murojaatlar / hazil", "extra_0": "Maqsad: ko‘rishlar", "extra_1": "Maqsad: murojaatlar", "extra_2": "Maqsad: obunachilar", "extra_3": "Maqsad: sotuvlar", "extra_4": "Maqsad: o‘rgatish", "extra_5": "G‘oyalar soni (mavzuda ko‘rsatilmagan bo‘lsa)", "extra_6": "Avtomatik", "extra_7": "Mem", "extra_8": "Sahna ko‘rinishi", "extra_9": "Kameraga gapirish", "extra_10": "Kinematografik", "extra_11": "UGC / mahsulot", "extra_12": "Qo‘llanma", "extra_13": "Hikoya", "extra_14": "15 soniyagacha", "extra_15": "Boshlanish: «Mijoz tuzatishlaridan keyingi montajchilar»", "extra_16": "Qisqa sahna", "extra_17": "Ikki holat: oldin / keyin", "extra_18": "Fikr → misol → xato → xulosa", "extra_19": "Muhit", "extra_20": "Kadr va ekrandagi matn, kamroq nutq", "extra_21": "Boshlanish", "extra_22": "Tayyor iboralar", "extra_23": "Muammo · natija · raqam · taqiq", "extra_24": "Suratga olish", "extra_25": "Kadrda nima bo‘ladi", "extra_26": "1 joy · 1 aktyor · ortiqcha jihozlarsiz", "extra_27": "G‘oya", "extra_28": "Oddiy foydali postdan ko‘proq", "extra_29": "Aniq usul: burilish, ro‘yxat, bahs", "extra_30": "Sahna", "extra_31": "0–3 / 3–10 / yakun", "extra_32": "Har bir soniyada nima deyish va ko‘rsatish", "extra_33": "Bitta qadam", "extra_34": "Izohdagi kalit so‘z · saqlash · xabar", "extra_35": "Boshqaruv paneli", "extra_36": "Ro‘yxatdan o‘tganlar va balansni qo‘lda tuzatish.", "extra_37": "Foydalanuvchi pochtasi", "extra_38": "Tangalar (+ yoki −)", "extra_39": "Balansni o‘zgartirish", "extra_40": "Yangilash", "extra_42": "Vaqt belgilari", "fmt_meme": "Mem", "fmt_sketch": "Qisqa sahna", "fmt_talking_head": "Kameraga gapirish", "fmt_cinematic": "Kinematografik", "fmt_ugc": "UGC / mahsulot", "fmt_tutorial": "Qo‘llanma", "fmt_story": "Hikoya", "nav_pricing": "Tariflar"});
+  I18N.uz.strengths_h="Kuchli tomonlar";I18N.en.payment_pending="Payments are not configured yet.";I18N.ru.payment_pending="Оплата пока не настроена.";I18N.uz.payment_pending="To‘lov tizimi hali sozlanmagan.";
+  Object.assign(I18N.en,{"rail_0": "Opening strength", "rail_1": "First 1–3 seconds: is there a reason to stay?", "rail_2": "Video pacing", "rail_3": "Cuts, pauses and static visuals", "rail_4": "Caption timing", "rail_5": "Text in sync with speech, face stays clear", "rail_6": "Sound clarity", "rail_7": "Voice versus music, noise and quiet sections", "rail_8": "CTA placement", "rail_9": "Ask for action at the right moment", "rail_10": "Cover click-through rate", "rail_11": "Does the still convey the topic without sound?", "rail_12": "Audit preview", "rail_13": "Timestamp · issue · fix", "rail_14": "0:02 — weak opening → “STOP” text + gesture", "rail_15": "CapCut steps", "rail_16": "Text → style → outline · transition at 0:07", "rail_17": "Overall", "rail_18": "One 0–100 score", "rail_19": "Opening · pacing · captions · audio · CTA", "rail_20": "Positioning", "rail_21": "Who you are, who you serve and what you offer", "rail_22": "Pillars", "rail_23": "Content pillars", "rail_24": "3–5 recurring themes instead of random Reels", "rail_25": "Hooks", "rail_26": "Opening patterns", "rail_27": "Pain / result / curiosity — which do you use?", "rail_28": "Grid", "rail_29": "Visual rhythm", "rail_30": "Covers, faces and text — is the profile clear?", "rail_31": "Path to action", "rail_32": "DM, WhatsApp, website — one clear step", "rail_33": "Insight", "rail_34": "Example finding", "rail_35": "“Strong hooks, but weak CTA — lost leads”", "rail_36": "Profile", "rail_37": "Niche → offer", "rail_38": "Does the bio match the last 9 Reels?", "rail_39": "Retention", "rail_40": "Typical drop-off: 0:02 / middle / end", "rail_41": "Growth", "rail_42": "Fix priorities", "rail_43": "Top 3 actions for 7 days", "rail_44": "Name", "rail_45": "Coins", "rail_46": "Plan", "rail_47": "Sign-in", "rail_48": "Last login", "rail_49": "Loading…"});
+  Object.assign(I18N.ru,{"rail_0": "Сила хука", "rail_1": "Первые 1–3 сек: есть ли причина не свайпнуть", "rail_2": "Темп ролика", "rail_3": "Склейки, паузы, «визуальный простой»", "rail_4": "Тайминг субтитров", "rail_5": "Текст в ритм речи, не перекрывает лицо", "rail_6": "Чистота звука", "rail_7": "Голос vs музыка, шумы, провалы громкости", "rail_8": "Место CTA", "rail_9": "Когда просить действие — не в мёртвой зоне", "rail_10": "CTR обложки", "rail_11": "Кадр-стоп: читается ли тема без звука", "rail_12": "Превью аудита", "rail_13": "Таймкод · проблема · фикс", "rail_14": "0:02 — слабый хук → текст «СТОП» + жест в камеру", "rail_15": "CapCut-путь", "rail_16": "Текст → стиль → контур · WHOOSH на склейке 0:07", "rail_17": "Итог", "rail_18": "Одна шкала 0–100", "rail_19": "Хук · темп · субтитры · звук · CTA — без воды", "rail_20": "Позиционирование", "rail_21": "Кто ты, для кого, какой оффер за 1 экран", "rail_22": "Столпы", "rail_23": "Контент-рубрики", "rail_24": "3–5 повторяемых тем, а не хаос рилсов", "rail_25": "Хуки", "rail_26": "Паттерн первых секунд", "rail_27": "Боль / результат / интрига — что у вас чаще", "rail_28": "Сетка", "rail_29": "Визуальный ритм", "rail_30": "Обложки, лица, текст — читается ли профиль", "rail_31": "Путь к действию", "rail_32": "Direct, WhatsApp, сайт — один ясный шаг", "rail_33": "Инсайт", "rail_34": "Пример вывода", "rail_35": "«Хуки сильные, но CTA на 4/10 — лиды теряются»", "rail_36": "Профиль", "rail_37": "Ниша → оффер", "rail_38": "Совпадает ли bio с последними 9 рилсами", "rail_39": "Удержание", "rail_40": "Где типичный спад: 0:02 / середина / финал", "rail_41": "Рост", "rail_42": "Приоритет правок", "rail_43": "Топ-3 действия на 7 дней, не список из 30", "rail_44": "Имя", "rail_45": "Монеты", "rail_46": "План", "rail_47": "Вход", "rail_48": "Последний логин", "rail_49": "Загрузка…"});
+  Object.assign(I18N.uz,{"rail_0": "Boshlanish kuchi", "rail_1": "Birinchi 1–3 soniyada tomoshabinni ushlab qolish", "rail_2": "Video sur’ati", "rail_3": "Kadr almashinuvi, pauzalar va harakatsiz sahnalar", "rail_4": "Subtitr vaqti", "rail_5": "Matn nutqqa mos va yuzni yopmaydi", "rail_6": "Ovoz ravshanligi", "rail_7": "Nutq, musiqa, shovqin va past ovoz", "rail_8": "Chaqiriq joylashuvi", "rail_9": "Harakatga o‘z vaqtida chaqirish", "rail_10": "Muqova samaradorligi", "rail_11": "Ovozsiz kadr mavzuni yetkaza oladimi?", "rail_12": "Tahlil namunasi", "rail_13": "Vaqt belgisi · muammo · yechim", "rail_14": "0:02 — sust boshlanish → «TO‘XTANG» matni va imo-ishora", "rail_15": "CapCut qadamlari", "rail_16": "Matn → uslub → kontur · 0:07 da o‘tish", "rail_17": "Umumiy natija", "rail_18": "0–100 oralig‘idagi baho", "rail_19": "Boshlanish · sur’at · subtitr · ovoz · chaqiriq", "rail_20": "Pozitsiyalash", "rail_21": "Kimligingiz, auditoriyangiz va taklifingiz", "rail_22": "Yo‘nalishlar", "rail_23": "Kontent yo‘nalishlari", "rail_24": "Tasodifiy Reels o‘rniga 3–5 doimiy mavzu", "rail_25": "Boshlanishlar", "rail_26": "Birinchi soniyalar uslubi", "rail_27": "Muammo / natija / qiziqish — qaysi biri ko‘p ishlatiladi?", "rail_28": "Profil to‘ri", "rail_29": "Vizual uyg‘unlik", "rail_30": "Muqovalar, yuzlar va matn — profil tushunarlimi?", "rail_31": "Harakatga yo‘l", "rail_32": "Direct, WhatsApp, sayt — bitta aniq qadam", "rail_33": "Xulosa", "rail_34": "Xulosa namunasi", "rail_35": "«Boshlanish kuchli, lekin chaqiriq sust — murojaatlar kamayadi»", "rail_36": "Profil", "rail_37": "Soha → taklif", "rail_38": "Profil tavsifi oxirgi 9 ta Reelsga mosmi?", "rail_39": "E’tiborni ushlab qolish", "rail_40": "Odatdagi pasayish: 0:02 / o‘rta / yakun", "rail_41": "O‘sish", "rail_42": "Tuzatishlar ustuvorligi", "rail_43": "7 kun uchun eng muhim 3 qadam", "rail_44": "Ism", "rail_45": "Tangalar", "rail_46": "Tarif", "rail_47": "Kirish", "rail_48": "So‘nggi kirish", "rail_49": "Yuklanmoqda…"});
   /* Dynamic recommendation pools (EN + RU) — chosen by seed */
   var RECO_POOL = {
     en: {
@@ -2503,6 +2575,7 @@
     if(typeof syncLangButtons === 'function') syncLangButtons();
     document.documentElement.setAttribute('data-lang', lang);
     if(typeof updateAnalyzeBtn === 'function') updateAnalyzeBtn();
+    if(typeof syncLoginWarnings==='function' && typeof getUser==='function' && typeof AUTH_USER_KEY!=='undefined') syncLoginWarnings();
     if(typeof appState !== 'undefined' && appState && !appState.currentFile){
       var fileMeta = document.getElementById('fileMeta');
       var analyzerFileLabel = document.getElementById('analyzerFileLabel');
@@ -2605,7 +2678,7 @@
           body: JSON.stringify({ email: email })
         });
         var js = await res.json().catch(function(){ return {}; });
-        if(!res.ok) throw new Error(js.error_ru || js.error || ('Waitlist error ' + res.status + ' — is npm start running?'));
+        if(!res.ok) throw new Error(localizedError(js) || ('Waitlist error ' + res.status + ' — is npm start running?'));
         form.style.display = 'none';
         var sm = document.getElementById('successMsg');
         if(sm) sm.style.display = 'block';
@@ -2645,7 +2718,7 @@
   try {
     var qPaid = new URLSearchParams(location.search);
     if (qPaid.get('paid') === '1') {
-      showToast(LANG==='ru' ? 'Проверяем статус подписки…' : 'Checking subscription status…');
+      showToast(t3('Checking subscription status…','Проверяем статус подписки…',"Obuna holati tekshirilmoqda…"));
       history.replaceState({}, '', location.pathname + location.hash);
       setTimeout(function(){ try { refreshAuthUI(); } catch(e){} }, 800);
     }
@@ -2701,7 +2774,7 @@
         return;
       }
       var m = getAuthModal();
-      if(!m){ showToast(LANG==='ru' ? 'Окно входа не найдено' : 'Login modal missing'); return; }
+      if(!m){ showToast(t3('Login modal missing','Окно входа не найдено',"Kirish oynasi ochilmadi")); return; }
       // re-bind close each open
       m.querySelectorAll('[data-close]').forEach(function(btn){
         btn.onclick = function(){ closeModal(m); };
@@ -2756,7 +2829,7 @@
           })
         });
         var js = await res.json().catch(function(){ return {}; });
-        if(!res.ok) throw new Error(js.error_ru || js.error || 'Login failed');
+        if(!res.ok) throw new Error(localizedError(js) || 'Login failed');
         setAuth(js.token, js.user);
         closeModal(getAuthModal());
         showToast(t3('Logged in','Вход выполнен','Kirish bajarildi'));
@@ -2780,7 +2853,7 @@
           })
         });
         var js = await res.json().catch(function(){ return {}; });
-        if(!res.ok) throw new Error(js.error_ru || js.error || 'Register failed');
+        if(!res.ok) throw new Error(localizedError(js) || 'Register failed');
         setAuth(js.token, js.user);
         closeModal(getAuthModal());
         showToast(t3('Account created','Аккаунт создан','Akkount yaratildi'));
@@ -2799,19 +2872,17 @@
     var hint = document.getElementById('googleAuthHint');
     if(slot){
       slot.innerHTML = '<button type="button" id="googleFallbackBtn" style="width:100%;max-width:280px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#fff;color:#111;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">'+
-        '<span style="font-size:16px;">G</span><span>'+(LANG==='ru'?'Войти через Google':'Continue with Google')+'</span></button>';
+        '<span style="font-size:16px;">G</span><span>'+(t3('Continue with Google','Войти через Google',"Google orqali kirish"))+'</span></button>';
       var fb = document.getElementById('googleFallbackBtn');
       if(fb){
         fb.onclick = function(){
-          if(GOOGLE_CLIENT_ID){ renderGoogleButton(); showToast(LANG==='ru'?'Загрузка Google…':'Loading Google…'); }
-          else showToast(LANG==='ru'?'Google не настроен: добавь GOOGLE_CLIENT_ID в Render':'Google not configured: set GOOGLE_CLIENT_ID on Render');
+          if(GOOGLE_CLIENT_ID){ renderGoogleButton(); showToast(t3('Loading Google…','Загрузка Google…',"Google yuklanmoqda…")); }
+          else showToast(t3('Google not configured: set GOOGLE_CLIENT_ID on Render','Google не настроен: добавь GOOGLE_CLIENT_ID в Render',"Google orqali kirish hali sozlanmagan"));
         };
       }
     }
     if(hint){
-      hint.textContent = msg || (LANG==='ru'
-        ? 'Если кнопки Google нет — в Render нужен GOOGLE_CLIENT_ID'
-        : 'If Google button is missing — set GOOGLE_CLIENT_ID on Render');
+      hint.textContent = msg || (t3('If Google button is missing — set GOOGLE_CLIENT_ID on Render','Если кнопки Google нет — в Render нужен GOOGLE_CLIENT_ID',"Google orqali kirish mavjud emas. Keyinroq urinib ko‘ring."));
     }
   }
   async function loadAuthConfig(){
@@ -2821,16 +2892,14 @@
       GOOGLE_CLIENT_ID = js.googleClientId || null;
       var hint = document.getElementById('googleAuthHint');
       if(!GOOGLE_CLIENT_ID){
-        showGoogleFallback(LANG==='ru'
-          ? 'На сервере нет GOOGLE_CLIENT_ID — Google-вход выключен'
-          : 'GOOGLE_CLIENT_ID missing on server — Google login off');
+        showGoogleFallback(t3('GOOGLE_CLIENT_ID missing on server — Google login off','На сервере нет GOOGLE_CLIENT_ID — Google-вход выключен',"Google orqali kirish hali sozlanmagan"));
         return;
       }
       if(hint) hint.textContent = '';
       _googleRenderTries = 0;
       renderGoogleButton();
     } catch(e){
-      showGoogleFallback(LANG==='ru'?'Не удалось загрузить настройки Google':'Failed to load Google config');
+      showGoogleFallback(t3('Failed to load Google config','Не удалось загрузить настройки Google',"Google sozlamalarini yuklab bo‘lmadi"));
     }
   }
   function renderGoogleButton(){
@@ -2843,7 +2912,7 @@
     if(typeof google === 'undefined' || !google.accounts || !google.accounts.id){
       _googleRenderTries += 1;
       if(_googleRenderTries < 20) setTimeout(renderGoogleButton, 400);
-      else showGoogleFallback(LANG==='ru'?'Скрипт Google не загрузился. Проверьте блокировщик рекламы.':'Google script blocked. Check adblocker.');
+      else showGoogleFallback(t3('Google script blocked. Check adblocker.','Скрипт Google не загрузился. Проверьте блокировщик рекламы.',"Google yuklanmadi. Reklama bloklagichini tekshiring."));
       return;
     }
     try {
@@ -2860,7 +2929,7 @@
         width: 280
       });
     } catch(e){
-      showGoogleFallback(LANG==='ru'?'Ошибка кнопки Google':'Google button error');
+      showGoogleFallback(t3('Google button error','Ошибка кнопки Google',"Google orqali kirishda xato"));
     }
   }
   async function onGoogleCredential(resp){
@@ -2871,7 +2940,7 @@
         body: JSON.stringify({ credential: resp.credential })
       });
       var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(js.error_ru || js.error || 'Google login failed');
+      if(!res.ok) throw new Error(localizedError(js) || 'Google login failed');
       setAuth(js.token, js.user);
       closeModal(getAuthModal());
       showToast(t3('Signed in','Вход выполнен','Kirish OK'));
@@ -2887,7 +2956,7 @@
     try {
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/admin/users', { headers: authHeaders() });
       var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(js.error_ru || js.error || 'Admin load failed');
+      if(!res.ok) throw new Error(localizedError(js) || 'Admin load failed');
       var rows = (js.users || []).map(function(u){
         return '<tr style="border-bottom:1px solid var(--line);">'
           + '<td style="padding:10px 12px;">'+String(u.email).replace(/</g,'&lt;')+(u.isAdmin?' <b>· admin</b>':'')+'</td>'
@@ -2900,7 +2969,7 @@
           + '</tr>';
       }).join('');
       body.innerHTML = rows || '<tr><td colspan="7" style="padding:16px;color:var(--muted);">Пока нет пользователей</td></tr>';
-      if(meta) meta.textContent = 'Всего аккаунтов: ' + (js.total || 0);
+      if(meta) meta.textContent = t3('Total accounts: ','Всего аккаунтов: ','Jami hisoblar: ') + (js.total || 0);
       body.querySelectorAll('.admin-quick').forEach(function(btn){
         btn.addEventListener('click', function(){
           var em = btn.getAttribute('data-email');
@@ -2921,7 +2990,7 @@
         body: JSON.stringify({ email: email, coins: coins })
       });
       var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(js.error_ru || js.error || 'Grant failed');
+      if(!res.ok) throw new Error(localizedError(js) || 'Grant failed');
       showToast(js.message || 'OK');
       loadAdminUsers();
     } catch(err){
@@ -3461,21 +3530,21 @@
     var lang = (LANG === 'en') ? 'en' : (LANG === 'uz' ? 'uz' : 'ru');
 
     // 1) Backend OpenAI Whisper with forced language
-    setAProg(66, LANG==='ru' ? 'Отправляем аудио на сервер (рус.)…' : 'Sending audio to server…');
+    setAProg(66, t3('Sending audio to server…','Отправляем аудио на сервер (рус.)…',"Ovoz serverga yuborilmoqda…"));
     var health = await serverHealth();
     if(health && health.whisper === 'openai'){
       try {
-        setAProg(72, LANG==='ru' ? 'Сервер: OpenAI Whisper (ru)…' : 'Server: OpenAI Whisper…');
+        setAProg(72, t3('Server: OpenAI Whisper…','Сервер: OpenAI Whisper…',"Whisper orqali nutq aniqlanmoqda…"));
         var serverTr = await transcribeViaServer(audio, lang);
         if(serverTr.text || (serverTr.segments && serverTr.segments.length)) return serverTr;
       } catch(err){
         console.warn('Server STT failed, browser fallback', err);
-        setAProg(74, LANG==='ru' ? 'Сервер недоступен, локальный Whisper…' : 'Server failed, local Whisper…');
+        setAProg(74, t3('Server failed, local Whisper…','Сервер недоступен, локальный Whisper…',"Server ishlamadi, mahalliy Whisper ishga tushmoqda…"));
       }
     }
 
     // 2) In-browser Whisper — force russian when not English UI
-    setAProg(68, LANG==='ru' ? 'Whisper в браузере (русский)…' : 'In-browser Whisper…');
+    setAProg(68, t3('In-browser Whisper…','Whisper в браузере (русский)…',"Brauzerda nutq aniqlanmoqda…"));
     try {
       var mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
       mod.env.allowLocalModels = false;
@@ -3483,7 +3552,7 @@
       if(!whisperPipe){
         whisperPipe = await mod.pipeline('automatic-speech-recognition', 'Xenova/whisper-base', {
           progress_callback: function(p){
-            if(p && p.progress) setAProg(68 + p.progress*0.1, (LANG==='ru'?'Модель ':'Model ') + Math.round(p.progress*100) + '%');
+            if(p && p.progress) setAProg(68 + p.progress*0.1, (t3('Model ','Модель ',"Model ")) + Math.round(p.progress*100) + '%');
           }
         });
       }
@@ -3492,7 +3561,7 @@
         chunk_length_s: 15,
         stride_length_s: 2,
         task: 'transcribe',
-        language: lang === 'en' ? 'english' : 'russian'
+        language: lang === 'en' ? 'english' : lang === 'uz' ? 'uzbek' : 'russian'
       };
       var result = await whisperPipe(audio.pcm, opts);
       var segs = [];
@@ -3533,8 +3602,9 @@
   function detectCTA(transcript){
     var text = (transcript.text || '').toLowerCase();
     var en = /\b(follow|subscribe|like|comment|link in bio|swipe|share|save this|comment below|hit follow)\b/;
+    var uz = /(?:obuna|saqlang|izoh|havola|yozing|ulashing|layk|saqlab)/i;
     var ru = /(подпиш|лайк|коммент|ссылк|в описании|сохрани|напиши в|подписыва|жми)/;
-    var has = en.test(text) || ru.test(text);
+    var has = en.test(text) || ru.test(text) || uz.test(text);
     var late = false;
     if(transcript.segments && transcript.segments.length){
       var dur = appState.duration || 0;
@@ -3720,7 +3790,7 @@
 
   async function fetchAiAdvice(scores, motion, audio, transcript, frames){
     var list = (frames || []).filter(function(f){ return f && f.url; });
-    if(!list.length) throw new Error(LANG==='ru' ? 'Нет кадров для AI' : 'No frames for AI');
+    if(!list.length) throw new Error(t3('No frames for AI','Нет кадров для AI',"Tahlil uchun kadrlar topilmadi"));
     var trCheck = (transcript && transcript.text) ? String(transcript.text).trim() : '';
     var segsCheck = (transcript && transcript.segments) || [];
     if((!trCheck || trCheck.length < 8) && (!segsCheck || !segsCheck.length)){
@@ -3790,13 +3860,13 @@
       res = res2;
     }
     if(!res.ok){
-      if(res.status === 401) throw new Error(LANG==='ru' ? 'Сессия истекла — войдите снова (аккаунт не должен слетать после анализа; обновите страницу и войдите ещё раз)' : 'Session expired — log in again');
-      if(res.status === 402) throw new Error(js.error_ru || js.error || (LANG==='ru'?'Недостаточно монет — раздел Pricing':'Not enough coins — see Pricing'));
-      if(res.status === 429) throw new Error((js.error_ru || js.error || 'Слишком много запросов') + (js.retryAfterSec ? (' Подождите ~' + js.retryAfterSec + 'с.') : ''));
+      if(res.status === 401) throw new Error(t3('Session expired — log in again','Сессия истекла — войдите снова (аккаунт не должен слетать после анализа; обновите страницу и войдите ещё раз)',"Seans tugagan. Qayta kiring."));
+      if(res.status === 402) throw new Error(localizedError(js) || (t3('Not enough coins — see Pricing','Недостаточно монет — раздел Pricing',"Tangalar yetarli emas — tariflarni ko‘ring")));
+      if(res.status === 429) throw new Error((localizedError(js) || 'Слишком много запросов') + (js.retryAfterSec ? (' Подождите ~' + js.retryAfterSec + 'с.') : ''));
       if(js.error === 'no_transcript' || js.error === 'no_frames' || js.error === 'no_duration'){
-        throw new Error(js.error_ru || js.message || js.error);
+        throw new Error(localizedError(js));
       }
-      throw new Error(js.error_ru || js.error || ('Advice API ' + res.status));
+      throw new Error(localizedError(js) || ('Advice API ' + res.status));
     }
     if(typeof js.coinsLeft === 'number') setCoinBadge(js.coinsLeft);
     if(js.user){ try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){} }
@@ -3804,7 +3874,7 @@
 
     var cards = Array.isArray(js.cards) ? js.cards : [];
     var tips = Array.isArray(js.tips) ? js.tips : [];
-    if(!cards.length && !tips.length) throw new Error(LANG==='ru' ? 'AI вернул пустые советы' : 'AI returned empty tips');
+    if(!cards.length && !tips.length) throw new Error(t3('AI returned empty tips','AI вернул пустые советы',"Sun’iy intellekt tavsiya qaytarmadi"));
     function parseClock(t){
       if(typeof t === 'number') return t;
       var m = String(t||'0').match(/(\d+):(\d+)/);
@@ -3874,7 +3944,7 @@
     try {
       var u = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
       if(!(u && u.email)){
-        showToast(LANG==='ru' ? 'Сначала войдите в аккаунт — иначе будут шаблонные советы' : 'Log in first — otherwise tips are templates only');
+        showToast(t3('Log in first — otherwise tips are templates only','Сначала войдите в аккаунт — иначе будут шаблонные советы',"To‘liq tavsiyalar uchun avval tizimga kiring"));
         var w = document.getElementById('loginWarnAnalyze');
         if(w){ w.style.display = 'block'; w.scrollIntoView({behavior:'smooth',block:'center'}); }
         var b = document.getElementById('authBtn');
@@ -3887,7 +3957,7 @@
     var apiKey = ''; // key only on server
 
     try {
-      setAProg(4, LANG==='ru' ? 'Сэмплируем кадры…' : 'Sampling frames…');
+      setAProg(4, t3('Sampling frames…','Сэмплируем кадры…',"Kadrlar olinmoqda…"));
       var times = pickFrameTimes(appState.duration);
       // limit dense frames for speed: max ~40
       if(times.length > 40){
@@ -3896,10 +3966,10 @@
       }
       var frames = await captureFrames(times);
       appState.frames = frames;
-      setAProg(28, LANG==='ru' ? 'Считаем движение и склейки…' : 'Measuring motion & scene cuts…');
+      setAProg(28, t3('Measuring motion & scene cuts…','Считаем движение и склейки…',"Harakat va kadr almashinuvi tahlil qilinmoqda…"));
       var motion = analyzeMotion(frames);
 
-      setAProg(40, LANG==='ru' ? 'Анализируем аудио…' : 'Analyzing audio…');
+      setAProg(40, t3('Analyzing audio…','Анализируем аудио…',"Ovoz tahlil qilinmoqda…"));
       var audio;
       try {
         audio = await extractAudioMetrics(appState.currentFile);
@@ -3908,32 +3978,32 @@
         audio = { pcm: new Float32Array(1600), sr:16000, rms:[0.05], silenceRatio:0.3, meanRms:0.05, hookRms:0.04, peakCount:0 };
       }
 
-      setAProg(58, LANG==='ru' ? 'Распознаём речь…' : 'Transcribing speech…');
+      setAProg(58, t3('Transcribing speech…','Распознаём речь…',"Nutq matnga aylantirilmoqda…"));
       var transcript = await transcribeSpeech(audio, apiKey);
       // free heavy pcm after STT
       audio.pcm = null;
 
-      setAProg(88, LANG==='ru' ? 'Считаем метрики…' : 'Scoring metrics…');
+      setAProg(88, t3('Scoring metrics…','Считаем метрики…',"Mezonlar baholanmoqda…"));
       var scores = computeScores(motion, audio, transcript);
       analysisCache = { transcript: transcript, audio: audio, motion: motion, scores: scores };
 
-      setAProg(92, LANG==='ru' ? 'GPT смотрит кадры и пишет советы…' : 'GPT reviewing frames & writing tips…');
+      setAProg(92, t3('GPT reviewing frames & writing tips…','GPT смотрит кадры и пишет советы…',"Sun’iy intellekt kadrlarni tahlil qilib, tavsiyalar yozmoqda…"));
       var aiPack = null;
       try {
         try {
           aiPack = await fetchAiAdvice(scores, motion, audio, transcript, frames);
         } catch(e1){
           console.warn('AI first try failed, retry...', e1);
-          setAProg(94, LANG==='ru' ? 'Повтор запроса к AI…' : 'Retrying AI…');
+          setAProg(94, t3('Retrying AI…','Повтор запроса к AI…',"Tahlil qayta so‘ralmoqda…"));
           await new Promise(function(r){ setTimeout(r, 1200); });
           aiPack = await fetchAiAdvice(scores, motion, audio, transcript, frames);
         }
-        analyzeStatus.textContent = (LANG==='ru'
+        analyzeStatus.textContent = LANG==='uz' ? ('AI: '+(aiPack.tips?aiPack.tips.length:0)+' ta tavsiya — quyida ko‘ring') : (LANG==='ru'
           ? ('AI: ' + (aiPack.tips ? aiPack.tips.length : 0) + ' советов по кадрам — смотри блок ниже')
           : ('AI: ' + (aiPack.tips ? aiPack.tips.length : 0) + ' tips — see below'));
       } catch(aiErr){
         console.warn(aiErr);
-        analyzeStatus.textContent = (LANG==='ru'
+        analyzeStatus.textContent = LANG==='uz' ? 'Sun’iy intellekt javob bermadi. Quyida mahalliy kadr tahlili.' : (LANG==='ru'
           ? ('AI не ответил: ' + (aiErr.message || aiErr) + ' — ниже разбор по скриншотам')
           : ('AI failed: ' + (aiErr.message || aiErr) + ' — screenshot tips below'));
       }
@@ -3946,12 +4016,12 @@
       analysisCache.aiPack = aiPack;
       analysisCache.scores = scores;
 
-      setAProg(100, LANG==='ru' ? 'Готово' : 'Done');
+      setAProg(100, t3('Done','Готово',"Tayyor"));
       runResults(frames, scores, motion, audio, transcript, aiPack);
     } catch(err){
       console.error(err);
       analyzeStatus.textContent = (err && err.message) ? err.message : String(err);
-      showToast(LANG==='ru' ? 'Ошибка анализа' : 'Analysis error');
+      showToast(t3('Analysis error','Ошибка анализа',"Tahlilda xato"));
     }
     scanEls.forEach(function(s){ if(s) s.classList.remove('active'); });
     analyzeBtn.disabled = false;
@@ -4070,19 +4140,19 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         var t = it.f.t;
         var text;
         if(it.phase === 'hook'){
-          text = ru
+          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
             ? ('Слабое место ~'+formatTime(t)+': проверь хук. Нужны резкий кадр, лицо/жест или крупный текст в первые 1–1.5 с. Если здесь «пустой» план — перенеси сильный момент в начало.')
             : ('Weak spot ~'+formatTime(t)+': strengthen the hook — face, action, or bold text in the first 1–1.5s.');
         } else if(it.phase === 'cta'){
-          text = ru
+          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
             ? ('Слабое место ~'+formatTime(t)+': финал без сильного CTA. Добавь «подпишись / сохрани / напиши» крупным текстом на 1–2 секунды.')
             : ('Weak spot ~'+formatTime(t)+': ending needs a clear CTA on screen for 1–2s.');
         } else if(it.m < 0.035){
-          text = ru
+          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
             ? ('Скучный/статичный кадр ~'+formatTime(t)+': мало движения. Поставь jump cut, смени ракурс, добавь b-roll или короткий текст-акцент — здесь зритель чаще скроллит.')
             : ('Boring/static frame ~'+formatTime(t)+': low motion. Add a jump cut, angle change, b-roll, or text hit.');
         } else {
-          text = ru
+          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
             ? ('Кадр ~'+formatTime(t)+': средний участок. Усили удержание — смена плана или субтитр в ритм речи, не перекрывая лицо.')
             : ('Frame ~'+formatTime(t)+': mid section — add a shot change or caption on the beat, keep face clear.');
         }
@@ -4181,7 +4251,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var head = document.createElement('div');
       head.className = 'strong-title';
       head.style.cssText = 'margin:16px 0 12px;font-size:16px;';
-      head.textContent = ru
+      head.textContent = LANG==='uz' ? (aiPack&&aiPack.tips&&aiPack.tips.length?'Sust kadrlar tahlili (AI va skrinshotlar)':'Sust kadrlar tahlili — mahalliy tavsiyalar') : ru
         ? (aiPack && aiPack.tips && aiPack.tips.length
             ? 'Разбор слабых кадров (AI + скриншоты)'
             : 'Разбор слабых кадров — AI не ответил (проверь вход, монеты, OpenAI ключ). Локальный разбор:')
@@ -4195,7 +4265,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           var g = document.createElement('div');
           g.className = 'demo-meta';
           g.style.marginBottom = '8px';
-          g.textContent = (LANG==='ru' ? 'Жанр: ' : 'Genre: ') + aiPack.genre;
+          g.textContent = (t3('Genre: ','Жанр: ',"Janr: ")) + aiPack.genre;
           issueList.appendChild(g);
         }
         if(aiPack.overall){
@@ -4222,7 +4292,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         box.style.cssText = 'margin:0 0 18px;padding:16px;border-radius:16px;border:1px solid rgba(255,59,92,0.35);background:rgba(255,59,92,0.06);';
         var ht = document.createElement('div');
         ht.style.cssText = 'font-weight:600;margin-bottom:10px;font-size:14px;';
-        ht.textContent = ru ? 'Топ-3 правки с наибольшим эффектом' : 'Top-3 highest-impact fixes';
+        ht.textContent = t3('Top-3 highest-impact fixes','Топ-3 правки с наибольшим эффектом','Eng samarali 3 ta tuzatish');
         box.appendChild(ht);
         top.forEach(function(iss, idx){
           var gain = iss.priority === 'high' ? 8 : iss.priority === 'low' ? 3 : 5;
@@ -4286,7 +4356,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(aiPack && aiPack.top3 && aiPack.top3.length){
           var byId = {};
           issues.forEach(function(c){ if(c.id) byId[c.id]=c; });
-          topHtml = '<div class="top3-box"><b>'+(LANG==='ru'?'3 главные правки':'Top 3 fixes')+'</b>';
+          topHtml = '<div class="top3-box"><b>'+(t3('Top 3 fixes','3 главные правки',"3 ta eng muhim tuzatish"))+'</b>';
           aiPack.top3.slice(0,3).forEach(function(id, idx){
             var c = byId[id] || issues[idx];
             if(!c) return;
@@ -4296,10 +4366,10 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         }
         var sum = (aiPack && aiPack.overall) ? aiPack.overall : '';
         var str = (aiPack && aiPack.strengths && aiPack.strengths.length)
-          ? ('<div style="margin-top:8px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">'+(LANG==='ru'?'Сильные стороны: ':'Strengths: ')+'</b>'+aiPack.strengths.map(escapeHtmlAi).join(' · ')+'</div>')
+          ? ('<div style="margin-top:8px;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">'+(t3('Strengths: ','Сильные стороны: ',"Kuchli tomonlar: "))+'</b>'+aiPack.strengths.map(escapeHtmlAi).join(' · ')+'</div>')
           : '';
         hero.innerHTML = '<div class="audit-ring" style="--p:'+Math.max(0,Math.min(100,scoreVal||0))+'"><span>'+Math.round(scoreVal||0)+'</span></div>'+
-          '<div><div style="font-weight:600;margin-bottom:4px">'+(LANG==='ru'?'Разбор ролика':'Clip audit')+'</div>'+
+          '<div><div style="font-weight:600;margin-bottom:4px">'+(t3('Clip audit','Разбор ролика',"Video tahlili"))+'</div>'+
           (sum ? ('<p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin:0">'+escapeHtmlAi(sum)+'</p>') : '')+
           (mini ? ('<div class="audit-mini">'+mini+'</div>') : '')+str+'</div>';
         issueList.appendChild(hero);
@@ -4311,7 +4381,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(aiPack && aiPack.retention_risks && aiPack.retention_risks.length){
           var lane = document.createElement('div');
           lane.className = 'risk-lane';
-          lane.innerHTML = '<span style="font-size:12px;color:var(--muted);width:100%">'+(LANG==='ru'||LANG==='uz'?'Риски ухода':'Drop-off risks')+'</span>';
+          lane.innerHTML = '<span style="font-size:12px;color:var(--muted);width:100%">'+(t3('Drop-off risks','Риски ухода',"Tomoshabin ketishi mumkin bo‘lgan joylar"))+'</span>';
           aiPack.retention_risks.forEach(function(r){
             var ch = document.createElement('button');
             ch.type = 'button';
@@ -4331,13 +4401,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           aiPack.hook_variants = aiPack.hook_variants.filter(function(h){return h && (h.spoken||h.on_screen);});
           var hv = document.createElement('div');
           hv.className = 'hook-variants';
-          var hhtml = '<b>'+(LANG==='ru'||LANG==='uz'?'Варианты хука':'Hook variants')+'</b>';
+          var hhtml = '<b>'+(t3('Hook variants','Варианты хука',"Boshlanish variantlari"))+'</b>';
           aiPack.hook_variants.forEach(function(h, i){
             hhtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px">'+
               '<span class="mono" style="color:var(--accent)">'+(h.type||'')+'</span>'+
               '<div style="margin-top:4px">'+escapeHtmlAi(h.spoken||'')+'</div>'+
               (h.on_screen ? ('<div style="color:var(--muted);margin-top:2px">«'+escapeHtmlAi(h.on_screen)+'»</div>') : '')+
-              '<button type="button" class="copy-hook" data-i="'+i+'" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>';
+              '<button type="button" class="copy-hook" data-i="'+i+'" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(t3('Copy','Копировать',"Nusxalash"))+'</button></div>';
           });
           hv.innerHTML = hhtml;
           hv.querySelectorAll('.copy-hook').forEach(function(btn){
@@ -4346,7 +4416,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
               var h = aiPack.hook_variants[Number(btn.getAttribute('data-i'))];
               var txt = (h.spoken||'') + (h.on_screen ? ('\n' + h.on_screen) : '');
               if(navigator.clipboard) navigator.clipboard.writeText(txt);
-              showToast(LANG==='ru'?'Скопировано':'Copied');
+              showToast(t3('Copied','Скопировано',"Nusxalandi"));
             });
           });
           issueList.appendChild(hv);
@@ -4366,33 +4436,33 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           : '<div class="issue-thumb" style="background:#111"></div>';
         var steps = (iss.fix_steps && iss.fix_steps.length) ? iss.fix_steps : [];
         if(steps.length < 2 && (iss.problem || iss.text)){
-          steps = [iss.problem || iss.text, (LANG==='ru'?'Проверь правку на превью ±3 с от точки.':'Preview ±3s around the point.')];
+          steps = [iss.problem || iss.text, (t3('Preview ±3s around the point.','Проверь правку на превью ±3 с от точки.',"Belgilangan joydan 3 soniya oldin va keyin videoni tekshiring."))];
         }
         var stepsHtml = steps.map(function(st, idx){
           return '<li><input type="checkbox" data-step="'+idx+'"><span>'+escapeHtmlAi(st)+'</span></li>';
         }).join('');
         var details = '<div class="issue-details">'+
-          '<div class="block-label">'+(LANG==='ru'?'Что сделать':'What to do')+'</div>'+
+          '<div class="block-label">'+(t3('What to do','Что сделать',"Nima qilish kerak"))+'</div>'+
           (stepsHtml ? ('<ul class="fix-list">'+stepsHtml+'</ul>') : '')+
           (iss.example ? (
-            '<div class="block-label">'+(LANG==='ru'?'Пример':'Example')+'</div>'+
+            '<div class="block-label">'+(t3('Example','Пример',"Misol"))+'</div>'+
             '<div class="example-box">'+escapeHtmlAi(iss.example)+
-            ' <button type="button" data-copy-ex="1" style="margin-left:8px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(LANG==='ru'?'Копировать':'Copy')+'</button></div>'
+            ' <button type="button" data-copy-ex="1" style="margin-left:8px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(t3('Copy','Копировать',"Nusxalash"))+'</button></div>'
           ) : '')+
-          (iss.capcut_path ? ('<div class="capcut-line"><b>'+(LANG==='ru'?'Где в CapCut: ':'In CapCut: ')+'</b>'+escapeHtmlAi(iss.capcut_path)+'</div>') : '')+
+          (iss.capcut_path ? ('<div class="capcut-line"><b>'+(t3('In CapCut: ','Где в CapCut: ',"CapCut dasturida: "))+'</b>'+escapeHtmlAi(iss.capcut_path)+'</div>') : '')+
           '<div class="card-actions">'+
-          '<button type="button" data-done="1">'+(LANG==='ru'?'Отметить сделанным':'Mark done')+'</button>'+
-          '<button type="button" data-copy-steps="1">'+(LANG==='ru'?'Копировать шаги':'Copy steps')+'</button>'+
+          '<button type="button" data-done="1">'+(t3('Mark done','Отметить сделанным',"Bajarildi deb belgilash"))+'</button>'+
+          '<button type="button" data-copy-steps="1">'+(t3('Copy steps','Копировать шаги',"Qadamlarni nusxalash"))+'</button>'+
           '</div></div>';
         el.innerHTML = thumb +
           '<div class="issue-body">'+
           '<div class="issue-t mono"><span class="sev-dot sev-'+sev+'"></span>'+
           '<button type="button" class="time-jump" style="all:unset;cursor:pointer;color:var(--accent);font-weight:600">'+formatTime(iss.t)+'</button>'+
           ' · '+(iss.key||iss.category||'')+
-          (iss.effort_min ? (' · ~'+iss.effort_min+' '+(LANG==='ru'?'мин':'min')) : '')+
+          (iss.effort_min ? (' · ~'+iss.effort_min+' '+(t3('min','мин',"daq"))) : '')+
           '</div>'+
           '<div style="font-weight:700;font-size:16px;margin-top:6px;line-height:1.35">'+escapeHtmlAi(iss.title || (iss.text||'').slice(0,70))+'</div>'+
-          '<div class="block-label" style="margin-top:12px">'+(LANG==='ru'?'Что не так':'What is wrong')+'</div>'+
+          '<div class="block-label" style="margin-top:12px">'+(t3('What is wrong','Что не так',"Kamchilik"))+'</div>'+
           '<div class="issue-txt">'+escapeHtmlAi(iss.problem || iss.text || '')+'</div>'+
           (iss.why_it_matters ? ('<div class="why-line">'+escapeHtmlAi(iss.why_it_matters)+'</div>') : '')+
           (iss.impact ? ('<span class="impact-chip">'+escapeHtmlAi(iss.impact)+'</span>') : '')+
@@ -4404,15 +4474,15 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
             ev.stopPropagation();
             if(t.getAttribute('data-copy-ex') && iss.example && navigator.clipboard){
               navigator.clipboard.writeText(iss.example);
-              showToast(LANG==='ru'?'Скопировано':'Copied');
+              showToast(t3('Copied','Скопировано',"Nusxalandi"));
             }
             if(t.getAttribute('data-copy-steps') && steps.length && navigator.clipboard){
               navigator.clipboard.writeText(steps.join('\n'));
-              showToast(LANG==='ru'?'Шаги скопированы':'Steps copied');
+              showToast(t3('Steps copied','Шаги скопированы',"Qadamlar nusxalandi"));
             }
             if(t.getAttribute('data-done')){
               el.style.opacity = '0.55';
-              showToast(LANG==='ru'?'Отмечено':'Done');
+              showToast(t3('Done','Отмечено',"Tayyor"));
             }
             return;
           }
@@ -4440,7 +4510,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         more.type = 'button';
         more.className = 'btn-ghost';
         more.style.cssText = 'margin:10px 0;width:100%;padding:12px;border-radius:12px;cursor:pointer;';
-        more.textContent = (LANG==='ru'?'Показать ещё ':'Show more ') + hidden.length;
+        more.textContent = (t3('Show more ','Показать ещё ',"Yana ko‘rsatish: ")) + hidden.length;
         more.addEventListener('click', function(){
           hidden.forEach(function(iss){ issueList.insertBefore(renderCard(iss, false), more); });
           more.remove();
@@ -4457,19 +4527,17 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       if(!strong.length) strong = metrics.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,2);
       var sh = '';
       if(aiPack && aiPack.overall){
-        sh += '<div class="strong-title">'+(LANG==='ru'?'Разбор ролика (AI)':'Clip review (AI)')+'</div>';
+        sh += '<div class="strong-title">'+(t3('Clip review (AI)','Разбор ролика (AI)',"Sun’iy intellekt tahlili"))+'</div>';
         sh += '<p style="color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 0 12px">'+escapeHtmlAi(aiPack.overall)+'</p>';
       }
-      sh += '<div class="strong-title">'+(d.strengths_h || 'Strengths')+'</div><ul class="strong-list">';
+      sh += '<div class="strong-title">'+(d.strengths_h || d.strengths_title)+'</div><ul class="strong-list">';
       strong.forEach(function(m){
         var txt = d[m.strengthKey] || m.label;
         sh += '<li><b>'+m.label+' '+m.score+'</b> — '+txt+'</li>';
       });
       sh += '</ul>';
       if(!(aiPack && aiPack.tips && aiPack.tips.length)){
-        sh += '<p style="color:var(--muted);font-size:12px;margin-top:10px">'+(LANG==='ru'
-          ? 'Серверный AI не ответил — ниже всё равно есть разбор по скриншотам. Если так каждый раз: проверь npm start и ключ в .env.'
-          : 'Server AI did not respond — screenshot tips still shown below. If always: check npm start and .env key.')+'</p>';
+        sh += '<p style="color:var(--muted);font-size:12px;margin-top:10px">'+(t3('Server AI did not respond — screenshot tips still shown below. If always: check npm start and .env key.','Серверный AI не ответил — ниже всё равно есть разбор по скриншотам. Если так каждый раз: проверь npm start и ключ в .env.',"Sun’iy intellekt javob bermadi. Quyida mahalliy tahlil va kadrlar ko‘rsatilgan."))+'</p>';
       }
       strongRecoCard.innerHTML = sh;
       strongRecoCard.style.display = 'block';
@@ -4478,7 +4546,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     /* Style previews kept dynamic by weakest caption timing */
     if(stylePreviewGrid){
       var whenT = formatTime(Math.min((appState.duration||10)*0.15, 3));
-      var demoText = (LANG==='ru' ? 'СТОП СКРОЛЛ' : 'STOP SCROLLING');
+      var demoText = (t3('STOP SCROLLING','СТОП СКРОЛЛ',"TO‘XTANG!"));
       var styles = [
         {cls:'demo-pop', font:'Poppins'},
         {cls:'demo-outline', font:'Anton'},
@@ -4639,7 +4707,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
   function exportMarkersBundle(){
     if(!CURRENT_ANALYSIS || !CURRENT_ANALYSIS.issues){
-      showToast(LANG==='uz' ? 'Avval tahlil qiling' : (LANG==='ru'?'Сначала сделайте анализ':'Run analysis first'));
+      showToast(LANG==='uz' ? 'Avval tahlil qiling' : (t3('Run analysis first','Сначала сделайте анализ',"Avval videoni tahlil qiling")));
       return;
     }
     var iss = CURRENT_ANALYSIS.issues;
@@ -4661,7 +4729,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
   function exportPdfReport(){
     if(!CURRENT_ANALYSIS){
-      showToast(LANG==='ru'?'Сначала анализ':'Run analysis first');
+      showToast(t3('Run analysis first','Сначала анализ',"Avval videoni tahlil qiling"));
       return;
     }
     var A = CURRENT_ANALYSIS;
@@ -4691,7 +4759,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     htmlR += '<p class="muted">Generated by ViralClip · free beta</p>';
     htmlR += '<'+'script>window.onload=function(){window.print()}<'+'/script></body></html>';
     var w = window.open('', '_blank');
-    if(!w){ showToast('Allow popups for PDF'); return; }
+    if(!w){ showToast(t3('Allow popups for PDF','Разрешите всплывающие окна для PDF','PDF uchun qalqib chiquvchi oynalarga ruxsat bering')); return; }
     w.document.open();
     w.document.write(htmlR);
     w.document.close();
@@ -4739,41 +4807,41 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var key = iss.key || '';
     var steps = [];
     if(key === 'hook'){
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Videoni CapCut yoki Premiere dasturida oching.','Eng ta’sirli kadrni birinchi 1,5 soniyaga o‘tkazing.','Birinchi soniyada 3–5 yirik so‘z qo‘shing.','Videoni eksport qilib, qayta tahlil qiling.'] : LANG==='ru'
         ? ['Открой клип в CapCut/Premiere.','Перенеси самый сильный кадр/фразу в 0:00–0:01.5.','Добавь 3–5 слов крупным текстом в первую секунду.','Экспорт и снова «Analyze» для v2.']
         : ['Open clip in CapCut/Premiere.','Move strongest frame/line to 0:00–0:01.5.','Add 3–5 bold words in the first second.','Re-export and Analyze for v2.'];
     } else if(key === 'cta'){
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Videoning oxirgi uchdan birida yirik chaqiriq yozing.','Shu iborani ovoz bilan ayting.','1–1,5 soniya ko‘rsating, yuzni yopmang.'] : LANG==='ru'
         ? ['В последней трети ролика добавь крупный текст CTA (сохрани / напиши / часть 2).','Дублируй голосом одной короткой фразой.','Держи 1–1.5 с, не перекрывая лицо.']
         : ['In the last third, add a large CTA text.','Say the same line aloud.','Hold 1–1.5s, keep face clear.'];
     } else if(key === 'captions' || key === 'visual'){
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Matnni 3–6 so‘zli qatorlarga bo‘ling.','Kontur yoki soya qo‘shing, matnni pastki interfeysdan uzoqlashtiring.','Telefonda o‘qilishini tekshiring.'] : LANG==='ru'
         ? ['Укороти строки до 3–6 слов.','Включи обводку/тень, отодвинь от низа (UI).','Проверь контраст на телефоне.']
         : ['Shorten lines to 3–6 words.','Add outline/shadow; keep clear of bottom UI.','Check contrast on phone.'];
     } else if(key === 'pacing'){
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Vaqt belgisidagi pauzani toping.','0,2–0,5 soniya bo‘sh joyni kesing yoki kadrni almashtiring.','Kerak bo‘lsa, kadrni 10% yaqinlashtiring.'] : LANG==='ru'
         ? ['Найди паузу на указанном таймкоде.','Вырежи 0.2–0.5 с «пустого» воздуха или jump cut.','При необходимости punch-in 10%.']
         : ['Find the pause at the timestamp.','Trim 0.2–0.5s dead air or jump-cut.','Optional 10% punch-in.'];
     } else if(key === 'audio' || key === 'music'){
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Fon musiqasini nutqdan 4–8 dB pastroq qiling.','Telefon karnayida tekshiring.','Keskin ovoz cho‘qqilarini yumshating.'] : LANG==='ru'
         ? ['Опусти музыку под голос (duck ~4–8 dB).','Проверь на динамике телефона.','Убери резкие пики.']
         : ['Duck music under VO (~4–8 dB).','Check on phone speaker.','Remove harsh peaks.'];
     } else {
-      steps = LANG==='ru'
+      steps = LANG==='uz' ? ['Kartochkadagi vaqt belgisiga o‘ting.','Ko‘rsatilgan tuzatishni bajaring.','Yangi versiyani saqlang va oldingisi bilan taqqoslang.'] : LANG==='ru'
         ? ['Открой таймкод из карточки.','Сделай правку из текста совета.','Сохрани версию и сравни v1/v2.']
         : ['Jump to the tip timestamp.','Apply the stated edit.','Save and compare v1/v2.'];
     }
     var copyText = (iss.text||'').slice(0,300);
-    panel.innerHTML = '<b>'+(LANG==='ru'?'Как исправить':'How to fix')+':</b><ol style="margin:8px 0 0 18px">'+
+    panel.innerHTML = '<b>'+(t3('How to fix','Как исправить',"Qanday tuzatish kerak"))+':</b><ol style="margin:8px 0 0 18px">'+
       steps.map(function(s){ return '<li style="margin:4px 0">'+s+'</li>'; }).join('')+
-      '</ol><button type="button" class="issue-fix-btn" data-copy="1" style="margin-top:8px">'+(LANG==='ru'?'Копировать совет':'Copy tip')+'</button>';
+      '</ol><button type="button" class="issue-fix-btn" data-copy="1" style="margin-top:8px">'+(t3('Copy tip','Копировать совет',"Tavsiyani nusxalash"))+'</button>';
     panel.classList.add('open');
     var cbtn = panel.querySelector('[data-copy]');
     if(cbtn){
       cbtn.onclick = function(e){
         e.stopPropagation();
         if(navigator.clipboard) navigator.clipboard.writeText(copyText);
-        showToast(LANG==='ru'?'Скопировано':'Copied');
+        showToast(t3('Copied','Скопировано',"Nusxalandi"));
       };
     }
   }
@@ -4791,9 +4859,9 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       if(CURRENT_ANALYSIS && prev && prev.savedAt !== CURRENT_ANALYSIS.savedAt){
         showVersionCompare(prev, CURRENT_ANALYSIS);
       } else if(CURRENT_ANALYSIS){
-        showToast(LANG==='ru'?'Сделайте второй анализ того же ролика после правок':'Run a second analysis after edits');
+        showToast(t3('Run a second analysis after edits','Сделайте второй анализ того же ролика после правок',"Tuzatishlardan keyin videoni qayta tahlil qiling"));
       } else {
-        showToast(LANG==='ru'?'Нет данных':'No data');
+        showToast(t3('No data','Нет данных',"Ma’lumot yo‘q"));
       }
     });
   })();
@@ -4845,71 +4913,6 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       return getUser();
     }
   }
-  async function startCheckout(productId){
-    var t = null;
-    try { t = localStorage.getItem('viralclip_token'); } catch(e){}
-    if(!t){
-      showToast(LANG==='ru'?'Сначала войдите в аккаунт':(LANG==='uz'?'Avval kiring':'Log in first'));
-      var b = document.getElementById('authBtn'); if(b) b.click();
-      return;
-    }
-    showToast(LANG==='ru'?'Готовим инструкцию оплаты…':'Preparing payment info…');
-    try {
-      var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/billing/checkout', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ productId: productId })
-      });
-      var js = await res.json().catch(function(){return {};});
-      if(!res.ok){
-        showToast(js.error_ru || js.error || 'Checkout error');
-        return;
-      }
-      if(js.freeMode){
-        showToast(js.message_ru || js.message || 'Free mode');
-        return;
-      }
-      if(js.dev && js.user){
-        showToast(LANG==='ru'?'Тест: монеты начислены':'DEV: coins added');
-        try { if(js.user.coins!=null) setCoinBadge(js.user.coins); } catch(e){}
-        refreshAccount && refreshAccount();
-        return;
-      }
-      // Manual Payme / Click
-      var text = (js.instructions && (LANG==='ru' ? js.instructions.ru : js.instructions.en)) || '';
-      text = String(text).replace(/\\n/g, '\n');
-      var box = document.getElementById('manualPayBox');
-      if(!box){
-        box = document.createElement('div');
-        box.id = 'manualPayBox';
-        box.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
-        box.innerHTML = '<div style="max-width:440px;width:100%;background:#121218;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;color:#fff;font-size:14px;line-height:1.5">'+
-          '<div style="font-weight:700;margin-bottom:10px">Payme / Click</div>'+
-          '<pre id="manualPayText" style="white-space:pre-wrap;font-family:inherit;color:#cfcfd6;margin:0 0 14px;font-size:13px"></pre>'+
-          '<button type="button" id="manualPayClose" class="btn-primary" style="border:none;width:100%;padding:12px;cursor:pointer">OK</button></div>';
-        document.body.appendChild(box);
-        box.addEventListener('click', function(e){ if(e.target===box) box.style.display='none'; });
-        document.getElementById('manualPayClose').onclick = function(){ box.style.display='none'; };
-      }
-      document.getElementById('manualPayText').textContent = text + (js.orderId ? ('\n\nOrder: '+js.orderId) : '');
-      box.style.display = 'flex';
-      showToast(LANG==='ru'?'Оплата через Payme / Click':'Pay via Payme / Click');
-    } catch(e){
-      showToast(String(e.message||e));
-    }
-  }
-  document.querySelectorAll('[data-buy]').forEach(function(btn){
-    btn.addEventListener('click', function(){ startCheckout(btn.getAttribute('data-buy')); });
-  });
-  // after payment return
-  try {
-    var q = new URLSearchParams(location.search);
-    if(q.get('paid') === '1'){
-      showToast(LANG==='ru'?'Проверяем статус подписки…':'Checking subscription status…');
-      refreshAccount();
-      history.replaceState({}, '', location.pathname);
-    }
-  } catch(e){}
   setTimeout(function(){ refreshAccount(); }, 400);
 
   
@@ -4929,7 +4932,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     }
     btn.addEventListener('click', async function(){
       var accountUser=getUser(); if(!accountUser){document.getElementById('authBtn').click();return;}
-      if(!accountUser.isAdmin && accountUser.plan!=='studio'){showToast(LANG==='ru'?'Для аудита нужен Studio':'Studio plan required');location.hash='pricing';return;}
+      if(!accountUser.isAdmin && accountUser.plan!=='studio'){showToast(t3('Studio plan required','Для аудита нужен Studio',"Studio obunasi kerak"));location.hash='pricing';return;}
       var username = (document.getElementById('accUser')||{}).value || '';
       var niche = (document.getElementById('accNiche')||{}).value || '';
       var goal = (document.getElementById('accGoal')||{}).value || '';
@@ -4937,7 +4940,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var stats = (document.getElementById('accStats')||{}).value || '';
       var posts = (document.getElementById('accPosts')||{}).value || '';
       if(!username.trim() && !posts.trim() && !bio.trim()){
-        showToast(LANG==='ru' ? 'Укажите @username или описание постов' : 'Enter @username or post notes');
+        showToast(t3('Enter @username or post notes','Укажите @username или описание постов',"@username yoki postlar tavsifini kiriting"));
         return;
       }
       btn.disabled = true;
@@ -4965,7 +4968,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         });
         var js = await res.json().catch(function(){return {};});
         if(!res.ok){
-          throw new Error(js.error_ru || js.error || t('acc_err','Failed'));
+          throw new Error(localizedError(js) || t('acc_err','Failed'));
         }
         if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
         var box = document.getElementById('accResults');
@@ -4978,12 +4981,12 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(ds){
           var liveBits = [];
           if(js.live){
-            if(js.live.followers!=null) liveBits.push(js.live.followers+' followers');
-            if(js.live.postsCount!=null) liveBits.push(js.live.postsCount+' posts');
-            if(js.live.verified) liveBits.push('verified');
-            if(js.live.private) liveBits.push('private');
+            if(js.live.followers!=null) liveBits.push(js.live.followers+' '+t3('followers','подписчиков','obunachi'));
+            if(js.live.postsCount!=null) liveBits.push(js.live.postsCount+' '+t3('posts','публикаций','post'));
+            if(js.live.verified) liveBits.push(t3('verified','подтверждён','tasdiqlangan'));
+            if(js.live.private) liveBits.push(t3('private','закрытый','yopiq'));
           }
-          ds.textContent = (js.dataSource || '') + (liveBits.length ? (' · '+liveBits.join(' · ')) : '');
+          ds.textContent = (LANG==='uz'?(js.live?'Ochiq profil ma’lumotlari':'Kiritilgan ma’lumotlar'):(js.dataSource || '')) + (liveBits.length ? (' · '+liveBits.join(' · ')) : '');
         }
         var sum = document.getElementById('accSummary');
         if(sum) sum.textContent = js.summary || '';
@@ -4994,7 +4997,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           var lab = L==='en' ? {
             pos:'Position', pil:'Pillars', hook:'Hooks', rhy:'Rhythm', grid:'Grid', cta:'CTA', uniq:'Unique'
           } : (L==='uz' ? {
-            pos:'Pozitsiya', pil:'Ustunlar', hook:'Hooklar', rhy:'Ritm', grid:'Setka', cta:'CTA', uniq:'Unikal'
+            pos:'Pozitsiyalash', pil:'Kontent yo‘nalishlari', hook:'Boshlanish', rhy:'Nashr sur’ati', grid:'Profil ko‘rinishi', cta:'Chaqiriq', uniq:'O‘ziga xoslik'
           } : {
             pos:'Позиция', pil:'Столпы', hook:'Хуки', rhy:'Ритм', grid:'Сетка', cta:'CTA', uniq:'Уникальность'
           });
@@ -5073,10 +5076,10 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(gallery){
           var ghtml = '';
           if(js.live && js.live.profilePic){
-            ghtml += '<div class="acc-gal-item"><img src="'+String(js.live.profilePic).replace(/"/g,'')+'" alt="profile" loading="lazy" referrerpolicy="no-referrer"/><span>profile</span></div>';
+            ghtml += '<div class="acc-gal-item"><img src="'+String(js.live.profilePic).replace(/"/g,'')+'" alt="profile" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('profile','профиль','profil')+'</span></div>';
           }
           (shots||[]).forEach(function(p){
-            if(p.imageUrl) ghtml += '<div class="acc-gal-item"><img src="'+String(p.imageUrl).replace(/"/g,'')+'" alt="" loading="lazy" referrerpolicy="no-referrer"/><span>post '+p.index+'</span></div>';
+            if(p.imageUrl) ghtml += '<div class="acc-gal-item"><img src="'+String(p.imageUrl).replace(/"/g,'')+'" alt="" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('post','пост','post')+' '+p.index+'</span></div>';
           });
           gallery.innerHTML = ghtml;
           gallery.style.display = ghtml ? 'flex' : 'none';
@@ -5090,12 +5093,12 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           week.innerHTML = (js.plan7||[]).map(function(x){ return '<li>'+String(x).replace(/</g,'&lt;')+'</li>'; }).join('') || '<li>—</li>';
         }
         box.scrollIntoView({ behavior:'smooth', block:'nearest' });
-        showToast(LANG==='ru' ? '✓ Аудит аккаунта готов' : '✓ Account audit ready');
+        showToast(t3('✓ Account audit ready','✓ Аудит аккаунта готов',"✓ Profil tahlili tayyor"));
       } catch(err){
         showToast(String(err.message||err));
       } finally {
         btn.disabled = false;
-        btn.textContent = old;
+        btn.textContent = I18N[LANG].acc_btn||old;
       }
     });
   })();
@@ -5331,11 +5334,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 /* ===== Script generator ===== */
   async function runScriptGen(mode){
     var scriptUser=getUser();if(!scriptUser){document.getElementById('authBtn').click();return;}
-    if(!scriptUser.isAdmin && ['pro','studio'].indexOf(scriptUser.plan)<0){showToast(LANG==='ru'?'Для сценариев нужен Pro или Studio':'Pro or Studio plan required');location.hash='pricing';return;}
+    if(!scriptUser.isAdmin && ['pro','studio'].indexOf(scriptUser.plan)<0){showToast(t3('Pro or Studio plan required','Для сценариев нужен Pro или Studio',"Pro yoki Studio obunasi kerak"));location.hash='pricing';return;}
     if(window.__vcScriptBusy)return;
     var topic = (document.getElementById('scriptTopic') || {}).value || '';
     topic = String(topic).trim();
-    if(!topic){ showToast(LANG==='ru'?'Напишите тему':'Enter a topic'); return; }
+    if(!topic){ showToast(t3('Enter a topic','Напишите тему',"Mavzuni kiriting")); return; }
     window.__vcScriptBusy=true;
     ['scriptIdeasBtn','scriptFullBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
     var out = document.getElementById('scriptOut');
@@ -5356,7 +5359,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         })
       });
       var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(js.error_ru || js.error || ('HTTP '+res.status));
+      if(!res.ok) throw new Error(localizedError(js) || ('HTTP '+res.status));
       if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
       var r = js.result || {};
       if(!out) return;
@@ -5366,17 +5369,17 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           var dur = idea.durationSec || idea.duration_sec || '';
           return '<div class="script-card" data-idea-idx="'+i+'">'+
             '<h4>'+(i+1)+'. '+escapeHtmlAi(idea.title||'')+'</h4>'+
-            '<p><b>'+escapeHtmlAi(idea.format||'')+'</b>'+(idea.mechanic?(' · '+escapeHtmlAi(idea.mechanic)):'')+(idea.goal?(' · '+escapeHtmlAi(idea.goal)):'')+(dur?(' · ~'+dur+'с'):'')+'</p>'+
-            '<p><b>'+(LANG==='en'?'Hook':'Начало')+':</b> '+escapeHtmlAi(idea.hook||idea.opening||'')+'</p>'+
-            '<p><b>'+(LANG==='en'?'Action':'Что происходит')+':</b> '+escapeHtmlAi(idea.concreteAction||idea.key_moment||'')+'</p>'+
-            '<p><b>'+(LANG==='en'?'Story':'Развитие')+':</b> '+escapeHtmlAi(idea.progression||idea.concept||'')+'</p>'+
-            '<p><b>'+(LANG==='en'?'Payoff':'Финал')+':</b> '+escapeHtmlAi(idea.payoff||idea.ending||'')+'</p>'+
-            '<p><b>'+(LANG==='en'?'Shoot':'Что снять')+':</b> '+escapeHtmlAi(idea.production||'')+'</p>'+
+            '<p><b>'+escapeHtmlAi(idea.format||'')+'</b>'+(idea.mechanic?(' · '+escapeHtmlAi(idea.mechanic)):'')+(idea.goal?(' · '+escapeHtmlAi(idea.goal)):'')+(dur?(' · ~'+dur+' '+t3('sec','с','son.')):'')+'</p>'+
+            '<p><b>'+(t3('Hook','Начало',"Boshlanish"))+':</b> '+escapeHtmlAi(idea.hook||idea.opening||'')+'</p>'+
+            '<p><b>'+(t3('Action','Что происходит',"Harakat"))+':</b> '+escapeHtmlAi(idea.concreteAction||idea.key_moment||'')+'</p>'+
+            '<p><b>'+(t3('Story','Развитие',"Voqealar rivoji"))+':</b> '+escapeHtmlAi(idea.progression||idea.concept||'')+'</p>'+
+            '<p><b>'+(t3('Payoff','Финал',"Yakun"))+':</b> '+escapeHtmlAi(idea.payoff||idea.ending||'')+'</p>'+
+            '<p><b>'+(t3('Shoot','Что снять',"Nimani suratga olish"))+':</b> '+escapeHtmlAi(idea.production||'')+'</p>'+
             '<p>'+escapeHtmlAi(idea.audienceReason||idea.why_it_works||'')+'</p>'+
-            (idea.dialogue ? '<p><b>'+(LANG==='en'?'Lines':'Реплики')+':</b> '+escapeHtmlAi(idea.dialogue)+'</p>' : '')+
-            (idea.cta && idea.cta !== 'нет' && idea.cta.toLowerCase() !== 'no' ? '<p><b>CTA:</b> '+escapeHtmlAi(idea.cta)+'</p>' : '')+
+            (idea.dialogue ? '<p><b>'+(t3('Lines','Реплики',"Dialog"))+':</b> '+escapeHtmlAi(idea.dialogue)+'</p>' : '')+
+            (idea.cta && idea.cta !== 'нет' && idea.cta.toLowerCase() !== 'no' ? '<p><b>'+t3('CTA','CTA','Harakatga chaqiriq')+':</b> '+escapeHtmlAi(idea.cta)+'</p>' : '')+
             '<div class="script-actions" style="margin-top:12px">'+
-            '<button type="button" class="btn-primary magnetic develop-idea-btn" data-idx="'+i+'">'+(LANG==='ru'?'Разработать сценарий':(LANG==='uz'?"Stsenariy yozish":'Develop script'))+'</button>'+
+            '<button type="button" class="btn-primary magnetic develop-idea-btn" data-idx="'+i+'">'+(LANG==='ru'?'Разработать сценарий':(LANG==='uz'?"Ssenariy yozish":'Develop script'))+'</button>'+
             '</div></div>';
         }).join('');
         out.querySelectorAll('.develop-idea-btn').forEach(function(btn){
@@ -5395,7 +5398,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
               idea.dialogue ? ('Dialogue: ' + idea.dialogue) : ''
             ].filter(Boolean).join('\n');
             var topicEl = document.getElementById('scriptTopic');
-            if(topicEl) topicEl.value = (topicEl.value ? topicEl.value + '\n\n' : '') + 'Разработай полный сценарий этой идеи:\n' + pack;
+            if(topicEl) topicEl.value = (topicEl.value ? topicEl.value + '\n\n' : '') + t3('Develop a full script for this idea:\n','Разработай полный сценарий этой идеи:\n','Ushbu g‘oya uchun to‘liq ssenariy yozing:\n') + pack;
             runScriptGen('script');
             try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
           });
@@ -5410,16 +5413,16 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           var ed = row.edit ? (' / ' + row.edit) : '';
           return '<tr><td>'+escapeHtmlAi(String(t))+'</td><td>'+escapeHtmlAi(vis+ed)+'</td><td>'+escapeHtmlAi(aud)+'</td><td>'+escapeHtmlAi(txt)+'</td></tr>';
         }).join('');
-        out.innerHTML = '<div class="script-card"><h4>'+escapeHtmlAi(r.title||'Script')+'</h4>'+
+        out.innerHTML = '<div class="script-card"><h4>'+escapeHtmlAi(r.title||t3('Script','Сценарий','Ssenariy'))+'</h4>'+
           '<p>'+escapeHtmlAi(r.concept||'')+'</p>'+
           '<p>'+escapeHtmlAi(r.format||'')+(r.goal?(' · '+escapeHtmlAi(r.goal)):'')+' · ~'+(r.durationSec||r.duration_sec||'')+'s</p>'+
-          (r.resources ? '<p><b>'+(LANG==='en'?'Resources':'Ресурсы')+':</b> '+escapeHtmlAi(r.resources)+'</p>' : '')+
-          (rows ? '<table class="script-table"><thead><tr><th>'+(LANG==='en'?'Time':'Время')+'</th><th>'+(LANG==='en'?'Shot':'Кадр')+'</th><th>'+(LANG==='en'?'Audio':'Звук')+'</th><th>'+(LANG==='en'?'Text':'Текст')+'</th></tr></thead><tbody>'+rows+'</tbody></table>' : '')+
-          '<p style="margin-top:10px"><b>Payoff:</b> '+escapeHtmlAi(r.payoff||'')+'</p>'+
-          ((r.notes||r.production_notes||[]).length ? '<p><b>Notes:</b> '+escapeHtmlAi((r.notes||r.production_notes||[]).join(' · '))+'</p>' : '')+
+          (r.resources ? '<p><b>'+(t3('Resources','Ресурсы',"Resurslar"))+':</b> '+escapeHtmlAi(r.resources)+'</p>' : '')+
+          (rows ? '<table class="script-table"><thead><tr><th>'+(t3('Time','Время',"Vaqt"))+'</th><th>'+(t3('Shot','Кадр',"Kadr"))+'</th><th>'+(t3('Audio','Звук',"Ovoz"))+'</th><th>'+(t3('Text','Текст',"Matn"))+'</th></tr></thead><tbody>'+rows+'</tbody></table>' : '')+
+          '<p style="margin-top:10px"><b>'+t3('Payoff','Финал','Yakun')+':</b> '+escapeHtmlAi(r.payoff||'')+'</p>'+
+          ((r.notes||r.production_notes||[]).length ? '<p><b>'+t3('Notes','Заметки','Izohlar')+':</b> '+escapeHtmlAi((r.notes||r.production_notes||[]).join(' · '))+'</p>' : '')+
           '</div>';
       }
-      showToast(LANG==='ru'?'Готово':'Done');
+      showToast(t3('Done','Готово',"Tayyor"));
     } catch(err){
       if(out) out.innerHTML = '';
       showToast(String(err.message||err));
@@ -5432,6 +5435,17 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   var sfb = document.getElementById('scriptFullBtn');
   if(sib) sib.addEventListener('click', function(){ runScriptGen('ideas'); });
   if(sfb) sfb.addEventListener('click', function(){ runScriptGen('script'); });
+
+  function localizedError(js){
+    if(!js)return '';
+    if(LANG==='ru')return js.error_ru||js.error||js.message||'Ошибка запроса';
+    if(LANG==='en')return js.error||js.message||'Request failed';
+    const codes={AUTH:'Tizimga qayta kiring.',PLAN:'Bu xizmat uchun mos obuna kerak.',COINS:'Tangalar yetarli emas.',BUSY:'Avvalgi vazifa tugashini kuting.'};
+    if(js.code&&codes[js.code])return codes[js.code];
+    if(js.error_uz)return js.error_uz;
+    const errors={'Invalid email':'Elektron pochta manzili noto‘g‘ri.','Password min 8 characters':'Parol kamida 8 belgidan iborat bo‘lishi kerak.','Email already registered':'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.','Email and password required':'Elektron pochta va parolni kiriting.','Wrong email or password':'Elektron pochta yoki parol noto‘g‘ri.','This account uses Google Sign-In':'Bu hisobga Google orqali kiring.','Unauthorized':'Tizimga qayta kiring.','Login required':'Avval tizimga kiring.','Subscription required':'Mos obuna talab qilinadi.','Free limit reached':'Bepul imkoniyatlar tugadi.','Another AI task is running':'Avvalgi vazifa tugashini kuting.','OPENAI_API_KEY missing':'Sun’iy intellekt xizmati hali sozlanmagan.'};
+    return errors[js.error]||'So‘rov bajarilmadi. Keyinroq urinib ko‘ring.';
+  }
 
   /* ============ Language toggle ============ */
   function t3(en, ru, uz){
@@ -5457,10 +5471,10 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   // Subscription-gated product copy, consistent across locales.
   Object.assign(I18N.en,{"auth_note": "New accounts receive 2 free video audits and 10 bonus coins.", "login_warn_body": "Sign in for 2 free video audits. Premium tools require a compatible plan.", "acc_kicker": "Premium · Studio", "acc_p": "Audit the whole profile: bio, content pillars, grid and CTA. Studio only; 10 coins per audit.", "acc_hint": "Studio only · 10 coins per account audit.", "acc_btn": "Run account audit · 10 coins", "scripts_p": "Ideas and shoot-ready scripts: Pro or Studio · 10 coins per request.", "scripts_login_body": "Sign in with an active Pro or Studio plan.", "scripts_btn_ideas": "Generate ideas · 10 coins", "scripts_btn_full": "Full script · 10 coins", "join_p": "Start with free video audits. Choose a subscription when you need more."});
   Object.assign(I18N.ru,{"auth_note": "При регистрации — 2 бесплатных анализа видео и 10 бонусных монет.", "login_warn_body": "Войдите, чтобы получить 2 бесплатных анализа видео. Премиум-инструменты доступны по тарифам.", "acc_kicker": "Премиум · Studio", "acc_p": "Аудит профиля: bio, контент-рубрики, сетка и CTA. Только Studio · 10 монет за аудит.", "acc_hint": "Только Studio · 10 монет за аудит аккаунта.", "acc_btn": "Аудит аккаунта · 10 монет", "scripts_p": "Идеи и готовые сценарии: Pro или Studio · 10 монет за запрос.", "scripts_login_body": "Войдите с активной подпиской Pro или Studio.", "scripts_btn_ideas": "Идеи · 10 монет", "scripts_btn_full": "Полный сценарий · 10 монет", "join_p": "Начни с бесплатного анализа видео. Выбери подписку, когда потребуется больше."});
-  Object.assign(I18N.uz,{"auth_note": "Yangi akkauntga 2 ta bepul video tahlil va 10 bonus tanga.", "login_warn_body": "2 ta bepul video tahlil uchun kiring.", "acc_kicker": "Premium · Studio", "acc_p": "Profil auditi: bio, kontent yo‘nalishlari, setka va CTA. Faqat Studio · 10 tanga.", "acc_hint": "Faqat Studio · har bir audit 10 tanga.", "acc_btn": "Akkaunt auditi · 10 tanga", "scripts_p": "G‘oyalar va ssenariylar: Pro yoki Studio · 10 tanga.", "scripts_login_body": "Faol Pro yoki Studio obunasi bilan kiring.", "scripts_btn_ideas": "G‘oyalar · 10 tanga", "scripts_btn_full": "To‘liq ssenariy · 10 tanga", "join_p": "Bepul video tahlildan boshlang, keyin tarif tanlang."});
+
 
   window.VCStudioBridge = {
-    lang:function(){return LANG;},
+    lang:function(){return LANG;}, error:localizedError,
     user:getUser, token:getToken, headers:authHeaders,
     refresh:refreshAccount,
     login:function(){var b=document.getElementById('authBtn');if(b)b.click();},
@@ -5493,6 +5507,7 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
-<script src="/assets/studio-workspace.js?v=20261218-4" defer></script>
+<script src="/assets/studio-workspace.js?v=20261218-5" defer></script>
+<script src="/assets/paddle-checkout.js?v=20261218-5" defer></script>
 </body>
 </html>
