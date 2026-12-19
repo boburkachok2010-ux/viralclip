@@ -1,73 +1,16 @@
 /* Liquid Glass — shared optical surface and compact, local relaxation tools. */
 :root{--vc-spring:cubic-bezier(.2,.8,.24,1.25);--vc-ease:cubic-bezier(.18,.8,.26,1);--vc-glare:rgba(247,221,255,.20)}
-/* One edge-to-edge atmosphere, not an image inside a framed hero. */
-html,body{background:#160e20!important}
-body:not(.tool-open) #site-bg{
- background:linear-gradient(180deg,rgba(15,9,23,.14),rgba(15,9,23,.23)),url("prism-field.webp") center/cover no-repeat!important;
- position:fixed;inset:0;pointer-events:none
-}
-body:not(.tool-open) #site-bg::after{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;mask-image:none!important;-webkit-mask-image:none!important;background:radial-gradient(ellipse at 50% 43%,rgba(10,7,18,.43),transparent 78%);opacity:1}
-body.tool-open #site-bg::before{background-size:cover!important}
-.hero{
- width:100%!important;max-width:none!important;margin:0!important;
- min-height:100vh!important;min-height:100svh!important;
- padding:128px clamp(20px,5vw,76px) 74px!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
-}
-.hero::before{background:radial-gradient(ellipse at 50% 47%,rgba(13,8,21,.25),transparent 68%)!important}
-#nav,#nav.scrolled,body.tool-open #nav{background:linear-gradient(110deg,rgba(26,15,37,.83),rgba(14,9,22,.80))!important;border-bottom:1px solid #e2befe21!important;box-shadow:inset 0 1px 0 #f9dcff0d,0 8px 24px #0b051c24}
-.marquee-strip{background:linear-gradient(90deg,#22112e36,#1b1028a6,#22112e36)!important;border-block:1px solid #e2befe12!important}
-.hero-grid{text-shadow:0 5px 26px #09050e80}
-.hero .hero-sub{color:#f1e3f0!important}
-body:not(.tool-open) .wrap .demo-card,body:not(.tool-open) .score-card,body:not(.tool-open) .three-second{
- background:linear-gradient(145deg,rgba(47,28,60,.89),rgba(18,12,26,.91))!important;border-color:#d3a8ed31!important
-}
-body:not(.tool-open) footer{background:rgba(19,11,29,.83)!important}
-/* Shared lens highlight. Pointer position is updated once per frame, no DOM per click. */
-button,a.btn-primary,a.btn-ghost,a.nav-cta,.nav-links>a,.mobile-drawer-panel>a,.mobile-tabs>a,.vc-prism-launch,[role=button],summary,select,input[type=color],input[type=file]::file-selector-button{
- --lg-x:50%;--lg-y:12%;--lg-light:.14;
- -webkit-tap-highlight-color:transparent;
- background-image:radial-gradient(ellipse at var(--lg-x) var(--lg-y),rgba(255,234,255,var(--lg-light)),transparent 68%),linear-gradient(165deg,rgba(255,238,255,.12) 0%,rgba(255,228,255,.035) 38%,rgba(127,69,179,.06) 65%,rgba(222,185,255,.09) 100%)!important;
- transition:box-shadow .28s var(--vc-ease),border-color .25s,color .22s,background-color .25s,scale .28s var(--vc-spring),filter .25s!important;
-}
-button:not(.btn-primary):not(.nav-cta):not([data-close]):not(#googleFallbackBtn),a.btn-ghost,.vcs-tab,.nav-burger,summary{
- border-color:rgba(230,201,250,.25)!important;
- box-shadow:inset 0 1px 0 #f6dfff23,inset 0 -1px 0 #bd88e41b,0 3px 12px #07030e31!important;
-}
-.btn-primary,.nav-cta,#googleFallbackBtn{
- --lg-light:.40;
- background-color:#e7c8f1!important;
- background-image:radial-gradient(ellipse at var(--lg-x,50%) var(--lg-y,12%),#ffffffb5,transparent 68%),linear-gradient(160deg,#fff4fc52,transparent 35%,#bb82d525 75%,#ffffff32)!important;
- border:1px solid #fceaffd9!important;color:#28172e!important;text-shadow:none;
- box-shadow:inset 0 1px 2px #ffffffb3,inset 0 -2px 3px #9959b541,0 6px 15px #13072069!important
-}
-.nav-links>a,.mobile-tabs>a,.vc-prism-launch{border-radius:10px;background-color:transparent;box-shadow:none}
-.nav-links>a{padding:10px 7px!important}
-.nav-links>a.is-current,.mobile-tabs>a.is-current,.lang-btn.active,.lang-btn.is-active,.lang-btn[aria-pressed=true],.vcs-tab[aria-selected=true]{
- background-color:#b681d52b!important;border-color:#e1b7fc7a!important;box-shadow:inset 0 1px 1px #fceaff40,0 4px 14px #6f3a9a46!important
-}
-.lang-btn.active,.lang-btn.is-active{color:#fff!important}
-.lang-switch,.vcs-switch{border-radius:18px}
-@media(hover:hover) and (pointer:fine){
- button:not(:disabled):hover,a.btn-primary:hover,a.btn-ghost:hover,a.nav-cta:hover,.nav-links>a:hover,.mobile-tabs>a:hover,.mobile-drawer-panel>a:hover,.vc-prism-launch:hover,summary:hover,select:hover,input[type=color]:hover{
-  --lg-light:.30;
-  border-color:#e5bcfa9e!important;box-shadow:inset 0 1px 1px #fff2ff5e,inset 0 -1px 3px #d7a2ff38,0 8px 25px -9px #c893ef70!important;filter:brightness(1.07)
- }
- .btn-primary:not(:disabled):hover,.nav-cta:hover{--lg-light:.55;box-shadow:inset 0 1px 2px white,0 10px 26px -8px #f2bcff8c!important}
-}
-button:not(:disabled):active,a.btn-primary:active,a.btn-ghost:active,a.nav-cta:active,.nav-links>a:active,.mobile-tabs>a:active,summary:active,.vc-prism-launch:active,[role=button]:active{scale:.965;--lg-light:.48;filter:brightness(1.1)}
-button:disabled{cursor:not-allowed;filter:saturate(.55);scale:1;box-shadow:none!important}
-button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f1c8ff!important;outline-offset:3px}
+/* Keep the outer page quiet. The homepage artwork lives only inside .hero. */
+html,body{background:#0c0910}
+body:not(.tool-open) footer{background:transparent!important}
+#nav,#nav.scrolled,body.tool-open #nav{background:rgba(15,11,20,.92)!important;border-bottom:1px solid #e2befe21!important;box-shadow:inset 0 1px 0 #f9dcff0d,0 8px 24px #0b051c24}
+/* Native controls stay usable and retain their browser semantics. */
 input[type=checkbox],input[type=radio]{accent-color:#eac6ff;transition:scale .20s var(--vc-spring),filter .22s;cursor:pointer}
 input[type=checkbox]:active,input[type=radio]:active{scale:.83}
 input[type=checkbox]:checked,input[type=radio]:checked{filter:drop-shadow(0 0 5px #e4a7fd69)}
 input[type=range]{accent-color:#e6b6fd;cursor:ew-resize}
 input[type=range]::-webkit-slider-thumb{box-shadow:0 0 9px #d5abf7a0}
 input[type=file]::file-selector-button{color:#f9eaff;background-color:#4a2c62;border:1px solid #cda5e750;border-radius:9px;padding:8px 12px;cursor:pointer}
-input[type=file]::file-selector-button:hover{background-color:#674083}
-select:focus,input[type=color]:focus{border-color:#e4b4f5!important}
-summary{padding:8px 11px;border-radius:9px}
-
 /* A small pause space near the actual service action; never obscures results. */
 .vc-pause{grid-column:1/-1;min-width:0;width:100%;margin:12px 0 0;border:1px solid #bd99d138;border-radius:17px;background:linear-gradient(150deg,#30203fda,#16101fe8 68%);box-shadow:inset 0 1px 1px #f6d4ff19,0 12px 26px -22px #090211;overflow:hidden;text-align:left;isolation:isolate}
 .vc-pause[hidden],.vc-pause [hidden]{display:none!important}
@@ -95,7 +38,6 @@ summary{padding:8px 11px;border-radius:9px}
 .vc-pause-pulse{border:1px solid #c6a0e45e!important;background-color:#352044;color:#eed9fc;border-radius:8px;padding:7px 10px;white-space:nowrap!important;font-size:11px;flex:none}
 #page-scripts .vc-pause{max-width:none}
 @media(max-width:660px){
- .hero{min-height:100svh!important;padding:100px 19px 98px!important}
  .nav-links>a{padding:8px 3px!important}
  .vc-pause-stage{height:172px}
  .vc-pause-head{min-height:51px}
@@ -111,14 +53,10 @@ summary{padding:8px 11px;border-radius:9px}
 #nav .nav-links a{padding-inline:5px!important}
 @media(max-width:1180px){#nav .nav-links{gap:6px!important}#nav .nav-links a{padding-inline:3px!important}}
 #mobileTabs{background:linear-gradient(110deg,#24162fe8,#160e20e8)!important}
-.legal-ambient{position:fixed!important;inset:0!important;height:100vh!important;z-index:-1!important;opacity:1!important;background:linear-gradient(160deg,#120a2099,#160a2299),url("prism-field.webp") center/cover no-repeat!important}
-body[data-doc]{isolation:isolate;background:#1c1127!important}
+.legal-ambient{opacity:.7!important}
+body[data-doc]{isolation:isolate;background:#0d0b12!important}
 body[data-doc] .legal-header{background:rgba(26,16,37,.88);backdrop-filter:blur(12px)}
 body[data-doc] .legal-document{background:linear-gradient(145deg,rgba(42,27,54,.94),rgba(20,14,29,.94))!important}
 body[data-doc] .legal-languages button[aria-pressed=true]{color:#291438!important;background-color:#e7c5f3!important}
 body[data-doc] .policy-nav a,body[data-doc] .back-link{transition:background .23s,border-color .23s,box-shadow .23s}
 body[data-doc] .policy-nav a:hover,body[data-doc] .back-link:hover{background:#b679d82a;box-shadow:inset 0 1px 0 #e3b9f14d}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- button:not(:disabled):not(.vc-pause-head):hover,a.btn-primary:hover,a.btn-ghost:hover,a.nav-cta:hover{scale:1.012}
- button:not(:disabled):not(.vc-pause-head):active,a.btn-primary:active,a.btn-ghost:active,a.nav-cta:active{scale:.965}
-}

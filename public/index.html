@@ -123,8 +123,8 @@
 
   body.tool-open #trail-canvas{opacity:0.72 !important;}
   body.tool-open #site-bg .orb{opacity:0.7;}
-  nav, .mobile-drawer, .modal-backdrop, #cursor-dot, #cursor-ring{position:relative;z-index:500;}
-  nav{position:fixed !important;z-index:500 !important;}
+  #nav, .mobile-drawer, .modal-backdrop, #cursor-dot, #cursor-ring{position:relative;z-index:500;}
+  #nav{position:fixed !important;z-index:500 !important;}
   .mobile-drawer{position:fixed !important;z-index:800 !important;}
 
   /* Page transitions — only when .page-anim is set (never stuck invisible) */
@@ -159,15 +159,15 @@
   @media (hover:none),(pointer:coarse){ #cursor-dot,#cursor-ring{display:none!important;} }
 
   /* ===== Nav ===== */
-  nav{
+  #nav{
     position:fixed;top:0;left:0;right:0;z-index:500;
     display:flex;align-items:center;justify-content:space-between;
     padding:calc(18px + var(--safe-top)) 40px 18px;
     transition:transform .5s var(--ease),background .4s ease,border-color .4s ease;
     border-bottom:1px solid transparent;
   }
-  nav.scrolled{background:rgba(10,10,13,0.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line);}
-  nav.hide-nav{transform:translateY(-110%);}
+  #nav.scrolled{background:rgba(10,10,13,0.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line);}
+  #nav.hide-nav{transform:translateY(-110%);}
   .logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:17px;}.logo-img{width:34px;height:34px;object-fit:contain;display:block;flex-shrink:0;}.logo-text{display:flex;flex-direction:column;line-height:1.1;}.logo-text b{font-weight:700;font-size:16px;letter-spacing:-0.02em;}
   .logo-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);}
   .nav-links{display:flex;gap:28px;font-size:14px;color:var(--muted);}
@@ -275,11 +275,11 @@
   @media (max-width:900px){
     .nav-links{display:none !important;}
     .nav-burger{display:inline-flex !important;}
-    nav{
+    #nav{
       padding-left:12px !important;padding-right:12px !important;gap:8px;
       overflow:visible !important;
     }
-    nav.hide-nav{transform:none !important;} /* never hide top bar on phone */
+    #nav.hide-nav{transform:none !important;} /* never hide top bar on phone */
     .nav-right{gap:6px;min-width:0;flex-shrink:1;}
     .nav-cta{display:none !important;}
     .lang-switch{transform:scale(0.88);transform-origin:right center;}
@@ -797,11 +797,11 @@
     .wrap,.hero{padding-left:16px;padding-right:16px;}
     .scroll-cue{display:none;}
     .step{grid-template-columns:56px 1fr;gap:12px;}
-    nav.hide-nav{transform:none!important;}
+    #nav.hide-nav{transform:none!important;}
     .marquee-track{animation-duration:40s;}
     /* prevent fixed overlays from eating touches */
     .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;}
-    nav.scrolled{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+    #nav.scrolled{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   }
   @media (max-width:480px){
     .hero{padding-top:calc(96px + var(--safe-top));}
@@ -949,7 +949,7 @@
 
   /* ===== Mobile layout hard-fix ===== */
   @media (max-width: 900px){
-    nav{
+    #nav{
       padding: calc(10px + var(--safe-top)) 12px 10px !important;
       gap: 8px;
       flex-wrap: nowrap !important;
@@ -1241,12 +1241,12 @@
     line-height: 1.65 !important;
   }
 
-  nav{
+  #nav{
     background: rgba(7,7,12,0.55) !important;
     backdrop-filter: blur(20px) saturate(150%);
     -webkit-backdrop-filter: blur(20px) saturate(150%);
   }
-  nav.scrolled{
+  #nav.scrolled{
     background: rgba(7,7,12,0.82) !important;
     border-bottom-color: rgba(255,255,255,0.08) !important;
   }
@@ -1338,7 +1338,8 @@
 
 </style>
 <link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-52">
-<link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-55">
+<link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-57">
+<link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-57">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -5506,7 +5507,8 @@ if ('serviceWorker' in navigator) {
 
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
-<script src="/assets/viralclip-liquid.js?v=20261219-55" defer></script>
+<script src="/assets/viralclip-liquid.js?v=20261219-56" defer></script>
+<script src="/assets/viralclip-optics.js?v=20261219-56" defer></script>
 <script src="/assets/studio-workspace.js?v=20261219-55" defer></script>
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
