@@ -54,7 +54,7 @@ function init(){
     if(!pressed)return;const node=pressed;pressed=null;node.removeAttribute('data-vc-liquid-press');
     if(!reduced.matches&&node.isConnected&&!node.disabled){
       node.setAttribute('data-vc-liquid-rebound','');
-      const revision=revisions.get(node);setTimeout(()=>{if(revisions.get(node)!==revision)return;node.removeAttribute('data-vc-liquid-rebound');if(node!==hovered&&node!==pressed)reset(node)},450);
+      const revision=revisions.get(node);setTimeout(()=>{if(revisions.get(node)!==revision)return;node.removeAttribute('data-vc-liquid-rebound');if(node!==hovered&&node!==pressed)reset(node)},580);
     }else reset(node);
   }
   document.addEventListener('pointerup',release,{passive:true});

@@ -14,6 +14,8 @@ const cors = require('cors');
 const multer = require('multer');
 const OpenAI = require('openai');
 const studioService = require('./studio-service');
+const videoAudit = require('./video-audit');
+const coverDesign = require('./cover-design');
 const {createBilling}=require('./paddle-billing');
 
 const REELS_PROMPT_RU = (() => {
@@ -239,11 +241,13 @@ app.post(
           error: 'OPENAI_API_KEY missing. Put sk-... into .env and restart npm start'
         });
       }
+      const gate=gatePaidFeature(authUser(req),'video');
+      if(!gate.ok)return res.status(gate.code==='AUTH'?401:402).json(gate);
       if (!req.file?.buffer?.length) {
         return res.status(400).json({ error: 'No file uploaded (field: file)' });
       }
 
-      const language = (req.body && req.body.language) || 'ru';
+      const language = 'auto';
       const openai = client();
       const ext = guessExt(req.file.mimetype, req.file.originalname);
       const filename = `clip.${ext}`;
@@ -298,457 +302,20 @@ app.post(
   }
 );
 
-app.post(
-  '/api/advise',
-  rateLimit('analyze_h', LIMIT_ANALYZE_PER_HOUR, 60 * 60 * 1000),
-  rateLimit('analyze_d', LIMIT_ANALYZE_PER_DAY, 24 * 60 * 60 * 1000),
-  lockedFeature(async (req, res) => {
-    try {
-      if (!hasKey()) {
-        return res.status(503).json({
-          error: 'OPENAI_API_KEY missing. Put sk-... into .env and restart npm start'
-        });
-      }
-
-      const body = req.body || {};
-      const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
-      const duration = Number(body.duration) || 0;
-      const frames = Array.isArray(body.frames) ? body.frames.slice(0, 12) : [];
-      const metrics = body.metrics || {};
-      const motion = body.motion || {};
-      const audio = body.audio || {};
-      const transcript = body.transcript || {};
-
-      const paidUser = authUser(req);
-      const gate = gatePaidFeature(paidUser, 'video');
-      if (!gate.ok) {
-        return res.status(gate.code === 'AUTH' ? 401 : 402).json({
-          error: gate.error,
-          error_ru: gate.error_ru,
-          code: gate.code || 'COINS',
-          need: gate.need,
-          have: gate.have,
-          freeLeft: gate.freeLeft
-        });
-      }
-      const freeMode = false; // quotas + coins; admins unlimited via gate
-      const chargeVia = gate.via;
-
-      if (!frames.length) {
-        return res.status(400).json({ error: 'frames[] required' });
-      }
-
-      console.log('[analyze]', clientIp(req), 'frames=', frames.length, 'dur=', duration);
-
-      // ----- v3 DATA CONTRACT -----
-      const segsIn = Array.isArray(transcript.segments) ? transcript.segments : [];
-      let transcriptArr = segsIn
-        .map((seg) => ({
-          start: Number(seg.start) || 0,
-          end: Number(seg.end != null ? seg.end : seg.start) || 0,
-          text: String(seg.text || '').trim()
-        }))
-        .filter((seg) => seg.text && !/^(речи нет|no speech|\[silence\]|\[music\])$/i.test(seg.text));
-      const fullText = String(transcript.text || '').trim();
-      if (!transcriptArr.length && fullText.length > 8 && !/^(речи нет|no speech)$/i.test(fullText)) {
-        transcriptArr = [{ start: 0, end: Math.min(duration || 8, 8), text: fullText.slice(0, 800) }];
-      }
-      const speechOk = transcriptArr.length > 0;
-      // Soft fail: still allow AI with visual-only note (don't hard-block product)
-      if (!speechOk) {
-        console.warn('[analyze] weak/no transcript — continuing visual-grounded mode');
-        transcriptArr = [{ start: 0, end: Math.min(duration || 3, 3), text: '[no reliable transcript]' }];
-      }
-      if (!duration || duration <= 0) {
-        return res.status(400).json({ error: 'no_duration', message: 'Duration missing.', error_ru: 'Нет длительности видео.' });
-      }
-      if (frames.length < 3) {
-        return res.status(400).json({ error: 'no_frames', message: 'Not enough frames.', error_ru: 'Мало кадров для анализа.' });
-      }
-      const cutsArr = Array.isArray(motion.cuts)
-        ? motion.cuts.slice(0, 30).map((t) => ({ time: Number(t) || 0, type: 'cut' }))
-        : [];
-      const silence = Number(audio.silenceRatio || 0);
-      const meanRms = Number(audio.meanRms || 0);
-      const contract = {
-        meta: {
-          video_id: 'upload',
-          duration_sec: duration,
-          language,
-          niche: String(body.niche || 'unknown'),
-          goal: String(body.goal || 'views'),
-          output_language: language
-        },
-        transcript: transcriptArr.slice(0, 40),
-        frames: frames.map((f, i) => ({
-          time: typeof f.t === 'number' ? f.t : i,
-          visual: 'see attached image #' + (i + 1),
-          on_screen_text: null,
-          face_visible: null,
-          motion_level: 'unknown'
-        })),
-        audio: {
-          speech_detected: speechOk,
-          speech_clarity: meanRms > 0.02 ? 'clear' : (meanRms > 0.008 ? 'muffled' : 'no_speech'),
-          music_volume: silence > 0.35 ? 'low' : 'medium',
-          long_pauses_sec: silence > 0.4 ? [Number((duration * 0.2).toFixed(1))] : [],
-          background_noise: silence > 0.5 ? 'low' : 'high'
-        },
-        cuts: cutsArr
-      };
-
-
-      const metricsBlock = [
-        `DURATION: ${duration.toFixed(1)}s`,
-        `CLIENT_PRE_SCORES (optional hints, NOT final): hook=${metrics.hook}, pacing=${metrics.pacing}, captions=${metrics.captions}, audio=${metrics.audio}, cta=${metrics.cta}, thumb=${metrics.thumb}`,
-        `MOTION: mean=${Number(motion.meanMotion || 0).toFixed(3)}, hook=${Number(motion.hookMotion || 0).toFixed(3)}, cuts/s=${Number(motion.cutsPerSec || 0).toFixed(2)}, cuts=${JSON.stringify((motion.cuts || []).slice(0, 15))}`,
-        `AUDIO_DATA: silence=${Number(audio.silenceRatio || 0).toFixed(2)}, meanRms=${Number(audio.meanRms || 0).toFixed(3)}, hookRms=${Number(audio.hookRms || 0).toFixed(3)}`,
-        `TRANSCRIPT_WITH_TIMESTAMPS (ONLY source of spoken words): ${(transcript.text || '').slice(0, 1200)}`,
-        `TRANSCRIPT_SEGMENTS: ${JSON.stringify((transcript.segments || []).slice(0, 20))}`,
-        `FRAMES: image frames follow in this message — describe ONLY what is visible there.`
-      ].join('\n');
-
-      const systemRu = REELS_PROMPT_RU;
-      const systemEn = REELS_PROMPT_EN;
-
-      const hardRu = `JSON схема: summary, scores 0-100 (audio может быть null), overall 0-100, top3, strengths, retention_risks (2-3), hook_variants (ровно 3 если hook<90), cards (5-8).
-Каждая карточка: why_it_matters, fix_steps (2-4), example (обяз. для hook/cta/captions/clarity), capcut_path, effort_min.
-Без английских заголовков. Без +X% роста. Конкретика CapCut.`;
-
-      const hardEn = `JSON: summary, scores 0-100 (audio nullable), overall, top3, strengths, retention_risks (2-3), hook_variants (3 if hook<90), cards (5-8) with why_it_matters, fix_steps[2-4], example, capcut_path, effort_min. No fluff.`;
-
-      const content = [
-        {
-          type: 'text',
-          text:
-            (language === 'en' ? hardEn : hardRu) +
-            '\n\nINPUT_CONTRACT_JSON:\n' + JSON.stringify(contract) +
-            '\nCTA window starts at ' + (duration * 0.8).toFixed(1) + 's.\n' +
-            (language === 'uz' ? '\n\nJAVOB TILI: faqat lotin yozuvidagi tabiiy o\'zbekcha. Barcha foydalanuvchiga ko\'rinadigan qiymatlarni tarjima qiling; JSON kalitlari va enum kodlarini saqlang. Ruscha yozmang.\n' : '') +
-            '\n\n' +
-            metricsBlock +
-            '\n\nFrames (look at each image):'
-        }
-      ];
-
-      frames.forEach((f, i) => {
-        const t = typeof f.t === 'number' ? f.t : i;
-        let url = f.dataUrl || f.url || '';
-        if (!url) return;
-        if (!String(url).startsWith('data:')) url = 'data:image/jpeg;base64,' + url;
-        content.push({ type: 'text', text: `\n#${i + 1} t=${Number(t).toFixed(2)}s` });
-        content.push({ type: 'image_url', image_url: { url, detail: 'low' } });
-      });
-
-      const openai = client();
-      const sysContent = language === 'en'
-        ? systemEn
-        : (systemRu + (language === 'uz' ? '\n\nCRITICAL: All user-facing text values must be fluent Latin-script Uzbek (o\'zbek tili); preserve JSON schema keys, enum codes, timestamps and genuine quotes. Do not use Russian filler.' : ''));
-      if (!sysContent || sysContent.length < 200) {
-        console.warn('[analyze] system prompt short — check prompts/ folder on server');
-      }
-      let completion;
-      let lastErr = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          completion = await openai.chat.completions.create({
-            model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-            temperature: 0.3,
-            max_tokens: 3200,
-            response_format: { type: 'json_object' },
-            messages: [
-              { role: 'system', content: sysContent },
-              { role: 'user', content }
-            ]
-          });
-          lastErr = null;
-          break;
-        } catch (e) {
-          lastErr = e;
-          console.warn('[analyze] openai attempt', attempt + 1, e.message);
-          if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
-        }
-      }
-      if (lastErr || !completion) {
-        throw lastErr || new Error('OpenAI empty response');
-      }
-
-      const raw = completion.choices?.[0]?.message?.content || '{}';
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch {
-        // try extract JSON object
-        const m = String(raw).match(/\{[\s\S]*\}/);
-        try {
-          parsed = m ? JSON.parse(m[0]) : { overall_comment: raw, tips: [] };
-        } catch {
-          parsed = { overall_comment: raw, tips: [] };
-        }
-      }
-
-      if (parsed && parsed.error) {
-        return res.status(422).json({
-          error: parsed.error,
-          message: parsed.message || parsed.error,
-          error_ru: parsed.message || parsed.error
-        });
-      }
-
-      // ----- Normalize v4 schema -----
-      function parseTimeSec(t) {
-        if (typeof t === 'number' && Number.isFinite(t)) return t;
-        const str = String(t || '0');
-        const m = str.match(/(\d+):(\d+(?:\.\d+)?)/);
-        if (m) return Number(m[1]) * 60 + Number(m[2]);
-        const n = Number(str);
-        return Number.isFinite(n) ? n : 0;
-      }
-      function formatClock(sec) {
-        sec = Math.max(0, Math.round(Number(sec) || 0));
-        const mm = Math.floor(sec / 60);
-        const ss = sec % 60;
-        return mm + ':' + String(ss).padStart(2, '0');
-      }
-
-      // Critic pass (second call) — strip weak/contradictory cards
-      try {
-        const openai2 = client();
-        const critic = await openai2.chat.completions.create({
-          model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-          temperature: 0.1,
-          max_tokens: 2500,
-          response_format: { type: 'json_object' },
-          messages: [
-            {
-              role: 'system',
-              content: 'You are a strict QA editor for short-form video audits. Input: draft JSON audit + brief timeline facts. Remove or rewrite cards that: (1) ignore a fix already present within ±5s, (2) duplicate another card, (3) use wrong category for timestamp (hook only first 5s), (4) fail CapCut 1-5min concreteness test, (5) invent content. Keep max 7 cards. Preserve schema exactly. Output language same as draft. Return full corrected JSON only.'
-            },
-            {
-              role: 'user',
-              content:
-                'DURATION_SEC: ' + duration + '\nTRANSCRIPT: ' + JSON.stringify(transcriptArr.slice(0, 30)) +
-                '\nCUTS: ' + JSON.stringify((Array.isArray(motion.cuts) ? motion.cuts : []).slice(0, 20)) +
-                '\nDRAFT_JSON:\n' + JSON.stringify(parsed)
-            }
-          ]
-        });
-        const raw2 = critic.choices?.[0]?.message?.content || '';
-        if (raw2) {
-          try {
-            const p2 = JSON.parse(raw2);
-            if (p2 && (Array.isArray(p2.cards) || Array.isArray(p2.tips))) parsed = p2;
-          } catch (_) {}
-        }
-      } catch (critErr) {
-        console.warn('[analyze] critic pass skipped:', critErr.message);
-      }
-
-      // Build cards from new schema or legacy
-      let cards = Array.isArray(parsed.cards) ? parsed.cards.slice() : [];
-      if (!cards.length && Array.isArray(parsed.top_3_fixes)) {
-        cards = parsed.top_3_fixes.map((f, i) => ({
-          id: 'c' + (i + 1),
-          time_start: f.timestamp || formatClock(f.t || 0),
-          time_end: f.timestamp || formatClock(f.t || 0),
-          category: f.severity || 'retention',
-          severity: i < 3 ? 'critical' : 'important',
-          title: String(f.problem || f.title || 'Правка').slice(0, 80),
-          problem: String(f.why_it_kills_views || f.problem || '').slice(0, 220),
-          why_it_matters: String(f.why_it_kills_views || '').slice(0, 160),
-          fix_steps: [f.fix_action, f.rewrite_spoken, f.rewrite_on_screen].filter(Boolean).slice(0, 4),
-          example: f.rewrite_exact || f.rewrite_spoken || '',
-          capcut_path: '',
-          impact: 'удержание',
-          effort_min: 3,
-          confidence: 'medium'
-        }));
-      }
-      if (!cards.length && Array.isArray(parsed.tips)) {
-        cards = parsed.tips.map((t, i) => ({
-          id: 'c' + (i + 1),
-          time_start: formatClock(t.t || 0),
-          time_end: formatClock(t.t || 0),
-          category: t.severity || t.key || 'retention',
-          severity: t.priority === 'high' ? 'critical' : (t.priority === 'low' ? 'polish' : 'important'),
-          title: String(t.title || 'Правка').slice(0, 80),
-          problem: String(t.advice || '').slice(0, 220),
-          why_it_matters: '',
-          fix_steps: [String(t.advice || '').slice(0, 200)],
-          example: '',
-          capcut_path: '',
-          impact: '',
-          effort_min: 3,
-          confidence: 'medium'
-        }));
-      }
-
-      const hasAudioMetrics = !!(audio && (
-        audio.peak != null || audio.rms != null || audio.speech_clarity ||
-        audio.music_volume != null || audio.levels || audio.ebur128
-      ));
-
-      cards = cards.filter((c) => {
-        if (String(c.confidence || 'medium') === 'low') return false;
-        const cat = String(c.category || '');
-        if (!hasAudioMetrics && (cat === 'audio' || /шум|громкост|эхо|music|noise|volume|echo/i.test(String(c.title||'')+String(c.problem||'')))) {
-          return false;
-        }
-        return true;
-      });
-
-      const sevOrder = { critical: 0, important: 1, polish: 2 };
-      cards.sort((a, b) => (sevOrder[a.severity] ?? 1) - (sevOrder[b.severity] ?? 1));
-      cards = cards.slice(0, 8).map((c, i) => {
-        const id = c.id || ('c' + (i + 1));
-        const t0 = parseTimeSec(c.time_start);
-        let steps = (Array.isArray(c.fix_steps) ? c.fix_steps : [c.fix_steps]).filter(Boolean).map((x) => String(x).slice(0, 200));
-        if (steps.length < 2 && c.problem) {
-          steps = steps.concat([
-            'Открой таймлайн на ' + formatClock(t0) + ' и внеси правку по сути проблемы.',
-            'Проверь результат на превью 3 секунды до и после точки.'
-          ]).slice(0, 4);
-        }
-        steps = steps.slice(0, 4);
-        while (steps.length < 2) steps.push('Уточни правку на таймкоде ' + formatClock(t0) + ' в CapCut.');
-        const cat = String(c.category || 'retention').slice(0, 24);
-        let example = String(c.example || '').slice(0, 280);
-        if (!example && ['hook', 'cta', 'captions', 'clarity'].includes(cat)) {
-          example = String(c.problem || '').slice(0, 160);
-        }
-        return {
-          id: String(id),
-          time_start: String(c.time_start || formatClock(t0)),
-          time_end: String(c.time_end || c.time_start || formatClock(t0)),
-          t: t0,
-          category: cat,
-          severity: ['critical', 'important', 'polish'].includes(c.severity) ? c.severity : 'important',
-          title: String(c.title || '').slice(0, 80),
-          problem: String(c.problem || '').slice(0, 220),
-          why_it_matters: String(c.why_it_matters || '').slice(0, 160),
-          fix_steps: steps,
-          example,
-          capcut_path: String(c.capcut_path || '').slice(0, 160),
-          impact: String(c.impact || '').slice(0, 100),
-          effort_min: Math.max(1, Math.min(30, Number(c.effort_min) || 3)),
-          confidence: ['high', 'medium', 'low'].includes(c.confidence) ? c.confidence : 'medium'
-        };
-      });
-
-      // Scores 0-100 weighted
-      const sc = parsed.scores || {};
-      function as100(v) {
-        if (v == null || v === '') return null;
-        let n = Number(v);
-        if (!Number.isFinite(n)) return null;
-        if (n <= 10) n = n * 10; // model sometimes returns 0-10
-        return Math.max(0, Math.min(100, Math.round(n)));
-      }
-      let score100 = {
-        hook: as100(sc.hook),
-        retention: as100(sc.retention != null ? sc.retention : sc.pacing),
-        readability: as100(sc.readability != null ? sc.readability : sc.captions),
-        audio: hasAudioMetrics ? as100(sc.audio) : null,
-        cta: as100(sc.cta)
-      };
-      const weights = { hook: 0.30, retention: 0.25, readability: 0.15, cta: 0.15, audio: 0.15 };
-      let wSum = 0, acc = 0;
-      Object.keys(weights).forEach((k) => {
-        if (score100[k] == null || !Number.isFinite(score100[k])) return;
-        wSum += weights[k];
-        acc += score100[k] * weights[k];
-      });
-      let aiScore = Number(parsed.overall != null ? parsed.overall : parsed.score);
-      if (wSum > 0) aiScore = Math.round(acc / wSum);
-      if (!Number.isFinite(aiScore)) aiScore = 50;
-
-      let retention_risks = Array.isArray(parsed.retention_risks)
-        ? parsed.retention_risks.slice(0, 3).map((r) => ({ time: String(r.time || ''), reason: String(r.reason || '').slice(0, 120) }))
-        : [];
-      if (retention_risks.length < 2 && cards.length) {
-        cards.slice(0, 3).forEach((c) => {
-          if (retention_risks.length >= 3) return;
-          retention_risks.push({ time: c.time_start, reason: (c.title || c.problem || '').slice(0, 120) });
-        });
-      }
-
-      let hook_variants = Array.isArray(parsed.hook_variants)
-        ? parsed.hook_variants.slice(0, 3).map((h) => ({
-            type: String(h.type || '').slice(0, 40),
-            spoken: String(h.spoken || '').slice(0, 160),
-            on_screen: String(h.on_screen || '').slice(0, 80)
-          })).filter((h) => h.spoken || h.on_screen)
-        : [];
-      // If model returned empty variants but hook weak, leave empty for FE (don't invent)
-
-      // Map to legacy tips for old UI paths
-      const tips = cards.map((c) => ({
-        t: c.t,
-        priority: c.severity === 'critical' ? 'high' : (c.severity === 'polish' ? 'low' : 'mid'),
-        severity: c.category,
-        title: c.title,
-        advice: [c.problem, c.why_it_matters].concat(c.fix_steps || []).filter(Boolean).join(' · ')
-      }));
-
-
-      let coinsLeft = null;
-      let charged = 0;
-      let userOut = null;
-      if (paidUser) {
-        const after = commitFeatureUse(paidUser.email, 'video', chargeVia);
-        userOut = publicUser(after || paidUser);
-        coinsLeft = userOut ? userOut.coins : null;
-        charged = chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0;
-      }
-
-      let overallComment = String(parsed.summary || parsed.overall_comment || '').trim();
-      overallComment = overallComment.replace(/\n?Calculation:\s*[^\n]+/gi, '').replace(/\n?Расчёт:\s*[^\n]+/gi, '').trim();
-
-      // Log for QA
-      try {
-        console.log('[analyze] cards=', cards.length, 'score=', aiScore, 'summary=', overallComment.slice(0, 80));
-      } catch (_) {}
-
-      res.json({
-        overall_comment: overallComment,
-        summary: overallComment,
-        genre: (parsed.genre && String(parsed.genre).toLowerCase() !== 'unknown')
-          ? parsed.genre
-          : (language === 'ru' ? 'short-form' : 'short-form'),
-        score: Number.isFinite(aiScore) ? Math.max(0, Math.min(100, Math.round(aiScore))) : undefined,
-        scores10: score100,
-        scores: score100,
-        scores100: score100,
-        overall: aiScore,
-        top3: Array.isArray(parsed.top3) && parsed.top3.length
-          ? parsed.top3.map(String).slice(0, 3)
-          : cards.slice(0, 3).map((c) => c.id),
-        strengths: Array.isArray(parsed.strengths)
-          ? parsed.strengths.map((x) => String(x).slice(0, 200)).slice(0, 2)
-          : [],
-        retention_risks,
-        hook_variants,
-        cards,
-        tips: tips.map((tip) => ({
-          t: Number(tip.t) || 0,
-          title: String(tip.title || '').slice(0, 140),
-          advice: String(tip.advice || '').slice(0, 1600),
-          text: [tip.title, tip.advice].filter(Boolean).join('. ').slice(0, 1700),
-          key: String(tip.severity || tip.key || 'retention').slice(0, 32),
-          severity: String(tip.severity || 'retention').slice(0, 32),
-          priority: String(tip.priority || 'mid').slice(0, 8)
-        })),
-        engine: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-        coinsLeft,
-        charged,
-        guest: !paidUser,
-        user: userOut
-      });
-
-    } catch (err) {
-      const msg = err?.message || String(err);
-      console.error('[analyze] error:', msg);
-      res.status(err?.status || 500).json({ error: msg });
+app.post('/api/advise',
+  rateLimit('analyze_h', LIMIT_ANALYZE_PER_HOUR, 60*60*1000),
+  rateLimit('analyze_d', LIMIT_ANALYZE_PER_DAY, 24*60*60*1000),
+  lockedFeature(async(req,res)=>{
+    const user=authUser(req),gate=gatePaidFeature(user,'video');
+    if(!gate.ok)return res.status(gate.code==='AUTH'?401:402).json(gate);
+    if(!hasKey())return res.status(503).json({error:'AI service not configured'});
+    try{
+      const result=await videoAudit.audit(client(),req.body||{});
+      const after=publicUser(commitFeatureUse(user.email,'video',gate.via)||user);
+      res.json({...result,user:after,coinsLeft:after.coins,charged:gate.via==='coins'?COINS_PER_ANALYSIS:0,guest:false});
+    }catch(err){
+      console.warn('[video-audit] failed',err.status||500,err.code||'');
+      res.status(err.status===400?400:502).json({error:'Video audit did not complete. No coins charged.',error_ru:'Видеоанализ не завершён. Монеты не списаны.',error_uz:'Video tahlili yakunlanmadi. Tanga yechilmadi.'});
     }
   })
 );
@@ -1242,7 +809,7 @@ app.get('/api/auth/me', (req, res) => {
 // ----- Paddle-only billing (old manual ordering disabled) -----
 app.get('/api/billing/catalog', (req,res)=>{
   const u=authUser(req);
-  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST},paddle:paddle.config(u)});
+  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST,coverDesign:coverDesign.DESIGN_COST},paddle:paddle.config(u)});
 });
 app.post('/api/billing/checkout',rateLimit('checkout',12,60000),paddle.checkout);
 app.post('/api/billing/portal',rateLimit('portal',12,60000),paddle.portal);
@@ -2055,7 +1622,7 @@ function finishStudio(user,cost,field){
   const updated=updateUser(user.email,u=>{
     if(!isAdminUser(u)){
       if(!hasStudioAccess(u)||(Number(u.coins)||0)<cost)throw new Error('Balance or plan changed during generation');
-      u.coins=Number(u.coins)-cost;
+      u.coins=(Number(u.coins)||0)-cost;
     }
     u[field]=(Number(u[field])||0)+1;
   });
@@ -2064,6 +1631,7 @@ function finishStudio(user,cost,field){
 }
 // Localized, actionable explanations with a non-sensitive error code.
 const COVER_ERRORS={
+ AI_REFERENCE_UNSUPPORTED:['This image provider creates images from text only. Remove the reference or select AI design.','Этот поставщик рисует по тексту. Убери референс или выбери AI-дизайн.','Bu xizmat matndan tasvir yaratadi. Namunani olib tashlang yoki AI dizaynni tanlang.'],
  AI_ORG_VERIFY:['OpenAI requires organization verification for the image model.','OpenAI требует подтвердить организацию для генерации изображений.','OpenAI rasm yaratish uchun tashkilotni tasdiqlashni talab qilmoqda.'],
  AI_QUOTA:['The OpenAI API balance or usage limit is exhausted. Check API billing.','Закончился баланс или лимит OpenAI API. Проверьте раздел Billing в OpenAI Platform.','OpenAI API balansi yoki limiti tugagan. Billing bo‘limini tekshiring.'],
  AI_KEY:['The OpenAI API key was rejected. Check the server configuration.','OpenAI отклонил API-ключ. Проверьте настройки сервера.','OpenAI API kalitini rad etdi. Server sozlamalarini tekshiring.'],
@@ -2104,10 +1672,19 @@ app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async
 }));
 app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
   try {
-    const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
+    const designMode=req.body?.mode==='design';
+    const cost=designMode?coverDesign.DESIGN_COST:studioService.COVER_COST;
+    const user=studioAccount(req,res,cost);if(!user)return;
     const input=studioService.parseCover(req.body||{});
-    if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
-    const image=await studioService.generateCover(fetch,OPENAI_API_KEY,input,{
+    if(designMode){
+      if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
+      const output=await coverDesign.generate(client(),input,['ru','en','uz'].includes(req.body.language)?req.body.language:'ru',req.body.hasReference===true,process.env.OPENAI_TEXT_MODEL||'gpt-4o-mini');
+      return res.json({ok:true,...output,...finishStudio(user,cost,'coversUsed')});
+    }
+    const provider=String(process.env.COVER_IMAGE_PROVIDER||'openai').trim().toLowerCase();
+    if(provider==='openai'&&!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
+    if(!['openai','stability'].includes(provider))return studioError(res,{code:'AI_MODEL_CONFIG'},'cover');
+    const image=provider==='stability'?await coverDesign.generateStability(fetch,input,String(process.env.STABILITY_API_KEY||'').trim()):await studioService.generateCover(fetch,OPENAI_API_KEY,input,{
       model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1',
       quality:['low','medium','high'].includes(process.env.OPENAI_IMAGE_QUALITY)?process.env.OPENAI_IMAGE_QUALITY:'medium'
     });

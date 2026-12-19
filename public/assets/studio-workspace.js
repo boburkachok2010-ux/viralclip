@@ -10,7 +10,7 @@ balance:['Баланс Studio','Studio balance','Studio balansi'],
 strategyTab:['Стратегия продвижения','Growth strategy','Rivojlantirish strategiyasi'],
 strategyTabDesc:['7 / 14 / 30 дней','7 / 14 / 30 days','7 / 14 / 30 kun'],
 coverTab:['Генератор обложек','Cover generator','Muqova generatori'],
-coverTabDesc:['20 монет · PNG 9:16','20 coins · 9:16 PNG','20 tanga · PNG 9:16'],
+coverTabDesc:['Дизайн бесплатно · PNG 9:16','Free design · 9:16 PNG','Bepul dizayn · PNG 9:16'],
 briefTitle:['Бриф бренда','Brand brief','Brend haqida ma’lumot'],
 briefDesc:['Чем конкретнее исходные данные, тем полезнее стратегия.','Specific inputs make a strategy more useful.','Aniq ma’lumot strategiyani foydaliroq qiladi.'],
 niche:['Ниша *','Niche *','Soha *'],
@@ -54,7 +54,12 @@ out4:['KPI и оптимизация','KPIs & optimization','KPI va optimallasht
 out4d:['Что измерять и как менять стратегию по результатам.','What to measure and how to adjust your strategy.','Nimani o‘lchash va natijaga ko‘ra strategiyani qanday o‘zgartirish.'],
 briefBased:['Рекомендации строятся на твоём брифе; неизвестные метрики отмечаются явно.','Recommendations use your brief; unknown metrics are marked explicitly.','Tavsiyalar brifga asoslanadi; noma’lum ko‘rsatkichlar ochiq belgilanadi.'],
 coverTitle:['Создай обложку Reels','Create a Reels cover','Reels muqovasini yarating'],
-coverDesc:['ИИ рисует оригинальное изображение. Заголовок и оформление ты можешь менять без повторного списания.','AI creates original imagery. Edit the headline and layout without paying again.','Sun’iy intellekt original tasvir yaratadi. Sarlavha va dizaynni qayta to‘lovsiz tahrirlang.'],
+coverDesc:['AI-дизайн создаёт графическую композицию с заголовком и твоим фото без доступа к модели изображений. Режим AI-рисования требует подключённого сервиса изображений.','AI design builds a graphic composition with your headline and photo without an image model. AI illustration requires a connected image provider.','AI dizayn sarlavha va rasmingiz bilan grafik kompozitsiya yaratadi. AI tasvir yaratish rejimi rasm xizmatiga ruxsat talab qiladi.'],
+freeDesign:['Бесплатно','Free','Bepul'],
+coverMode:['Режим создания','Creation mode','Yaratish rejimi'],
+coverDesignMode:['AI-дизайн · бесплатно','AI design · free','AI dizayn · bepul'],
+coverImageMode:['AI-рисование · 20 монет','AI illustration · 20 coins','AI tasvir · 20 tanga'],
+designWorking:['AI подбирает композицию, палитру и заголовок…','AI is designing the layout, palette and headline…','AI kompozitsiya, ranglar va sarlavhani tanlamoqda…'],
 coverTopic:['Тема видео *','Video topic *','Video mavzusi *'],
 coverTopicPh:['Что зритель должен понять или почувствовать?','What should your viewer understand or feel?','Tomoshabin nimani tushunishi yoki his qilishi kerak?'],
 coverHeadline:['Текст на обложке','Cover headline','Muqova sarlavhasi'],
@@ -73,7 +78,7 @@ pricingDesc:['Монеты уже входят в ежемесячную под�
 monthly:['/ мес','/ mo','/ oy'],coinsMonth:['монет / месяц','coins / month','tanga / oy'],
 starter1:['До 10 анализов видео по 10 монет','Up to 10 video audits at 10 coins','10 tangadan 10 tagacha video tahlili'],starter2:['AI-разбор по кадрам и таймкодам','AI frame and timestamp feedback','AI kadr va taymkod tahlili'],lang3:['RU / EN / UZ','RU / EN / UZ','RU / EN / UZ'],
 popular:['Выгодный выбор','Most popular','Ommabop'],pro1:['До 25 запросов по 10 монет','Up to 25 requests at 10 coins','10 tangadan 25 tagacha so‘rov'],pro2:['Анализ видео и генерация сценариев','Video analysis and script generation','Video tahlili va ssenariy yaratish'],pro3:['На 36% дешевле за монету, чем Starter','36% lower cost per coin than Starter','Starterga nisbatan tanga 36% arzon'],
-studio1:['Анализ видео и сценарии','Video analysis and scripts','Video tahlili va ssenariylar'],studio2:['Instagram-аудит · 10 монет','Instagram audit · 10 coins','Instagram tahlili · 10 tanga'],studio3:['SMM-стратегия · 20–50 монет','SMM strategy · 20–50 coins','SMM strategiya · 20–50 tanga'],studio4:['AI-обложки · 20 монет','AI covers · 20 coins','AI muqova · 20 tanga'],studio5:['На 47% дешевле за монету, чем Starter','47% lower cost per coin than Starter','Starterga nisbatan tanga 47% arzon'],
+studio1:['Анализ видео и сценарии','Video analysis and scripts','Video tahlili va ssenariylar'],studio2:['Instagram-аудит · 10 монет','Instagram audit · 10 coins','Instagram tahlili · 10 tanga'],studio3:['SMM-стратегия · 20–50 монет','SMM strategy · 20–50 coins','SMM strategiya · 20–50 tanga'],studio4:['AI-дизайн бесплатно · AI-картинки 20 монет','Free AI design · AI images 20 coins','AI dizayn bepul · AI tasvir 20 tanga'],studio5:['На 47% дешевле за монету, чем Starter','47% lower cost per coin than Starter','Starterga nisbatan tanga 47% arzon'],
 chooseStarter:['Выбрать Starter','Choose Starter','Starter tanlash'],choosePro:['Выбрать Pro','Choose Pro','Pro tanlash'],chooseStudio:['Выбрать Studio','Choose Studio','Studio tanlash'],
 paymentNote:['Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.','Subscriptions are currently handled manually. Automatic billing requires Paddle activation.','Obunalar hozircha qo‘lda rasmiylashtiriladi. Avtomatik to‘lov uchun Paddle ulanishi kerak.'],
 loginGate:['Войди, чтобы создавать стратегии и обложки.','Log in to create strategies and covers.','Strategiya va muqova yaratish uchun kiring.'],studioGate:['Генерация доступна только с активной подпиской Studio.','Generation requires an active Studio subscription.','Yaratish uchun faol Studio obunasi kerak.'],login:['Войти','Log in','Kirish'],plans:['Тарифы','Plans','Tariflar'],
@@ -101,7 +106,7 @@ const $=id=>document.getElementById(id);
 const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()==='uz'?2:1]};
 const val=id=>($(id)?.value||'').trim();
 const costs={7:20,14:35,30:50};
-const state={busy:'',email:null,plan:null,image:null,palette:[],tab:'strategy',statuses:{}};
+const state={busy:'',email:null,plan:null,image:null,reference:null,palette:[],tab:'strategy',statuses:{}};
 const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
 const append=(parent,...children)=>{children.forEach(ch=>{if(ch)parent.appendChild(ch)});return parent};
 const btn=(label,fn)=>{const b=node('button','btn-ghost',label);b.type='button';b.addEventListener('click',fn);return b};
@@ -118,7 +123,7 @@ function setTab(which,focus=false){
 function syncAccount(){
   const u=B.user();const email=u&&u.email||null;
   if(state.email!==email){
-    if(state.email!==null){state.plan=null;state.image=null;state.palette=[];$('smmResult').replaceChildren();$('smmResult').hidden=true;$('vcsCoverCanvas').hidden=true;$('vcsCoverEmpty').hidden=false;$('vcsCoverDownload').disabled=true;setStatus('smmStatus','');setStatus('vcsCoverStatus','');}
+    if(state.email!==null){state.plan=null;state.image=null;state.reference=null;state.palette=[];$('smmResult').replaceChildren();$('smmResult').hidden=true;$('vcsCoverCanvas').hidden=true;$('vcsCoverEmpty').hidden=false;$('vcsCoverDownload').disabled=true;setStatus('smmStatus','');setStatus('vcsCoverStatus','');}
     state.email=email;
   }
   $('vcsBalance').textContent=u?(u.isAdmin?t('admin'):Math.max(0,Number(u.coins)||0)+' '+t('coins')):'—';
@@ -137,7 +142,7 @@ function updateButtons(){
   const cost=costs[Number(val('smmDays'))]||35;
   const admin=B.user()?.isAdmin===true;
   $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+(admin?t('adminFree'):cost+' '+t('coins'));
-  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':admin?t('adminGenerateCover')+' · '+t('adminFree'):t('generateCover');
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')==='design'?t('freeDesign'):'20 '+t('coins')));
   const overrides={coverTabDesc:'adminCoverTabDesc',chargeNote:'adminChargeNote',days7:'adminDay7',days14:'adminDay14',days30:'adminDay30'};
   document.querySelectorAll('[data-vcs]').forEach(n=>{if(overrides[n.dataset.vcs])n.textContent=t(admin?overrides[n.dataset.vcs]:n.dataset.vcs);});
   $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
@@ -228,7 +233,7 @@ function renderPlan(p,scroll=true){
       append(day,append(node('summary'),node('span','',t('day')+' '+row.day),node('strong','',row.topic)));
       const body=node('div','vcs-day-content');
       for(const k of ['stage','format','objective','hook','execution','cta','kpi']){const line=node('p');append(line,node('b','',t(k==='kpi'?'metric':k)+': '),document.createTextNode(row[k]||''));append(body,line)}
-      if(row.cover)append(body,btn(t('makeCover')+' · '+(B.user()?.isAdmin?t('adminFree'):'20 '+t('coins')),()=>transferCover(row,p)));
+      if(row.cover)append(body,btn(t('makeCover')+' · '+(B.user()?.isAdmin?t('adminFree'):t('coverDesignMode')),()=>transferCover(row,p)));
       append(day,body);append(week,day);
     });append(calendar,week);
   }
@@ -281,6 +286,12 @@ function drawCover(){
   const c=$('vcsCoverCanvas'),ctx=c.getContext('2d');if(!ctx)return;
   const im=state.image,w=c.width,h=c.height,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight);
   const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.clearRect(0,0,w,h);ctx.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);
+  if(state.reference){
+    const ref=state.reference,align=val('vcsCoverAlign'),rw=w*.82,rh=h*.46,x=(w-rw)/2,y=align==='top'?h*.46:h*.10;
+    const k=Math.max(rw/ref.naturalWidth,rh/ref.naturalHeight),sw=ref.naturalWidth*k,sh=ref.naturalHeight*k;
+    ctx.save();ctx.beginPath();ctx.roundRect(x,y,rw,rh,46);ctx.clip();ctx.drawImage(ref,x+(rw-sw)/2,y+(rh-sh)/2,sw,sh);ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,rw,rh,46);ctx.stroke();
+  }
   const headline=val('vcsCoverHeadline'),brand=val('vcsCoverBrand');
   if(headline||brand){
     const align=val('vcsCoverAlign'),accent=safeColor(val('vcsCoverAccent')),margin=96;
@@ -298,18 +309,23 @@ function drawCover(){
 $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
-    if(!await preflight(20))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
+    const mode=val('vcsCoverMode')==='image'?'image':'design';
+    if(!await preflight(mode==='design'?0:20))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
     setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
-    setStatus('vcsCoverStatus',t('imageWorking'));
+    setStatus('vcsCoverStatus',t(mode==='design'?'designWorking':'imageWorking'));
     const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);
-    const json=await api('/api/smm-cover',{topic:val('vcsCoverTopic'),headline:val('vcsCoverHeadline'),brand:val('vcsCoverBrand'),style:val('vcsCoverStyle'),palette,reference},owner);
+    const json=await api('/api/smm-cover',{topic:val('vcsCoverTopic'),headline:val('vcsCoverHeadline'),brand:val('vcsCoverBrand'),style:val('vcsCoverStyle'),palette,mode,language:B.lang(),hasReference:!!reference,reference:mode==='image'?reference:''},owner);
     if(typeof json.image!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(json.image))throw new Error(t('incomplete'));
-    state.image=await loadImage(json.image);
+    const generatedImage=await loadImage(json.image),localReference=mode==='design'&&reference?await loadImage(reference):null;
+    if(B.user()?.email!==owner)throw new Error(t('network'));
+    state.image=generatedImage;state.reference=localReference;
+    if(json.design){if(!val('vcsCoverHeadline'))$('vcsCoverHeadline').value=json.design.headline||'';$('vcsCoverAlign').value=localReference&&json.design.align==='center'?'bottom':json.design.align;$('vcsCoverAccent').value=safeColor(json.design.palette[1]);}
     if(B.user()?.email!==owner){state.image=null;throw new Error(t('network'))}
     $('vcsCoverEmpty').hidden=true;$('vcsCoverCanvas').hidden=false;$('vcsCoverDownload').disabled=false;drawCover();if(document.fonts)document.fonts.ready.then(drawCover);
     setStatus('vcsCoverStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
   }catch(err){setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('cover');state.busy='';updateButtons()}}
 });
+$('vcsCoverMode').addEventListener('change',updateButtons);
 $('vcsCoverDownload').addEventListener('click',()=>{if(state.image){drawCover();$('vcsCoverCanvas').toBlob(blob=>{if(blob)fileDownload(blob,'ViralClip_Reels_Cover.png')},'image/png')}});
 for(const id of ['vcsCoverHeadline','vcsCoverBrand','vcsCoverAccent','vcsCoverAlign','vcsCoverFont'])$(id).addEventListener('input',drawCover);
 $('smmDays').addEventListener('change',updateButtons);

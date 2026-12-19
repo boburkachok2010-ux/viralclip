@@ -1338,8 +1338,8 @@
 
 </style>
 <link rel="stylesheet" href="/assets/viralclip-studio.css?v=20261218-52">
-<link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-57">
-<link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-57">
+<link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-60">
+<link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-60">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1867,7 +1867,7 @@
       <span class="vcs-tab-icon">✦</span><span><b data-vcs="strategyTab">Стратегия продвижения</b><small data-vcs="strategyTabDesc">7 / 14 / 30 дней</small></span>
     </button>
     <button class="vcs-tab" type="button" id="vcsCoverTab" role="tab" aria-selected="false" aria-controls="vcsCoverPanel" tabindex="-1">
-      <span class="vcs-tab-icon">◈</span><span><b data-vcs="coverTab">Генератор обложек</b><small data-vcs="coverTabDesc">20 монет · PNG 9:16</small></span>
+      <span class="vcs-tab-icon">◈</span><span><b data-vcs="coverTab">Генератор обложек</b><small data-vcs="coverTabDesc">Дизайн бесплатно · PNG 9:16</small></span>
     </button>
   </div>
   <div id="vcsStrategyPanel" role="tabpanel" aria-labelledby="vcsStrategyTab">
@@ -1917,13 +1917,14 @@
         <form class="vcs-form" id="vcsCoverForm">
           <div class="vcs-field vcs-wide"><label for="vcsCoverTopic" data-vcs="coverTopic">Тема видео *</label><textarea id="vcsCoverTopic" rows="3" required maxlength="450" data-vcs-ph="coverTopicPh"></textarea></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverHeadline" data-vcs="coverHeadline">Текст на обложке</label><input id="vcsCoverHeadline" maxlength="80" data-vcs-ph="coverHeadlinePh"></div>
+          <div class="vcs-field"><label for="vcsCoverMode" data-vcs="coverMode">Режим</label><select id="vcsCoverMode"><option value="design" data-vcs="coverDesignMode">AI-дизайн · бесплатно</option><option value="image" data-vcs="coverImageMode">AI-рисование · 20 монет</option></select></div>
           <div class="vcs-field"><label for="vcsCoverStyle" data-vcs="coverStyle">Стиль изображения</label><select id="vcsCoverStyle"><option value="editorial" data-vcs="editorial">Editorial</option><option value="cinematic" data-vcs="cinematic">Cinematic</option><option value="minimal" data-vcs="minimal">Минимализм</option><option value="bold" data-vcs="bold">Контрастный</option><option value="product" data-vcs="productStyle">Продуктовый</option></select></div>
           <div class="vcs-field"><label for="vcsCoverAccent" data-vcs="accent">Цвет акцента</label><input type="color" id="vcsCoverAccent" value="#d8a9ef"></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverBrand" data-vcs="brand">Название бренда</label><input id="vcsCoverBrand" maxlength="100"></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverFile" data-vcs="reference">Фото или кадр из видео (необязательно)</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"><small data-vcs="referenceNote">Из видео берётся один кадр. Файл должен принадлежать тебе или использоваться с разрешения.</small></div>
           <div class="vcs-field"><label for="vcsCoverAlign" data-vcs="placement">Положение текста</label><select id="vcsCoverAlign"><option value="bottom" data-vcs="bottom">Внизу</option><option value="center" data-vcs="center">По центру</option><option value="top" data-vcs="top">Вверху</option></select></div>
           <div class="vcs-field"><label for="vcsCoverFont" data-vcs="fontSize">Размер текста</label><input type="range" id="vcsCoverFont" min="68" max="118" value="94" step="2"></div>
-          <div class="vcs-submit vcs-wide"><button class="btn-primary" id="vcsCoverGenerate" type="submit" data-vcs="generateCover">Создать обложку · 20 монет</button><span data-vcs="chargeNote">Списание только после готового результата</span></div>
+          <div class="vcs-submit vcs-wide"><button class="btn-primary" id="vcsCoverGenerate" type="submit" data-vcs="generateCover">Создать обложку · бесплатно</button><span data-vcs="chargeNote">Списание только после готового результата</span></div>
           <p id="vcsCoverStatus" class="vcs-status vcs-wide" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -3271,49 +3272,40 @@
   }
 
   function pickFrameTimes(dur){
-    dur = dur || 15;
-    var times = [];
-    // v3: start at 0.5s (avoid black first frame), every ~2s
-    var step = 2.0;
-    for(var t = 0.5; t < dur - 0.05; t += step) times.push(+t.toFixed(2));
-    if(!times.length) times.push(Math.min(0.5, Math.max(0.1, dur * 0.1)));
-    var last = +Math.max(times[times.length-1] || 0.5, dur - 0.35).toFixed(2);
-    if(times.indexOf(last) < 0 && last < dur) times.push(last);
-    return times;
+    var end=Math.max(0,dur-.06), times=[0.08,.35,.7,1.1,1.6,2.2,2.9,end-.7,end-.25,end];
+    for(var i=0;i<34;i++) times.push(end*i/33);
+    return Array.from(new Set(times.filter(t=>t>=0&&t<=end).map(t=>+t.toFixed(2)))).sort((a,b)=>a-b);
   }
-
+  function selectEvidenceFrames(frames,motion){
+    var list=frames.filter(f=>f.url), picked=new Set();
+    if(list.length<=18)return list;
+    list.slice(0,5).forEach(f=>picked.add(f));list.slice(-3).forEach(f=>picked.add(f));
+    (motion.diffs||[]).slice().sort((a,b)=>b.d-a.d).slice(0,4).forEach(m=>{var f=list.reduce((a,b)=>Math.abs(b.t-m.t)<Math.abs(a.t-m.t)?b:a);picked.add(f);});
+    for(var i=0;i<list.length&&picked.size<18;i++){var best=list.filter(f=>!picked.has(f)).sort((a,b)=>Math.min(...Array.from(picked,f=>Math.abs(b.t-f.t)))-Math.min(...Array.from(picked,f=>Math.abs(a.t-f.t))))[0];if(best)picked.add(best);}
+    return Array.from(picked).sort((a,b)=>a.t-b.t);
+  }
   function captureFrames(times){
-    return new Promise(function(resolve){
-      var v = previewVideo;
-      var c = document.createElement('canvas');
-      var ctx = c.getContext('2d', { willReadFrequently: true });
-      var out = [], i = 0;
-      var maxW = 320;
-      v.pause();
+    return new Promise(resolve=>{
+      var v=previewVideo,c=document.createElement('canvas'),ctx=c.getContext('2d'),m=document.createElement('canvas'),mc=m.getContext('2d',{willReadFrequently:true}),out=[],i=0;
+      m.width=m.height=96;v.pause();
       function next(){
-        if(i >= times.length){ resolve(out); return; }
-        var t = Math.min(Math.max(0, times[i]), Math.max(0, (appState.duration || 1) - 0.04));
-        var done = false;
-        function onSeek(){
-          if(done) return; done = true;
-          v.removeEventListener('seeked', onSeek);
-          try{
-            var vw = v.videoWidth || 640, vh = v.videoHeight || 360;
-            var scale = Math.min(1, maxW / vw);
-            c.width = Math.max(1, Math.round(vw * scale));
-            c.height = Math.max(1, Math.round(vh * scale));
-            ctx.drawImage(v, 0, 0, c.width, c.height);
-            var img = ctx.getImageData(0, 0, c.width, c.height);
-            var url = null;
-            try { url = c.toDataURL('image/jpeg', 0.7); } catch(e) {}
-            out.push({ t: t, url: url, data: img.data, w: c.width, h: c.height });
-          }catch(err){ out.push({ t: t, url: null, data: null, w:0, h:0 }); }
-          i++; setTimeout(next, 30);
+        if(i>=times.length){resolve(out);return;}
+        var target=Math.min(Math.max(0,times[i]),Math.max(0,appState.duration-.04)),done=false,timer;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',onSeek);
+          if(ok&&v.readyState>=2){try{
+            var vw=v.videoWidth,vh=v.videoHeight,scale=Math.min(1,540/vw,960/vh);
+            if(!vw||!vh)throw Error('No video dimensions');
+            c.width=Math.round(vw*scale);c.height=Math.round(vh*scale);ctx.drawImage(v,0,0,c.width,c.height);
+            mc.drawImage(v,0,0,96,96);
+            out.push({t:+v.currentTime.toFixed(3),url:c.toDataURL('image/jpeg',.83),data:mc.getImageData(0,0,96,96).data,w:c.width,h:c.height});
+          }catch(e){console.warn('Frame capture skipped');}}
+          i++;setTimeout(next,12);
         }
-        v.addEventListener('seeked', onSeek);
-        try{ v.currentTime = t; }catch(e){ out.push({ t: t, url: null, data: null, w:0, h:0 }); i++; setTimeout(next, 30); }
-      }
-      next();
+        function onSeek(){finish(true);}
+        v.addEventListener('seeked',onSeek);timer=setTimeout(()=>finish(false),1800);
+        try{if(Math.abs(v.currentTime-target)<.012&&v.readyState>=2&&!v.seeking)finish(true);else v.currentTime=target;}catch(e){finish(false);}
+      }next();
     });
   }
 
@@ -3325,7 +3317,7 @@
       sum += Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]);
       n++;
     }
-    return n ? (sum / n) / 255 : 0;
+    return n ? (sum / n) / (255*3) : 0;
   }
 
   function analyzeMotion(frames){
@@ -3333,7 +3325,7 @@
     var cuts = [];
     for(var i = 1; i < frames.length; i++){
       var d = frameDiff(frames[i-1].data, frames[i].data);
-      diffs.push({ t: frames[i].t, d: d });
+      diffs.push({ start:frames[i-1].t,t: frames[i].t, d: d });
       // scene cut threshold
       if(d > 0.14) cuts.push(frames[i].t);
     }
@@ -3358,72 +3350,24 @@
   }
 
   async function extractAudioMetrics(file){
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    var ctx = new AudioCtx({ sampleRate: 16000 });
-    var mono = null;
-    try {
-      var ab = await file.arrayBuffer();
-      var decoded = await ctx.decodeAudioData(ab.slice(0));
-      mono = toMono(decoded);
-    } catch(e1) {
-      // captureStream 1x
-      var v = document.createElement('video');
-      v.playsInline = true; v.muted = false; v.volume = 1;
-      v.src = URL.createObjectURL(file);
-      await new Promise(function(res, rej){ v.onloadedmetadata = res; v.onerror = rej; });
-      if(!v.captureStream && !v.mozCaptureStream) throw new Error('no captureStream');
-      var stream = v.captureStream ? v.captureStream() : v.mozCaptureStream();
-      var tracks = stream.getAudioTracks();
-      if(!tracks.length) throw new Error('no audio track');
-      var rec = new MediaRecorder(new MediaStream([tracks[0]]), { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm' });
-      var chunks = [];
-      rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
-      var stopped = new Promise(function(r){ rec.onstop = r; });
-      rec.start(100);
-      v.playbackRate = 1;
-      v.currentTime = 0;
-      await v.play();
-      await new Promise(function(r){ v.onended = r; });
-      if(rec.state !== 'inactive') rec.stop();
-      await stopped;
-      v.pause();
-      var blob = new Blob(chunks, { type: 'audio/webm' });
-      var decoded2 = await ctx.decodeAudioData(await blob.arrayBuffer());
-      mono = toMono(decoded2);
-      try{ URL.revokeObjectURL(v.src); }catch(e){}
-    }
-    // normalize
-    var peak = 0;
-    for(var i=0;i<mono.length;i++){ var a=Math.abs(mono[i]); if(a>peak) peak=a; }
-    if(peak > 1e-4 && peak < 0.95){
-      var g = Math.min(0.95/peak, 10);
-      for(var j=0;j<mono.length;j++) mono[j]*=g;
-    }
-    var sr = 16000;
-    var win = Math.floor(sr * 0.1); // 100ms
-    var rms = [];
-    for(var o=0; o+win < mono.length; o+=win){
-      var s=0;
-      for(var k=0;k<win;k++) s += mono[o+k]*mono[o+k];
-      rms.push(Math.sqrt(s/win));
-    }
-    var silence = rms.filter(function(x){ return x < 0.02; }).length;
-    var silenceRatio = rms.length ? silence / rms.length : 1;
-    var meanRms = rms.reduce(function(a,b){return a+b;},0) / Math.max(1,rms.length);
-    var n3 = Math.max(1, Math.floor(3 / 0.1));
-    var hookRms = 0;
-    for(var h=0;h<Math.min(n3,rms.length);h++) hookRms += rms[h];
-    hookRms /= Math.min(n3, rms.length) || 1;
-    var peaks = rms.filter(function(x){ return x > meanRms * 1.8; }).length;
-    return {
-      pcm: mono,
-      sr: sr,
-      rms: rms,
-      silenceRatio: silenceRatio,
-      meanRms: meanRms,
-      hookRms: hookRms,
-      peakCount: peaks
-    };
+    var AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)throw Error('Audio decoding unavailable');
+    var ctx=new AudioCtx({sampleRate:16000});
+    try{
+      var decoded=await ctx.decodeAudioData(await file.arrayBuffer()),mono=toMono(decoded),sr=16000;
+      var win=1600,rms=[],quietSpans=[],quietStart=null,peak=0,clip=0;
+      for(var i=0;i<mono.length;i++){var a=Math.abs(mono[i]);peak=Math.max(peak,a);if(a>=.99)clip++;}
+      for(var o=0;o<mono.length;o+=win){
+        var end=Math.min(o+win,mono.length),sum=0;
+        for(var k=o;k<end;k++)sum+=mono[k]*mono[k];
+        var r=Math.sqrt(sum/(end-o));rms.push(r);
+        if(r<.012){if(quietStart===null)quietStart=o/sr;}
+        else if(quietStart!==null){if(o/sr-quietStart>=.6)quietSpans.push({start:quietStart,end:o/sr});quietStart=null;}
+      }
+      if(quietStart!==null&&mono.length/sr-quietStart>=.6)quietSpans.push({start:quietStart,end:mono.length/sr});
+      var mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+      return {available:true,pcm:mono,sr,rms,silenceRatio:rms.filter(x=>x<.012).length/Math.max(1,rms.length),meanRms:mean(rms),hookRms:mean(rms.slice(0,30)),clippingRatio:clip/Math.max(1,mono.length),quietSpans,peak};
+    }finally{try{await ctx.close();}catch(e){}}
   }
 
   function toMono(buf){
@@ -3456,105 +3400,25 @@
     } catch(e){ return null; }
   }
 
-  async function transcribeViaServer(audio, language){
-    var wav = encodeWav(audio.pcm, audio.sr);
-    var form = new FormData();
-    form.append('file', new Blob([wav], { type: 'audio/wav' }), 'clip.wav');
-    // Always send language for better Russian accuracy
-    form.append('language', language || 'ru');
-    var res = await fetch(API_BASE + '/api/transcribe', { method: 'POST', body: form });
-    var js = await res.json().catch(function(){ return {}; });
-    if(!res.ok) throw new Error(js.error || ('Server ' + res.status));
-    return cleanTranscriptResult({
-      text: (js.text || '').trim(),
-      segments: (js.segments || []).map(function(s){
-        return { start: s.start, end: s.end, text: (s.text || '').trim() };
-      }).filter(function(s){ return s.text; }),
-      engine: js.engine || 'server'
-    });
+  async function transcribeViaServer(audio){
+    var form=new FormData(),headers=authHeaders();delete headers['Content-Type'];
+    if(audio.pcm&&audio.pcm.length)form.append('file',new Blob([encodeWav(audio.pcm,audio.sr)],{type:'audio/wav'}),'clip.wav');
+    else if(appState.currentFile&&appState.currentFile.size<24*1024*1024)form.append('file',appState.currentFile,appState.currentFile.name);
+    else throw Error('Audio unavailable');
+    form.append('language','auto');
+    var res=await fetch(API_BASE+'/api/transcribe',{method:'POST',headers,body:form});
+    var js=await res.json().catch(()=>({}));if(!res.ok)throw Error(localizedError(js)||'Transcription unavailable');
+    return cleanTranscriptResult(js);
   }
-
-  function looksLikeGarbageEN(text){
-    if(!text) return true;
-    var t = text.toLowerCase();
-    if(/rufa|i can't look at the day|thank you for watching|\[music\]|\[applause\]/.test(t)) return true;
-    var cyr = (t.match(/[а-яё]/gi) || []).length;
-    var lat = (t.match(/[a-z]/gi) || []).length;
-    // only trash if almost no cyrillic and long latin nonsense
-    if(lat > 40 && cyr < 2) return true;
-    return false;
-  }
-
   function cleanTranscriptResult(tr){
-    if(!tr) return { text: '', segments: [], engine: 'none' };
-    var segs = (tr.segments || []).map(function(s){
-      var tx = (s.text || '').replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
-      return { start: s.start, end: s.end, text: tx };
-    }).filter(function(s){ return s.text && s.text.length > 1 && !looksLikeGarbageEN(s.text); });
-    var text = (tr.text || '').replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
-    if(looksLikeGarbageEN(text) && segs.length){
-      text = segs.map(function(s){ return s.text; }).join(' ');
-    }
-    if(looksLikeGarbageEN(text) && !segs.length){
-      return { text: '', segments: [], engine: tr.engine || 'none', garbage: true };
-    }
-    return { text: text, segments: segs, engine: tr.engine || 'none' };
+    var clean=v=>String(v||'').replace(/\[(music|applause|silence|noise)\]/gi,'').replace(/\s+/g,' ').trim();
+    var segments=(tr.segments||[]).map(s=>({start:s.start,end:s.end,text:clean(s.text)})).filter(s=>s.text&&Number.isFinite(s.start)&&Number.isFinite(s.end));
+    return {text:clean(tr.text)||segments.map(s=>s.text).join(' '),segments,engine:tr.engine||'none',language:tr.language||''};
   }
-
-  async function transcribeSpeech(audio, apiKey){
-    // Speech language follows UI language toggle (EN/RU)
-    var lang = (LANG === 'en') ? 'en' : (LANG === 'uz' ? 'uz' : 'ru');
-
-    // 1) Backend OpenAI Whisper with forced language
-    setAProg(66, t3('Sending audio to server…','Отправляем аудио на сервер (рус.)…',"Ovoz serverga yuborilmoqda…"));
-    var health = await serverHealth();
-    if(health && health.whisper === 'openai'){
-      try {
-        setAProg(72, t3('Server: OpenAI Whisper…','Сервер: OpenAI Whisper…',"Whisper orqali nutq aniqlanmoqda…"));
-        var serverTr = await transcribeViaServer(audio, lang);
-        if(serverTr.text || (serverTr.segments && serverTr.segments.length)) return serverTr;
-      } catch(err){
-        console.warn('Server STT failed, browser fallback', err);
-        setAProg(74, t3('Server failed, local Whisper…','Сервер недоступен, локальный Whisper…',"Server ishlamadi, mahalliy Whisper ishga tushmoqda…"));
-      }
-    }
-
-    // 2) In-browser Whisper — force russian when not English UI
-    setAProg(68, t3('In-browser Whisper…','Whisper в браузере (русский)…',"Brauzerda nutq aniqlanmoqda…"));
-    try {
-      var mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-      mod.env.allowLocalModels = false;
-      mod.env.useBrowserCache = true;
-      if(!whisperPipe){
-        whisperPipe = await mod.pipeline('automatic-speech-recognition', 'Xenova/whisper-base', {
-          progress_callback: function(p){
-            if(p && p.progress) setAProg(68 + p.progress*0.1, (t3('Model ','Модель ',"Model ")) + Math.round(p.progress*100) + '%');
-          }
-        });
-      }
-      var opts = {
-        return_timestamps: true,
-        chunk_length_s: 15,
-        stride_length_s: 2,
-        task: 'transcribe',
-        language: lang === 'en' ? 'english' : lang === 'uz' ? 'uzbek' : 'russian'
-      };
-      var result = await whisperPipe(audio.pcm, opts);
-      var segs = [];
-      if(result.chunks){
-        result.chunks.forEach(function(ch){
-          var t = (ch.text||'').trim().replace(/\[.*?\]/g,'').trim();
-          if(!t) return;
-          var a = ch.timestamp ? ch.timestamp[0] : 0;
-          var b = ch.timestamp ? ch.timestamp[1] : a+2;
-          segs.push({ start: a||0, end: (b!=null?b:a+2), text: t });
-        });
-      }
-      return cleanTranscriptResult({ text: (result.text||'').trim(), segments: segs, engine: 'browser-whisper' });
-    } catch(err){
-      console.warn('Whisper failed', err);
-      return { text: '', segments: [], engine: 'none', error: String(err && err.message || err) };
-    }
+  async function transcribeSpeech(audio){
+    if(audio.available&&audio.peak<.012)return {text:'',segments:[],engine:'quiet'};
+    try{setAProg(70,t3('Recognizing speech…','Распознаём язык и речь…',"Nutq va til aniqlanmoqda…"));return await transcribeViaServer(audio);}
+    catch(e){console.warn('Speech recognition unavailable');return {text:'',segments:[],engine:'unavailable'};}
   }
 
   function encodeWav(float32, sampleRate){
@@ -3765,76 +3629,12 @@
   }
 
   async function fetchAiAdvice(scores, motion, audio, transcript, frames){
-    var list = (frames || []).filter(function(f){ return f && f.url; });
-    if(!list.length) throw new Error(t3('No frames for AI','Нет кадров для AI',"Tahlil uchun kadrlar topilmadi"));
-    var trCheck = (transcript && transcript.text) ? String(transcript.text).trim() : '';
-    var segsCheck = (transcript && transcript.segments) || [];
-    if((!trCheck || trCheck.length < 8) && (!segsCheck || !segsCheck.length)){
-      console.warn('No transcript — AI will run in visual-grounded mode');
-    }
-    // spread up to 6 frames (cheaper + more reliable than 8)
-    if(list.length > 7){
-      var out = [];
-      for(var i=0;i<7;i++){
-        out.push(list[Math.min(list.length-1, Math.round(i * (list.length-1) / 6))]);
-      }
-      list = out;
-    }
-    var payloadFrames = [];
-    for(var fi=0; fi<list.length; fi++){
-      var f = list[fi];
-      var small = await compressFrameDataUrl(f.url, 512);
-      payloadFrames.push({ t: f.t, dataUrl: small });
-    }
-
-    var res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/advise', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        language: (LANG === 'en' ? 'en' : (LANG === 'uz' ? 'uz' : 'ru')),
-        duration: appState.duration || 0,
-        metrics: scores,
-        motion: {
-          meanMotion: motion.meanMotion,
-          hookMotion: motion.hookMotion,
-          cutsPerSec: motion.cutsPerSec,
-          cuts: (motion.cuts || []).slice(0, 20)
-        },
-        audio: {
-          silenceRatio: audio.silenceRatio,
-          meanRms: audio.meanRms,
-          hookRms: audio.hookRms
-        },
-        transcript: {
-          text: (transcript && transcript.text) || '',
-          segments: ((transcript && transcript.segments) || []).slice(0, 24)
-        },
-        frames: payloadFrames,
-        niche: ((document.getElementById('analyzeNiche')||{}).value || '').trim(),
-        goal: ((document.getElementById('analyzeGoal')||{}).value || 'views'),
-        platform: 'instagram'
-      })
-    });
-    var js = await res.json().catch(function(){ return {}; });
-    if(!res.ok && res.status === 401){
-      // Session may still be valid locally — one soft retry after /me
-      try { await refreshAccount(); } catch(e){}
-      var res2 = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/advise', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({
-          language: (LANG === 'en' ? 'en' : (LANG === 'uz' ? 'uz' : 'ru')),
-          duration: appState.duration || 0,
-          metrics: scores,
-          motion: { meanMotion: motion.meanMotion, hookMotion: motion.hookMotion, cutsPerSec: motion.cutsPerSec, cuts: (motion.cuts || []).slice(0, 20) },
-          audio: { silenceRatio: audio.silenceRatio, meanRms: audio.meanRms, hookRms: audio.hookRms },
-          transcript: { text: (transcript && transcript.text) || '', segments: ((transcript && transcript.segments) || []).slice(0, 16) },
-          frames: payloadFrames
-        })
-      });
-      js = await res2.json().catch(function(){ return {}; });
-      res = res2;
-    }
+    var list=selectEvidenceFrames(frames||[],motion);
+    if(!list.length)throw Error(t3('No frames','Нет кадров',"Kadrlar yo‘q"));
+    var payload={language:LANG,duration:appState.duration,motion:{diffs:motion.diffs},audio:{available:audio.available===true,silenceRatio:audio.silenceRatio,meanRms:audio.meanRms,hookRms:audio.hookRms,clippingRatio:audio.clippingRatio,quietSpans:audio.quietSpans},transcript:{text:transcript.text,segments:transcript.segments,language:transcript.language},frames:list.map(f=>({t:f.t,dataUrl:f.url})),niche:((document.getElementById('analyzeNiche')||{}).value||'').trim(),goal:((document.getElementById('analyzeGoal')||{}).value||'views')};
+    var send=()=>fetch(API_BASE+'/api/advise',{method:'POST',headers:authHeaders(),body:JSON.stringify(payload)});
+    var res=await send(),js=await res.json().catch(()=>({}));
+    if(res.status===401){try{await refreshAccount();}catch(e){}res=await send();js=await res.json().catch(()=>({}));}
     if(!res.ok){
       if(res.status === 401) throw new Error(t3('Session expired — log in again','Сессия истекла — войдите снова (аккаунт не должен слетать после анализа; обновите страницу и войдите ещё раз)',"Seans tugagan. Qayta kiring."));
       if(res.status === 402) throw new Error(localizedError(js) || (t3('Not enough coins — see Pricing','Недостаточно монет — раздел Pricing',"Tangalar yetarli emas — tariflarni ko‘ring")));
@@ -3874,7 +3674,7 @@
         capcut_path: c.capcut_path || '',
         impact: c.impact || '',
         effort_min: c.effort_min || 3,
-        confidence: c.confidence || 'medium',
+        confidence: c.confidence || 'medium', evidence:c.evidence||[], observation:c.observation||'', verification:c.verification||'',
         text: (c.title ? (c.title + ' — ') : '') + (c.problem || ''),
         frame: nearestFrame(appState.frames, t),
         resources: []
@@ -3908,7 +3708,7 @@
       hook_variants: js.hook_variants || [],
       cards: mapped,
       tips: mapped,
-      engine: js.engine || 'openai'
+      quality:js.quality||{}, engine: js.engine || 'openai'
     };
   }
 
@@ -3936,14 +3736,9 @@
     try {
       setAProg(4, t3('Sampling frames…','Сэмплируем кадры…',"Kadrlar olinmoqda…"));
       var times = pickFrameTimes(appState.duration);
-      // limit dense frames for speed: max ~40
-      if(times.length > 40){
-        var step = Math.ceil(times.length / 40);
-        times = times.filter(function(_,i){ return i % step === 0; });
-      }
       var frames = await captureFrames(times);
       appState.frames = frames;
-      setAProg(28, t3('Measuring motion & scene cuts…','Считаем движение и склейки…',"Harakat va kadr almashinuvi tahlil qilinmoqda…"));
+      setAProg(28, t3('Measuring visual changes…','Измеряем изменения между кадрами…',"Harakat va kadr almashinuvi tahlil qilinmoqda…"));
       var motion = analyzeMotion(frames);
 
       setAProg(40, t3('Analyzing audio…','Анализируем аудио…',"Ovoz tahlil qilinmoqda…"));
@@ -3952,7 +3747,7 @@
         audio = await extractAudioMetrics(appState.currentFile);
       } catch(ae){
         console.warn(ae);
-        audio = { pcm: new Float32Array(1600), sr:16000, rms:[0.05], silenceRatio:0.3, meanRms:0.05, hookRms:0.04, peakCount:0 };
+        audio = {available:false,pcm:null,sr:16000,rms:[],quietSpans:[]};
       }
 
       setAProg(58, t3('Transcribing speech…','Распознаём речь…',"Nutq matnga aylantirilmoqda…"));
@@ -3961,35 +3756,13 @@
       audio.pcm = null;
 
       setAProg(88, t3('Scoring metrics…','Считаем метрики…',"Mezonlar baholanmoqda…"));
-      var scores = computeScores(motion, audio, transcript);
+      var scores = null;
       analysisCache = { transcript: transcript, audio: audio, motion: motion, scores: scores };
 
       setAProg(92, t3('GPT reviewing frames & writing tips…','GPT смотрит кадры и пишет советы…',"Sun’iy intellekt kadrlarni tahlil qilib, tavsiyalar yozmoqda…"));
-      var aiPack = null;
-      try {
-        try {
-          aiPack = await fetchAiAdvice(scores, motion, audio, transcript, frames);
-        } catch(e1){
-          console.warn('AI first try failed, retry...', e1);
-          setAProg(94, t3('Retrying AI…','Повтор запроса к AI…',"Tahlil qayta so‘ralmoqda…"));
-          await new Promise(function(r){ setTimeout(r, 1200); });
-          aiPack = await fetchAiAdvice(scores, motion, audio, transcript, frames);
-        }
-        analyzeStatus.textContent = LANG==='uz' ? ('AI: '+(aiPack.tips?aiPack.tips.length:0)+' ta tavsiya — quyida ko‘ring') : (LANG==='ru'
-          ? ('AI: ' + (aiPack.tips ? aiPack.tips.length : 0) + ' советов по кадрам — смотри блок ниже')
-          : ('AI: ' + (aiPack.tips ? aiPack.tips.length : 0) + ' tips — see below'));
-      } catch(aiErr){
-        console.warn(aiErr);
-        analyzeStatus.textContent = LANG==='uz' ? 'Sun’iy intellekt javob bermadi. Quyida mahalliy kadr tahlili.' : (LANG==='ru'
-          ? ('AI не ответил: ' + (aiErr.message || aiErr) + ' — ниже разбор по скриншотам')
-          : ('AI failed: ' + (aiErr.message || aiErr) + ' — screenshot tips below'));
-      }
-      // Do NOT inflate captions score when AI is silent — raw clips must stay honest
-      if(scores && scores.meta && scores.meta.isRaw){
-        scores.captions = Math.min(scores.captions, 40);
-        scores.pacing = Math.min(scores.pacing, 38);
-        scores.hook = Math.min(scores.hook, 55);
-      }
+      var aiPack=await fetchAiAdvice(scores,motion,audio,transcript,frames);
+      var ai=aiPack.scores10;
+      scores={hook:ai.hook,pacing:ai.retention,captions:ai.readability,audio:ai.audio,cta:ai.cta,thumb:ai.thumb};
       analysisCache.aiPack = aiPack;
       analysisCache.scores = scores;
 
@@ -3998,6 +3771,7 @@
     } catch(err){
       console.error(err);
       analyzeStatus.textContent = (err && err.message) ? err.message : String(err);
+      var progress=document.getElementById("analyzeProg");if(progress)progress.style.display="none";
       showToast(t3('Analysis error','Ошибка анализа',"Tahlilda xato"));
     }
     window.VCLiquid?.finish('video');
@@ -4016,29 +3790,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
     var d = I18N[LANG];
     var keys = ['hook','pacing','captions','audio','cta','thumb'];
-    var labels = [d.sc1_label, d.sc2_label, d.sc3_label, d.sc4_label, d.sc5_label, d.sc6_label];
+    var labels = [d.sc1_label, t3('Pacing','Подача и темп','Sur’at va taqdimot'),t3('Readability','Читаемость кадра','Kadr o‘qilishi'), t3('Audio evidence','Аудио (доступные данные)','Ovoz dalillari'), d.sc5_label, t3('Thumbnail not supplied','Обложка не загружена','Muqova yuklanmagan')];
     var strengthKeys = ['strength_hook','strength_pacing','strength_captions','strength_audio','strength_cta','strength_thumb'];
 
-    if(!scores){
-      scores = { hook:60, pacing:60, captions:50, audio:60, cta:50, thumb:60, meta:{} };
-    }
-
-    var metrics = keys.map(function(k, idx){
-      return { key:k, label:labels[idx], score: scores[k], strengthKey: strengthKeys[idx] };
-    });
-    var overall = Math.round(metrics.reduce(function(a,m){ return a+m.score; },0) / metrics.length);
-    if(scores && scores.meta){
-      if(scores.meta.isRaw) overall = Math.min(overall, 40);
-      else if(scores.meta.editIntensity < 0.4) overall = Math.min(overall, 52);
-      else if(scores.meta.editIntensity < 0.55) overall = Math.min(overall, 65);
-      else if(scores.meta.editIntensity < 0.7) overall = Math.min(overall, 78);
-      if(scores.meta.ceiling) overall = Math.min(overall, scores.meta.ceiling);
-    }
-
-    var barsHtml = '';
-    metrics.forEach(function(m){
-      barsHtml += '<div class="result-bar-row"><div class="rb-top"><span>'+m.label+'</span><b class="mono">'+m.score+'/100</b></div><div class="mini-bar"><i data-w="'+m.score+'"></i></div></div>';
-    });
+    if(!aiPack||!scores)return;
+    var metrics=keys.map((k,idx)=>({key:k,label:labels[idx],score:scores[k],strengthKey:strengthKeys[idx]}));
+    var overall=aiPack.score;
+    var barsHtml=metrics.map(m=>'<div class="result-bar-row"><div class="rb-top"><span>'+m.label+'</span><b class="mono">'+(m.score==null?'—':Math.round(m.score)+'/100')+'</b></div><div class="mini-bar"><i data-w="'+(m.score==null?0:m.score)+'"></i></div></div>').join('');
 
     /* Frame timeline */
     var fstrip = document.getElementById('fstrip');
@@ -4077,216 +3835,17 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var ru = LANG === 'ru';
     var dur = appState.duration || 15;
 
-    function buildLocalWeakIssues(){
-      var out = [];
-      var frs = (frames || appState.frames || []).filter(function(f){ return f && f.url; });
-      if(!frs.length) return out;
-      var diffs = (motion && motion.diffs) || [];
-      // score each frame: lower motion = weaker
-      var ranked = frs.map(function(f){
-        var m = 0.05;
-        if(diffs.length){
-          var best = diffs[0], bd = 1e9;
-          for(var i=0;i<diffs.length;i++){
-            var dd = Math.abs(diffs[i].t - f.t);
-            if(dd < bd){ bd = dd; best = diffs[i]; }
-          }
-          m = best.d;
-        }
-        var phase = f.t < 2.5 ? 'hook' : (f.t > dur - 3 ? 'cta' : 'pacing');
-        var weakness = (1 - Math.min(1, m * 8)); // higher = weaker
-        if(phase === 'cta') weakness += 0.25;
-        if(phase === 'hook' && m < 0.04) weakness += 0.2;
-        return { f: f, m: m, phase: phase, weakness: weakness };
-      });
-      ranked.sort(function(a,b){ return b.weakness - a.weakness; });
-      // take top weak + always first + last
-      var picked = [];
-      var seen = {};
-      function addItem(it){
-        var k = (Math.round(it.f.t * 2) / 2).toFixed(1);
-        if(seen[k]) return;
-        seen[k] = 1;
-        picked.push(it);
-      }
-      addItem({ f: frs[0], m: ranked[0] ? ranked[0].m : 0.05, phase: 'hook', weakness: 1 });
-      ranked.forEach(function(it){ if(picked.length < 5) addItem(it); });
-      var hasCta = picked.some(function(p){ return p.phase === 'cta'; });
-      if(!hasCta) addItem({ f: frs[frs.length-1], m: 0.05, phase: 'cta', weakness: 1 });
-
-      picked.forEach(function(it){
-        var t = it.f.t;
-        var text;
-        if(it.phase === 'hook'){
-          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
-            ? ('Слабое место ~'+formatTime(t)+': проверь хук. Нужны резкий кадр, лицо/жест или крупный текст в первые 1–1.5 с. Если здесь «пустой» план — перенеси сильный момент в начало.')
-            : ('Weak spot ~'+formatTime(t)+': strengthen the hook — face, action, or bold text in the first 1–1.5s.');
-        } else if(it.phase === 'cta'){
-          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
-            ? ('Слабое место ~'+formatTime(t)+': финал без сильного CTA. Добавь «подпишись / сохрани / напиши» крупным текстом на 1–2 секунды.')
-            : ('Weak spot ~'+formatTime(t)+': ending needs a clear CTA on screen for 1–2s.');
-        } else if(it.m < 0.035){
-          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
-            ? ('Скучный/статичный кадр ~'+formatTime(t)+': мало движения. Поставь jump cut, смени ракурс, добавь b-roll или короткий текст-акцент — здесь зритель чаще скроллит.')
-            : ('Boring/static frame ~'+formatTime(t)+': low motion. Add a jump cut, angle change, b-roll, or text hit.');
-        } else {
-          text = LANG==='uz' ? (it.phase==='hook'?'Boshlanishni '+formatTime(t)+' da kuchaytiring: yuz ifodasi, harakat yoki yirik matndan foydalaning.':it.phase==='cta'?'Yakunida '+formatTime(t)+' da aniq chaqiriq qo‘shing.':it.m<0.035?'Harakatsiz kadr '+formatTime(t)+': rakursni almashtiring yoki qisqa matn qo‘shing.':'Kadr '+formatTime(t)+': montaj sur’atini kuchaytiring, yuzni yopmang.') : ru
-            ? ('Кадр ~'+formatTime(t)+': средний участок. Усили удержание — смена плана или субтитр в ритм речи, не перекрывая лицо.')
-            : ('Frame ~'+formatTime(t)+': mid section — add a shot change or caption on the beat, keep face clear.');
-        }
-        out.push({
-          key: it.phase,
-          score: Math.round(40 + it.m * 200),
-          t: t,
-          text: text,
-          frame: it.f,
-          resources: (window.RESOURCE_LINKS && window.RESOURCE_LINKS[it.phase]) || []
-        });
-      });
-      return out;
-    }
-
-    // Prefer real AI tips; local templates only if AI empty
-    issues = [];
-    if(aiPack && aiPack.tips && aiPack.tips.length){
-      issues = aiPack.tips.map(function(tip){
-        var t = Number(tip.t) || 0;
-        var fr = tip.frame || nearestFrame(appState.frames, t);
-        var txt = (tip.advice || tip.text || '').trim();
-        if(tip.title && txt && txt.indexOf(tip.title) !== 0){
-          txt = tip.title.replace(/[.!?\s]+$/, '') + '. ' + txt;
-        } else if(!txt && tip.title){
-          txt = tip.title;
-        }
-        txt = txt.replace(/\s*Это (сделает|поможет|повысит|улучшит)[^.]*\.\s*$/gi, '');
-        txt = txt.replace(/\s*This will (make|help|improve|increase)[^.]*\.\s*$/gi, '');
-        var key = tip.key || tip.severity || 'pacing';
-        return {
-          key: key,
-          score: tip.score || (tip.priority === 'high' ? 40 : 55),
-          t: t,
-          text: txt,
-          frame: fr,
-          resources: tip.resources && tip.resources.length ? tip.resources : pickResources(key, txt),
-          priority: tip.priority || 'mid'
-        };
-      }).filter(function(x){ return x.text && x.text.length > 12; });
-      issues.sort(function(a,b){ return (a.t||0) - (b.t||0); });
-    }
-    if(!issues.length){
-      issues = buildLocalWeakIssues();
-      console.warn('AI tips empty — showing local motion fallback');
-    }
-
-    // Reconcile metric scores with AI tip priorities (avoid 98 hook + "weak hook")
-    if(aiPack && aiPack.tips && aiPack.tips.length){
-      var hit = { hook:0, pacing:0, captions:0, audio:0, cta:0, thumb:0, visual:0, structure:0, music:0 };
-      aiPack.tips.forEach(function(tip){
-        var k = tip.key || tip.severity || 'pacing';
-        var pen = (tip.priority === 'high' || /\[ВАЖНО\]|\[HIGH\]/.test(tip.text||'')) ? 22 : (tip.priority === 'low' ? 6 : 12);
-        if(k === 'visual' || k === 'structure') k = 'pacing'; // soft map into nearby bars
-        if(k === 'music') k = 'audio';
-        if(hit[k] !== undefined) hit[k] = Math.max(hit[k], pen);
-        if(tip.key === 'hook' || k === 'hook') hit.hook = Math.max(hit.hook, pen);
-        if(tip.key === 'cta' || k === 'cta') hit.cta = Math.max(hit.cta, pen);
-      });
-      ['hook','pacing','captions','audio','cta','thumb'].forEach(function(k){
-        if(hit[k] > 0) scores[k] = clamp(Math.round(scores[k] - hit[k]), 18, 96);
-      });
-      // Raw / weak-edit ceiling must survive AI reconcile
-      if(scores.meta && scores.meta.isRaw){
-        ['hook','pacing','captions','audio','cta','thumb'].forEach(function(k){
-          if(scores[k] != null) scores[k] = Math.min(scores[k], k==='audio' ? 50 : 42);
-        });
-        scores.captions = Math.min(scores.captions, 32);
-        scores.pacing = Math.min(scores.pacing, 34);
-        scores.cta = Math.min(scores.cta, 32);
-      } else if(scores.meta && scores.meta.editIntensity < 0.45){
-        ['hook','pacing','captions','cta','thumb'].forEach(function(k){
-          if(scores[k] != null) scores[k] = Math.min(scores[k], 58);
-        });
-      }
-      // refresh metrics array scores
-      metrics.forEach(function(m){
-        if(m.key && scores[m.key] != null) m.score = scores[m.key];
-      });
-      overall = Math.round(metrics.reduce(function(a,m){ return a+m.score; },0) / metrics.length);
-      if(scores.meta && scores.meta.isRaw) overall = Math.min(overall, 38);
-      else if(scores.meta && scores.meta.editIntensity < 0.45) overall = Math.min(overall, 52);
-      else if(scores.meta && scores.meta.ceiling) overall = Math.min(overall, scores.meta.ceiling);
-      try {
-        document.getElementById('resultScore').textContent = overall;
-        // update bars if present
-        document.querySelectorAll('.result-metrics .metric').forEach(function(row){
-          var lab = (row.querySelector('.lab') || {}).textContent || '';
-        });
-      } catch(e){}
-    }
-
+    issues=aiPack.cards.slice();
     if(issueList){
       issueList.style.display = 'block';
       issueList.innerHTML = '';
       var head = document.createElement('div');
       head.className = 'strong-title';
       head.style.cssText = 'margin:16px 0 12px;font-size:16px;';
-      head.textContent = LANG==='uz' ? (aiPack&&aiPack.tips&&aiPack.tips.length?'Sust kadrlar tahlili (AI va skrinshotlar)':'Sust kadrlar tahlili — mahalliy tavsiyalar') : ru
-        ? (aiPack && aiPack.tips && aiPack.tips.length
-            ? 'Разбор слабых кадров (AI + скриншоты)'
-            : 'Разбор слабых кадров — AI не ответил (проверь вход, монеты, OpenAI ключ). Локальный разбор:')
-        : (aiPack && aiPack.tips && aiPack.tips.length
-            ? 'Weak frames (AI + screenshots)'
-            : 'Weak frames (screenshots) — local fallback');
+      head.textContent=t3('Evidence-based video audit','Разбор ролика по кадрам и речи','Kadrlar va nutq asosida tahlil');
       issueList.appendChild(head);
 
-      if(aiPack && (aiPack.overall || aiPack.genre)){
-        if(aiPack.genre){
-          var g = document.createElement('div');
-          g.className = 'demo-meta';
-          g.style.marginBottom = '8px';
-          g.textContent = (t3('Genre: ','Жанр: ',"Janr: ")) + aiPack.genre;
-          issueList.appendChild(g);
-        }
-        if(aiPack.overall){
-          var ov = document.createElement('p');
-          ov.style.cssText = 'color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 0 14px';
-          ov.textContent = aiPack.overall;
-          issueList.appendChild(ov);
-        }
-      }
-
-
-      // Top-3 highest-impact fixes
-      var top = issues.slice().sort(function(a,b){
-        var pa = a.priority === 'high' ? 0 : a.priority === 'mid' ? 1 : 2;
-        var pb = b.priority === 'high' ? 0 : b.priority === 'mid' ? 1 : 2;
-        if(pa !== pb) return pa - pb;
-        // prefer low metric areas
-        var sa = (scores[a.key] != null ? scores[a.key] : 50);
-        var sb = (scores[b.key] != null ? scores[b.key] : 50);
-        return sa - sb;
-      }).slice(0, 3);
-      if(top.length){
-        var box = document.createElement('div');
-        box.style.cssText = 'margin:0 0 18px;padding:16px;border-radius:16px;border:1px solid rgba(255,59,92,0.35);background:rgba(255,59,92,0.06);';
-        var ht = document.createElement('div');
-        ht.style.cssText = 'font-weight:600;margin-bottom:10px;font-size:14px;';
-        ht.textContent = t3('Top-3 highest-impact fixes','Топ-3 правки с наибольшим эффектом','Eng samarali 3 ta tuzatish');
-        box.appendChild(ht);
-        top.forEach(function(iss, idx){
-          var gain = iss.priority === 'high' ? 8 : iss.priority === 'low' ? 3 : 5;
-          if(iss.key === 'cta' && scores.cta < 50) gain = 10;
-          if(iss.key === 'hook' && scores.hook < 70) gain = 9;
-          var line = document.createElement('div');
-          line.style.cssText = 'font-size:13px;line-height:1.45;margin:8px 0;color:var(--ink);';
-          var short = (iss.text || '').split(/\.\s+/)[0].slice(0, 140);
-          line.innerHTML = '<span class="mono" style="color:var(--accent);">#'+(idx+1)+'</span> · '+
-            formatTime(iss.t)+' · <b>'+escapeHtmlAi(iss.key||'')+'</b> — '+
-            escapeHtmlAi(short)+
-            ' <span class="mono" style="color:var(--accent-2);">(~+'+gain+' '+(ru?'к оценке':'pts')+')</span>';
-          box.appendChild(line);
-        });
-        issueList.appendChild(box);
-      }
+      if(aiPack.genre){var genre=document.createElement('div');genre.className='demo-meta';genre.textContent=t3('Genre: ','Жанр: ','Janr: ')+aiPack.genre;issueList.appendChild(genre);}
 
       // Dedupe local/AI issues (same time + key + similar text)
       (function(){
@@ -4308,7 +3867,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       }
       // Sort critical first
       var sevRank = {critical:0, important:1, polish:2};
-      issues.sort(function(a,b){ return (sevRank[a.severity]||1) - (sevRank[b.severity]||1); });
+      issues.sort(function(a,b){ return (sevRank[a.severity]??1) - (sevRank[b.severity]??1); });
 
       // Header: ring + scores + top3 + summary
       try {
@@ -4318,15 +3877,15 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         hero.className = 'audit-hero';
         var mini = '';
         if(s10){
-          var labels = {hook:'Хук',retention:'Удержание',readability:'Читаемость',audio:'Звук',cta:'CTA'};
+          var labels={hook:t3('Hook','Хук','Boshlanish'),retention:t3('Pacing','Удержание','Sur’at'),readability:t3('Readability','Читаемость','O‘qilish'),audio:t3('Audio','Звук','Ovoz'),cta:'CTA'};
           Object.keys(labels).forEach(function(k){
             if(s10[k] == null || s10[k] === ''){
-              if(k === 'audio') mini += '<i>'+labels[k]+': нет данных</i>';
+              mini += '<i>'+labels[k]+': —</i>';
               return;
             }
             if(!isFinite(Number(s10[k]))) return;
             var n = Number(s10[k]);
-            if(n <= 10) n = Math.round(n * 10);
+
             mini += '<i>'+labels[k]+' '+Math.round(n)+'/100</i>';
           });
         }
@@ -4351,10 +3910,13 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           (sum ? ('<p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin:0">'+escapeHtmlAi(sum)+'</p>') : '')+
           (mini ? ('<div class="audit-mini">'+mini+'</div>') : '')+str+'</div>';
         issueList.appendChild(hero);
+        var q=aiPack.quality||{},note=document.createElement('p');note.className='demo-meta';
+        note.textContent=t3('Evidence: ','Данные анализа: ','Tahlil dalillari: ')+(q.frames||0)+t3(' sampled frames · ',' кадров · ',' kadr · ')+(q.speechSegments||0)+t3(' speech segments · ',' фрагментов речи · ',' nutq bo‘lagi · ')+(q.reviewed?t3('second review completed','повторная проверка выполнена','qayta tekshirildi'):t3('single review','одна проверка','bir tekshiruv'))+'. '+t3('Scores are editorial estimates, not predicted views.','Оценки экспертные, не прогноз просмотров.','Baholar tahririy taxmin, ko‘rishlar prognozi emas.');
+        issueList.appendChild(note);
         if(topHtml){
-          var t3 = document.createElement('div');
-          t3.innerHTML = topHtml;
-          issueList.appendChild(t3.firstChild);
+          var topNode = document.createElement('div');
+          topNode.innerHTML = topHtml;
+          issueList.appendChild(topNode.firstChild);
         }
         if(aiPack && aiPack.retention_risks && aiPack.retention_risks.length){
           var lane = document.createElement('div');
@@ -4382,7 +3944,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           var hhtml = '<b>'+(t3('Hook variants','Варианты хука',"Boshlanish variantlari"))+'</b>';
           aiPack.hook_variants.forEach(function(h, i){
             hhtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px">'+
-              '<span class="mono" style="color:var(--accent)">'+(h.type||'')+'</span>'+
+              '<span class="mono" style="color:var(--accent)">'+escapeHtmlAi(h.type||'')+'</span>'+
               '<div style="margin-top:4px">'+escapeHtmlAi(h.spoken||'')+'</div>'+
               (h.on_screen ? ('<div style="color:var(--muted);margin-top:2px">«'+escapeHtmlAi(h.on_screen)+'»</div>') : '')+
               '<button type="button" class="copy-hook" data-i="'+i+'" style="margin-top:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">'+(t3('Copy','Копировать',"Nusxalash"))+'</button></div>';
@@ -4442,6 +4004,9 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           '<div style="font-weight:700;font-size:16px;margin-top:6px;line-height:1.35">'+escapeHtmlAi(iss.title || (iss.text||'').slice(0,70))+'</div>'+
           '<div class="block-label" style="margin-top:12px">'+(t3('What is wrong','Что не так',"Kamchilik"))+'</div>'+
           '<div class="issue-txt">'+escapeHtmlAi(iss.problem || iss.text || '')+'</div>'+
+          (iss.observation?'<div class="example-box"><b>'+t3('Observed: ','Наблюдение: ','Kuzatuv: ')+'</b>'+escapeHtmlAi(iss.observation)+'</div>':'')+
+          (iss.evidence&&iss.evidence.length?'<div class="demo-meta">'+t3('Evidence: ','Основание: ','Dalil: ')+iss.evidence.map(e=>escapeHtmlAi(e.id)+' · '+Number(e.start).toFixed(1)+'s').join(' / ')+'</div>':'')+
+          (iss.verification?'<div class="why-line"><b>'+t3('Check: ','Проверка: ','Tekshirish: ')+'</b>'+escapeHtmlAi(iss.verification)+'</div>':'')+
           (iss.why_it_matters ? ('<div class="why-line">'+escapeHtmlAi(iss.why_it_matters)+'</div>') : '')+
           (iss.impact ? ('<span class="impact-chip">'+escapeHtmlAi(iss.impact)+'</span>') : '')+
           details+
@@ -4499,47 +4064,8 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       try { issueList.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e){}
     }
 
-    /* Strengths + AI overall */
-    if(strongRecoCard){
-      var strong = metrics.filter(function(m){ return m.score >= 78; }).slice(0, 3);
-      if(!strong.length) strong = metrics.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,2);
-      var sh = '';
-      if(aiPack && aiPack.overall){
-        sh += '<div class="strong-title">'+(t3('Clip review (AI)','Разбор ролика (AI)',"Sun’iy intellekt tahlili"))+'</div>';
-        sh += '<p style="color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 0 12px">'+escapeHtmlAi(aiPack.overall)+'</p>';
-      }
-      sh += '<div class="strong-title">'+(d.strengths_h || d.strengths_title)+'</div><ul class="strong-list">';
-      strong.forEach(function(m){
-        var txt = d[m.strengthKey] || m.label;
-        sh += '<li><b>'+m.label+' '+m.score+'</b> — '+txt+'</li>';
-      });
-      sh += '</ul>';
-      if(!(aiPack && aiPack.tips && aiPack.tips.length)){
-        sh += '<p style="color:var(--muted);font-size:12px;margin-top:10px">'+(t3('Server AI did not respond — screenshot tips still shown below. If always: check npm start and .env key.','Серверный AI не ответил — ниже всё равно есть разбор по скриншотам. Если так каждый раз: проверь npm start и ключ в .env.',"Sun’iy intellekt javob bermadi. Quyida mahalliy tahlil va kadrlar ko‘rsatilgan."))+'</p>';
-      }
-      strongRecoCard.innerHTML = sh;
-      strongRecoCard.style.display = 'block';
-    }
-
-    /* Style previews kept dynamic by weakest caption timing */
-    if(stylePreviewGrid){
-      var whenT = formatTime(Math.min((appState.duration||10)*0.15, 3));
-      var demoText = (t3('STOP SCROLLING','СТОП СКРОЛЛ',"TO‘XTANG!"));
-      var styles = [
-        {cls:'demo-pop', font:'Poppins'},
-        {cls:'demo-outline', font:'Anton'},
-        {cls:'demo-type', font:'JetBrains Mono'}
-      ];
-      var styleHtml = '';
-      styles.forEach(function(st){
-        var inner = st.cls==='demo-type'
-          ? '<div class="type-wrap"><span class="demo-type">'+demoText+'</span></div>'
-          : '<span class="'+st.cls+'">'+demoText+'</span>';
-        styleHtml += '<div class="style-card"><div class="style-stage">'+inner+'</div><div class="style-meta"><span class="style-name">'+st.font+'</span><span class="style-font">@ '+whenT+'</span></div></div>';
-      });
-      stylePreviewGrid.innerHTML = styleHtml;
-    }
-
+    if(strongRecoCard){strongRecoCard.innerHTML='<div class="strong-title">'+t3('Strengths','Сильные стороны','Kuchli tomonlar')+'</div><ul class="strong-list">'+(aiPack.strengths||[]).map(x=>'<li>'+escapeHtmlAi(x)+'</li>').join('')+'</ul>';strongRecoCard.style.display=aiPack.strengths?.length?'block':'none';}
+    if(stylePreviewGrid){stylePreviewGrid.innerHTML="";var previewSection=stylePreviewGrid.parentElement;if(previewSection)previewSection.style.display='none';}
     if(recoShell) recoShell.style.display = 'block';
 
     // Show main score panel (was lost after reach rewrite)
@@ -4550,18 +4076,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     var scoreEl0 = document.getElementById('resultScore');
     if(scoreEl0) scoreEl0.textContent = overall;
 
-    // Reach estimate from overall + measured pacing/hook
-    var weakMetrics = metrics.slice().sort(function(a,b){ return a.score - b.score; });
-    var gap = 0;
-    weakMetrics.slice(0,3).forEach(function(m){ gap += Math.max(0, 78 - m.score); });
-    var lowPct = clamp(Math.round(8 + gap * 0.25), 8, 28);
-    var highPct = clamp(Math.round(lowPct + 10 + gap * 0.15), lowPct + 6, 40);
-    try {
-      var rt = I18N[LANG] && I18N[LANG].reach_template;
-      if(typeof rt === 'function')
-        var rr=document.getElementById('resultReach'); if(rr){ rr.style.display='none'; rr.innerHTML=''; }
-    } catch(e){}
-
+    var rr=document.getElementById("resultReach");if(rr){rr.style.display="none";rr.innerHTML="";}
     var scoreEl = document.getElementById('resultScore');
     var obj = {v:0};
     if(window.gsap){
@@ -4585,6 +4100,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     try {
       var snap = {
         savedAt: Date.now(),
+        rubric:'evidence-v6',
         overall: overall,
         scores: scores,
         issues: issues,
@@ -4594,8 +4110,9 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       };
       var prevSnap = null;
       try { prevSnap = JSON.parse(localStorage.getItem(LAST_ANALYSIS_KEY) || 'null'); } catch(e){}
-      // If previous exists and different session analysis, show compare
-      if(prevSnap && prevSnap.overall != null && prevSnap.savedAt !== snap.savedAt){
+      var compare=document.getElementById('versionCompare');if(compare)compare.style.display='none';
+      // If previous exists and comparable, show compare
+      if(prevSnap && prevSnap.rubric===snap.rubric && prevSnap.fileName===snap.fileName && prevSnap.overall != null && prevSnap.savedAt !== snap.savedAt){
         showVersionCompare(prevSnap, snap);
       }
       saveAnalysisSnapshot(snap);
@@ -4718,21 +4235,21 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     htmlR += '.score{font-size:48px;font-weight:800;color:#ff3b5c} .card{border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}';
     htmlR += '.t{font-family:monospace;font-size:12px;color:#888}</style></head><body>';
     htmlR += '<div style="display:flex;justify-content:space-between;align-items:center"><h1>'+brand+' Audit</h1>';
-    htmlR += '<div class="muted">'+(A.fileName||'clip')+' · '+(new Date()).toLocaleString()+'</div></div>';
+    htmlR += '<div class="muted">'+escapeHtmlAi(A.fileName||'clip')+' · '+(new Date()).toLocaleString()+'</div></div>';
     htmlR += '<div class="score">'+(A.overall||'—')+'<span style="font-size:18px;color:#888"> / 100</span></div>';
-    if(A.genre) htmlR += '<p class="muted">Genre: '+A.genre+'</p>';
-    if(A.overallComment) htmlR += '<p>'+A.overallComment+'</p>';
+    if(A.genre) htmlR += '<p class="muted">Genre: '+escapeHtmlAi(A.genre)+'</p>';
+    if(A.overallComment) htmlR += '<p>'+escapeHtmlAi(A.overallComment)+'</p>';
     if(A.scores){
       htmlR += '<h3>Scores</h3><ul>';
       Object.keys(A.scores).forEach(function(k){
         if(k==='meta') return;
-        htmlR += '<li><b>'+k+'</b>: '+A.scores[k]+'/100</li>';
+        htmlR += '<li><b>'+k+'</b>: '+(A.scores[k]==null?'—':Math.round(A.scores[k])+'/100')+'</li>';
       });
       htmlR += '</ul>';
     }
     htmlR += '<h3>Frame tips</h3>';
     (A.issues||[]).forEach(function(iss){
-      htmlR += '<div class="card"><div class="t">'+fmtMarkerTime(iss.t)+' · '+(iss.key||'')+'</div><div>'+(iss.text||'')+'</div></div>';
+      htmlR += '<div class="card"><div class="t">'+fmtMarkerTime(iss.t)+' · '+escapeHtmlAi(iss.key||'')+'</div><div>'+escapeHtmlAi(iss.text||'')+'</div></div>';
     });
     htmlR += '<p class="muted">Generated by ViralClip · free beta</p>';
     htmlR += '<'+'script>window.onload=function(){window.print()}<'+'/script></body></html>';
@@ -5508,8 +5025,8 @@ if ('serviceWorker' in navigator) {
 
 <script src="/assets/prism-lab.js?v=20261217-3" defer></script>
 <script src="/assets/viralclip-liquid.js?v=20261219-56" defer></script>
-<script src="/assets/viralclip-optics.js?v=20261219-56" defer></script>
-<script src="/assets/studio-workspace.js?v=20261219-55" defer></script>
+<script src="/assets/viralclip-optics.js?v=20261219-60" defer></script>
+<script src="/assets/studio-workspace.js?v=20261219-60" defer></script>
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
 </html>
