@@ -597,7 +597,7 @@
   }
   .fix-panel.open{display:block;}
   @media print{
-    body *{visibility:hidden;}
+    body:not(.vc-print) *{visibility:hidden;}
     #printReport, #printReport *{visibility:visible;}
     #printReport{position:absolute;left:0;top:0;width:100%;color:#111;background:#fff;}
   }
@@ -1341,6 +1341,8 @@
 <link rel="stylesheet" href="/assets/viralclip-liquid.css?v=20261219-60">
 <link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-61">
 <link rel="stylesheet" href="/assets/viralclip-phones.css?v=20261219-61">
+<link rel="preload" href="/assets/manrope-vc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio-plus.css?v=20261220-62">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1916,6 +1918,11 @@
     </button>
   </div>
   <div id="vcsStrategyPanel" role="tabpanel" aria-labelledby="vcsStrategyTab">
+    <div class="vc-project-actions">
+      <input type="file" id="vcProjectFile" hidden accept=".json,application/json">
+      <button type="button" class="btn-ghost" id="vcProjectOpen" data-cmp="load"></button>
+      <span id="vcProjectError" role="status"></span>
+    </div>
     <div class="vcs-workspace">
       <div class="vcs-panel">
         <div class="vcs-panel-head"><h3 data-vcs="briefTitle">Бриф бренда</h3><p data-vcs="briefDesc">Чем конкретнее исходные данные, тем полезнее стратегия.</p></div>
@@ -1925,6 +1932,16 @@
           <div class="vcs-field vcs-wide"><label for="smmAudience" data-vcs="audience">Целевая аудитория *</label><textarea id="smmAudience" required rows="2" maxlength="500" data-vcs-ph="audiencePh" placeholder="Кто клиент, что ему важно, город"></textarea></div>
           <div class="vcs-field"><label for="smmGoals" data-vcs="goal">Главная цель</label><select id="smmGoals"><option value="leads" data-vcs="leads">Заявки / лиды</option><option value="reach" data-vcs="reach">Охват и подписчики</option><option value="sales" data-vcs="sales">Продажи</option><option value="trust" data-vcs="trust">Доверие и экспертность</option></select></div>
           <div class="vcs-field"><label for="smmDays" data-vcs="period">Период</label><select id="smmDays"><option value="7" data-vcs="days7">7 дней · 20 монет</option><option value="14" selected data-vcs="days14">14 дней · 35 монет</option><option value="30" data-vcs="days30">30 дней · 50 монет</option></select></div>
+          <div class="vcs-field"><label for="cmp-vertical" data-cmp="industry"></label><select id="cmp-vertical"><option value="auto" data-cmp="auto"></option><option value="education" data-cmp="education"></option><option value="food" data-cmp="food"></option><option value="software" data-cmp="software"></option><option value="health" data-cmp="health"></option><option value="beauty" data-cmp="beauty"></option><option value="property" data-cmp="property"></option><option value="travel" data-cmp="travel"></option><option value="ecommerce" data-cmp="ecommerce"></option><option value="fitness" data-cmp="fitness"></option><option value="automotive" data-cmp="automotive"></option><option value="finance" data-cmp="finance"></option><option value="b2b" data-cmp="b2b"></option><option value="local" data-cmp="local"></option><option value="creator" data-cmp="creator"></option><option value="general" data-cmp="general"></option></select></div>
+          <div class="vcs-field"><label for="cmp-weeklyMinutes" data-cmp="capacity"></label><input id="cmp-weeklyMinutes" type="number" min="30" max="2400" step="1" data-cmp-ph="timePh"></div>
+          <div class="vcs-field"><label for="vcStart" data-cmp="start"></label><input id="vcStart" type="date" min="2000-01-01" max="2100-12-31"></div>
+          <div class="vcs-field"><label for="cmp-channel" data-cmp="channel"></label><input id="cmp-channel" maxlength="140" placeholder="Direct, Telegram…"></div>
+          <details class="vcs-wide vcs-details"><summary data-cmp="buyer"></summary><div class="vcs-form vcs-extra">
+          <div class="vcs-field"><label for="cmp-proof" data-cmp="proof"></label><textarea id="cmp-proof" rows="2" maxlength="500" data-cmp-ph="proofPh"></textarea></div>
+          <div class="vcs-field"><label for="cmp-objection" data-cmp="objection"></label><textarea id="cmp-objection" rows="2" maxlength="300" data-cmp-ph="objectionPh"></textarea></div>
+          <div class="vcs-field"><label for="cmp-budget" data-cmp="budget"></label><input id="cmp-budget" maxlength="160" placeholder="500 000 UZS"></div>
+          <div class="vcs-field"><label for="cmp-exclusions" data-cmp="exclusions"></label><textarea id="cmp-exclusions" rows="2" maxlength="300"></textarea></div>
+          </div></details>
           <details class="vcs-wide vcs-details">
             <summary data-vcs="advanced">Профиль, предложение и ресурсы</summary>
             <div class="vcs-form vcs-extra">
@@ -1962,13 +1979,19 @@
         <form class="vcs-form" id="vcsCoverForm">
           <div class="vcs-field vcs-wide"><label for="vcsCoverTopic" data-vcs="coverTopic">Тема видео *</label><textarea id="vcsCoverTopic" rows="3" required maxlength="450" data-vcs-ph="coverTopicPh"></textarea></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverHeadline" data-vcs="coverHeadline">Текст на обложке</label><input id="vcsCoverHeadline" maxlength="80" data-vcs-ph="coverHeadlinePh"></div>
-          <div class="vcs-field"><label for="vcsCoverMode" data-vcs="coverMode">Режим</label><select id="vcsCoverMode"><option value="design" data-vcs="coverDesignMode">AI-дизайн · бесплатно</option><option value="image" data-vcs="coverImageMode">AI-рисование · 20 монет</option></select></div>
+          <div class="vcs-field"><label for="vcsCoverMode" data-vcs="coverMode">Режим</label><select id="vcsCoverMode"><option value="frames" data-vcs="frameMode">Из видео или фото · 0 монет</option><option value="design" data-vcs="coverDesignMode">AI-дизайн · бесплатно</option><option value="image" data-vcs="coverImageMode">AI-рисование · 20 монет</option></select></div>
           <div class="vcs-field"><label for="vcsCoverStyle" data-vcs="coverStyle">Стиль изображения</label><select id="vcsCoverStyle"><option value="editorial" data-vcs="editorial">Editorial</option><option value="cinematic" data-vcs="cinematic">Cinematic</option><option value="minimal" data-vcs="minimal">Минимализм</option><option value="bold" data-vcs="bold">Контрастный</option><option value="product" data-vcs="productStyle">Продуктовый</option></select></div>
+          <div class="vcs-field vcs-wide"><label for="vcsCoverFile" id="vcFileLabel">Видео или фото</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/x-m4v"><small id="vcFileNote"></small></div>
+          <div class="vcs-wide vcs-form" id="vcCoverInputs">
+            <div class="vcs-field"><label for="vcAudience" data-vcs="coverAudience"></label><input id="vcAudience" maxlength="240" data-vcs-ph="coverAudiencePh"></div>
+            <div class="vcs-field"><label for="vcPurpose" data-vcs="coverPurpose"></label><input id="vcPurpose" maxlength="220" data-vcs-ph="coverPurposePh"></div>
+          </div>
+          <div class="vcs-wide" id="vcScrubWrap" hidden><video id="vcScrub" playsinline muted controls preload="metadata"></video><button id="vcPickTime" type="button" class="btn-ghost" data-vcs="manualFrame" hidden></button></div>
           <div class="vcs-field"><label for="vcsCoverAccent" data-vcs="accent">Цвет акцента</label><input type="color" id="vcsCoverAccent" value="#d8a9ef"></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverBrand" data-vcs="brand">Название бренда</label><input id="vcsCoverBrand" maxlength="100"></div>
-          <div class="vcs-field vcs-wide"><label for="vcsCoverFile" data-vcs="reference">Фото или кадр из видео (необязательно)</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"><small data-vcs="referenceNote">Из видео берётся один кадр. Файл должен принадлежать тебе или использоваться с разрешения.</small></div>
+
           <div class="vcs-field"><label for="vcsCoverAlign" data-vcs="placement">Положение текста</label><select id="vcsCoverAlign"><option value="bottom" data-vcs="bottom">Внизу</option><option value="center" data-vcs="center">По центру</option><option value="top" data-vcs="top">Вверху</option></select></div>
-          <div class="vcs-field"><label for="vcsCoverFont" data-vcs="fontSize">Размер текста</label><input type="range" id="vcsCoverFont" min="68" max="118" value="94" step="2"></div>
+          <div class="vcs-field"><label for="vcsCoverFont" data-vcs="fontSize">Размер текста</label><input type="range" id="vcsCoverFont" min="58" max="136" value="94" step="2"></div>
           <div class="vcs-submit vcs-wide"><button class="btn-primary" id="vcsCoverGenerate" type="submit" data-vcs="generateCover">Создать обложку · бесплатно</button><span data-vcs="chargeNote">Списание только после готового результата</span></div>
           <p id="vcsCoverStatus" class="vcs-status vcs-wide" role="status" aria-live="polite"></p>
         </form>
@@ -1976,6 +1999,16 @@
       <div class="vcs-panel vcs-cover-preview"><h3 data-vcs="previewTitle">Предпросмотр 9:16</h3>
         <div id="vcsCoverEmpty" class="vcs-cover-empty"><div class="vcs-cover-empty-art"></div><span data-vcs="coverEmpty">Здесь появится твоя обложка</span></div>
         <canvas id="vcsCoverCanvas" width="1080" height="1920" hidden aria-label="Reels cover preview"></canvas>
+        <div class="vc-choices" id="vcChoice" hidden></div>
+        <p class="vcs-note" id="vcWhy" hidden></p>
+        <div id="vcFraming" hidden>
+         <h4 data-vcs="chooseFrame"></h4><div class="vc-shots" id="vcFrames"></div>
+         <details class="vcs-details"><summary data-vcs="framing"></summary>
+           <div class="vc-focus"><label for="vcZoom" data-vcs="zoom"></label><input id="vcZoom" type="range" min="100" max="180" value="100">
+           <label for="vcFocusX" data-vcs="focusX"></label><input id="vcFocusX" type="range" min="0" max="100" value="50">
+           <label for="vcFocusY" data-vcs="focusY"></label><input id="vcFocusY" type="range" min="0" max="100" value="50"></div>
+         </details>
+        </div>
         <div class="vcs-cover-foot"><span>1080 × 1920 · PNG</span><button class="btn-ghost" id="vcsCoverDownload" type="button" disabled data-vcs="downloadPng">Скачать PNG</button></div>
       </div>
     </div>
@@ -2828,6 +2861,9 @@
     var admDrawer = document.getElementById('adminNavLinkDrawer');
     if(admDrawer){ admDrawer.style.display = isAdm ? 'block' : 'none'; }
   }
+  // Reflow the short account label as the screen changes orientation.
+  var accountMedia = window.matchMedia && window.matchMedia('(max-width:1050px)');
+  if(accountMedia && accountMedia.addEventListener)accountMedia.addEventListener('change',function(){refreshAuthUI()});
   var authBtn = document.getElementById('authBtn');
   function getAuthModal(){ return document.getElementById('authModal'); }
   if(authBtn){
@@ -5082,7 +5118,12 @@ if ('serviceWorker' in navigator) {
 <script src="/assets/viralclip-liquid.js?v=20261219-56" defer></script>
 <script src="/assets/viralclip-optics.js?v=20261219-60" defer></script>
 <script src="/assets/viralclip-phones.js?v=20261219-61" defer></script>
-<script src="/assets/studio-workspace.js?v=20261219-60" defer></script>
+<script src="/assets/frame-ranker.js?v=20261220-62" defer></script>
+<script src="/assets/frame-weights.js?v=20261220-62" defer></script>
+<script src="/assets/cover-studio.js?v=20261220-62" defer></script>
+<script src="/assets/campaign-ui.js?v=20261220-62" defer></script>
+<script src="/assets/studio-workspace.js?v=20261220-62" defer></script>
+
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* ViralClip Studio V4 — local UI, server-authorized generation, exportable art. */
+/* ViralClip Studio V6.2 — local UI, server-authorized generation, exportable art. */
 (function(){
 'use strict';
 const B=window.VCStudioBridge;
@@ -102,17 +102,166 @@ pillars:['Контент-рубрики','Content pillars','Kontent yo‘nalishl
 calendar:['Календарь действий','Action calendar','Harakatlar taqvimi'],week:['Неделя','Week','Hafta'],day:['День','Day','Kun'],stage:['Этап','Stage','Bosqich'],format:['Формат','Format','Format'],objective:['Задача','Objective','Vazifa'],hook:['Хук / действие','Hook / task','Boshlanish / harakat'],execution:['Как выполнить','Execution','Qanday bajarish'],cta:['Призыв к действию','CTA','Harakatga chaqiriq'],makeCover:['Создать обложку','Create cover','Muqova yaratish'],next:['Первые шаги','Next actions','Keyingi qadamlar'],assumptions:['Что нужно уточнить','Assumptions & unknowns','Aniqlash kerak bo‘lganlar'],gridGuide:['Композиции для сетки','Grid composition guide','Profil to‘ri uchun kompozitsiyalar'],
 invalidFile:['Не удалось открыть файл. Используй изображение JPEG/PNG/WEBP или поддерживаемое видео до 40 МБ.','Could not open the file. Use JPEG/PNG/WEBP or supported video up to 40 MB.','Fayl ochilmadi. JPEG/PNG/WEBP yoki 40 MB gacha video ishlating.']
 };
+Object.assign(D,{
+ "frameMode": [
+  "Из видео или фото · 0 монет",
+  "From video or photo · 0 coins",
+  "Video yoki rasmdan · 0 tanga"
+ ],
+ "coverDesc": [
+  "Выбери видео и опиши идею. Сравни три обложки из настоящих кадров и доработай понравившуюся.",
+  "Upload a clip and describe the idea. Compare three covers made from your own frames and refine your pick.",
+  "Videoni yuklang va g‘oyani yozing. O‘z kadrlaringizdan uch muqovani solishtiring va tanlaganingizni tahrirlang."
+ ],
+ "coverAudience": [
+  "Кто посмотрит ролик?",
+  "Who is watching?",
+  "Kim tomosha qiladi?"
+ ],
+ "coverAudiencePh": [
+  "Например, будущие студенты",
+  "For example, future students",
+  "Masalan, abituriyentlar"
+ ],
+ "coverPurpose": [
+  "Что узнает зритель?",
+  "What will viewers learn?",
+  "Tomoshabin nimani bilib oladi?"
+ ],
+ "coverPurposePh": [
+  "Как выбрать курс",
+  "How to choose a course",
+  "Kursni qanday tanlash kerak"
+ ],
+ "reference": [
+  "Видео или фото *",
+  "Video or photo *",
+  "Video yoki rasm *"
+ ],
+ "optionalReference": [
+  "Фото или видео (необязательно)",
+  "Photo or video (optional)",
+  "Rasm yoki video (ixtiyoriy)"
+ ],
+ "referenceNote": [
+  "До 10 минут и 300 МБ. В OpenAI отправляются только бриф и до 8 уменьшенных кадров, без звука. Используй материалы с разрешением.",
+  "Up to 10 min and 300 MB. Only the brief and up to 8 small stills are sent to OpenAI, without audio. Use authorized content.",
+  "10 daqiqa va 300 MB gacha. OpenAI’ga faqat brif va 8 tagacha kichik kadr yuboriladi, ovozsiz. Ruxsat berilgan materialni tanlang."
+ ],
+ "referenceLegacy": [
+  "До 40 МБ. Для этих режимов из ролика берётся один кадр. Используй только разрешённый материал.",
+  "Up to 40 MB. These modes use one video still. Use authorized material only.",
+  "40 MB gacha. Bu rejimlar bitta videokadrdan foydalanadi. Faqat ruxsat berilgan materialni tanlang."
+ ],
+ "manualFrame": [
+  "Использовать кадр на паузе",
+  "Use the current frame",
+  "Shu kadrni olish"
+ ],
+ "manualChoice": [
+  "Кадр выбран вручную. Проверь, что текст не закрывает главное.",
+  "Manually selected frame. Check that the subject is clear.",
+  "Kadr qo‘lda tanlandi. Matn asosiy obyektni yopmasin."
+ ],
+ "chooseFrame": [
+  "Заменить кадр",
+  "Change frame",
+  "Kadrni almashtirish"
+ ],
+ "framing": [
+  "Кадрирование",
+  "Crop and focus",
+  "Kadrni moslash"
+ ],
+ "focusX": [
+  "По горизонтали",
+  "Horizontal",
+  "Gorizontal"
+ ],
+ "focusY": [
+  "По вертикали",
+  "Vertical",
+  "Vertikal"
+ ],
+ "zoom": [
+  "Масштаб",
+  "Zoom",
+  "Masshtab"
+ ],
+ "frameScan": [
+  "Отбираю кадры",
+  "Selecting frames",
+  "Kadrlar tanlanmoqda"
+ ],
+ "sceneCheck": [
+  "Сопоставляю кадры с темой и аудиторией…",
+  "Matching your footage to your brief…",
+  "Kadrlar mavzu va auditoriya bilan solishtirilmoqda…"
+ ],
+ "chooseFootage": [
+  "Выбери видео до 10 минут или фото. Максимум 300 МБ.",
+  "Choose a video up to 10 min or a photo. Maximum 300 MB.",
+  "10 daqiqagacha video yoki rasm tanlang. Eng ko‘pi 300 MB."
+ ],
+ "fileChanged": [
+  "Файл изменён. Запусти создание ещё раз.",
+  "File changed. Generate again.",
+  "Fayl o‘zgardi. Qayta yarating."
+ ],
+ "decodeFailure": [
+  "Браузер не открыл видео. Попробуй MP4 с кодеком H.264 или WebM.",
+  "The browser could not decode this clip. Try H.264 MP4 or WebM.",
+  "Brauzer videoni ocha olmadi. H.264 MP4 yoki WebM formatini sinab ko‘ring."
+ ],
+ "layoutFeature": [
+  "Журнал",
+  "Editorial",
+  "Jurnal"
+ ],
+ "layoutPoster": [
+  "Постер",
+  "Poster",
+  "Poster"
+ ],
+ "layoutQuiet": [
+  "Минимализм",
+  "Minimal",
+  "Sodda"
+ ],
+ "frameReady": [
+  "Готовы три обложки. Списано 0 монет.",
+  "Three covers ready. 0 coins charged.",
+  "Uchta muqova tayyor. 0 tanga yechildi."
+ ],
+ "localReason": [
+  "Кадр подобран по техническому качеству. Заголовок взят из брифа.",
+  "Selected by technical quality. Title taken from your brief.",
+  "Kadr texnik sifat bo‘yicha tanlandi. Sarlavha brifdan olindi."
+ ],
+ "localMode": [
+  "Анализ сюжета недоступен. Три макета собраны по качеству кадров и твоему тексту. Списано 0 монет.",
+  "Scene analysis unavailable. Three layouts use frame quality and your text. No coins charged.",
+  "Mazmun tahlili mavjud emas. Uchta maket kadr sifati va matningiz asosida tuzildi. Tanga yechilmadi."
+ ]
+});
 const $=id=>document.getElementById(id);
 const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()==='uz'?2:1]};
 const val=id=>($(id)?.value||'').trim();
 const costs={7:20,14:35,30:50};
+Object.assign(D,{
+targetPeople:['Кому адресован контент','Target audience','Maqsadli auditoriya'],
+out3d:['Тексты, съёмки и задачи с датами и затратами времени. Экспорт в CSV и календарь.','Captions, shots and tasks with dates and time estimates. CSV and calendar export.','Matnlar, suratga olish rejasi va sanali vazifalar. CSV va taqvimga eksport.'],
+out4d:['Проверка гипотез, диалоги с покупателями и расчёт конверсии по неделям.','Experiment criteria, customer replies and weekly conversions.','Gipotezalar sinovi, mijoz bilan suhbat va haftalik konversiya.'],
+studio4:['Обложки из видео бесплатно · AI-изображение 20 монет','Free covers from video · AI image 20 coins','Videodan muqova bepul · AI rasm 20 tanga']
+});
+const campaign=window.VCCampaign(B,fileDownload);
 const state={busy:'',email:null,plan:null,image:null,reference:null,palette:[],tab:'strategy',statuses:{}};
 const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
 const append=(parent,...children)=>{children.forEach(ch=>{if(ch)parent.appendChild(ch)});return parent};
 const btn=(label,fn)=>{const b=node('button','btn-ghost',label);b.type='button';b.addEventListener('click',fn);return b};
 const title=(parent,key)=>append(parent,node('h3','',t(key)));
 const block=(p,key,value)=>append(p,append(node('div','vcs-block'),node('h4','',t(key)),node('p','',value)));
-const list=(p,key,items)=>{const ul=node('ul','vcs-list');items.forEach(item=>append(ul,node('li','',item)));return append(p,append(node('div','vcs-block'),node('h4','',t(key)),ul))};
+const list=(p,key,items)=>{const ul=node('ul','vcs-list');items.forEach(item=>append(ul,node('li','',item)));return append(p,append(node('div','vcs-block'),key?node('h4','',t(key)):null,ul))};
 const panel=()=>node('div','vcs-panel');
 function setStatus(id,txt,err=false){const n=$(id);n.textContent=txt||'';n.classList.toggle('is-error',!!err)}
 function setTab(which,focus=false){
@@ -123,7 +272,7 @@ function setTab(which,focus=false){
 function syncAccount(){
   const u=B.user();const email=u&&u.email||null;
   if(state.email!==email){
-    if(state.email!==null){state.plan=null;state.image=null;state.reference=null;state.palette=[];$('smmResult').replaceChildren();$('smmResult').hidden=true;$('vcsCoverCanvas').hidden=true;$('vcsCoverEmpty').hidden=false;$('vcsCoverDownload').disabled=true;setStatus('smmStatus','');setStatus('vcsCoverStatus','');}
+    if(state.email!==null){kit.resetAccount();campaign.translate();state.plan=null;state.image=null;state.reference=null;state.palette=[];$('smmResult').replaceChildren();$('smmResult').hidden=true;$('vcsCoverCanvas').hidden=true;$('vcsCoverEmpty').hidden=false;$('vcsCoverDownload').disabled=true;setStatus('smmStatus','');setStatus('vcsCoverStatus','');}
     state.email=email;
   }
   $('vcsBalance').textContent=u?(u.isAdmin?t('admin'):Math.max(0,Number(u.coins)||0)+' '+t('coins')):'—';
@@ -136,15 +285,17 @@ function syncAccount(){
 function translate(){
   document.querySelectorAll('[data-vcs]').forEach(n=>n.textContent=t(n.dataset.vcs));
   document.querySelectorAll('[data-vcs-ph]').forEach(n=>n.placeholder=t(n.dataset.vcsPh));
-  updateButtons();syncAccount();if(state.plan)renderPlan(state.plan,false);
+  updateButtons();syncAccount();kit.sync();campaign.translate();if(state.plan)renderPlan(state.plan,false);
 }
 function updateButtons(){
   const cost=costs[Number(val('smmDays'))]||35;
   const admin=B.user()?.isAdmin===true;
   $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+(admin?t('adminFree'):cost+' '+t('coins'));
-  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')==='design'?t('freeDesign'):'20 '+t('coins')));
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')!=='image'?t('freeDesign'):'20 '+t('coins')));
   const overrides={coverTabDesc:'adminCoverTabDesc',chargeNote:'adminChargeNote',days7:'adminDay7',days14:'adminDay14',days30:'adminDay30'};
   document.querySelectorAll('[data-vcs]').forEach(n=>{if(overrides[n.dataset.vcs])n.textContent=t(admin?overrides[n.dataset.vcs]:n.dataset.vcs);});
+  $('vcsCoverMode').disabled=$('vcsCoverFile').disabled=!!state.busy;
+  $('vcProjectOpen').disabled=!!state.busy;
   $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
 }
 async function preflight(cost){
@@ -190,28 +341,30 @@ function strategyText(p){
     if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>' '.repeat(depth*2)+k.replace(/_/g,' ')+': '+(typeof v==='object'?'\n':'')+serialize(v,depth+1)).join('\n');
     return String(value??'');
   };
-  return p.title+'\n\n'+serialize(p);
+  const {title,uid,...details}=p;return title+'\n\n'+serialize(details);
 }
 function calendarCsv(p){
-  const keys=['day','stage','format','topic','objective','hook','execution','cta','kpi','cover'];
+  const keys=['date','day','stage','format','topic','objective','hook','execution','cta','kpi','cover','minutes','publish','copy','proof','completed'];
   const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-  return '\uFEFF'+[keys.join(','),...p.calendar.map(r=>keys.map(k=>cell(r[k])).join(','))].join('\r\n');
+  return '\uFEFF'+[keys.join(','),...p.calendar.map((r,i)=>{const out={...r,date:new Date(Date.parse(p.start+'T00:00:00Z')+86400000*i).toISOString().slice(0,10),completed:p.done.includes(r.day)};return keys.map(k=>cell(out[k])).join(',')})].join('\r\n');
 }
 function transferCover(row,p){
+  kit.detach();$('vcsCoverMode').value='frames';kit.sync();
+  $('vcAudience').value=(p.positioning.audience||val('smmAudience')).slice(0,240);$('vcPurpose').value=(row.objective||'').slice(0,220);
   $('vcsCoverTopic').value=(row.topic+'. '+row.execution).slice(0,450);
   $('vcsCoverHeadline').value=(row.cover||row.topic).slice(0,80);
-  $('vcsCoverBrand').value=val('smmBiz').slice(0,100);state.palette=p.profile.palette.map(safeColor);
+  $('vcsCoverBrand').value=(p.brand||'').slice(0,100);state.palette=p.profile.palette.map(safeColor);
   $('vcsCoverAccent').value=state.palette[1];setTab('cover',true);drawCover();$('vcsCoverPanel').scrollIntoView({block:'start',behavior:'smooth'});
 }
 function renderPlan(p,scroll=true){
   const root=$('smmResult');root.replaceChildren();root.hidden=false;
   const intro=panel();intro.classList.add('vcs-result-head');
-  const introText=append(node('div'),node('h3','',p.title),node('p','',t('strategyResult')+' · '+p.calendar.length+' '+t('day').toLowerCase()));
+  const introText=append(node('div'),node('h3','',p.title),node('p','',t('strategyResult')+' · '+p.calendar.length+' '+({ru:'дней',uz:'kun',en:'days'}[B.lang()]||'days')));
   const actions=append(node('div','vcs-actions'),btn(t('exportPlan'),()=>fileDownload(new Blob([strategyText(p)],{type:'text/plain;charset=utf-8'}),'ViralClip_strategy.txt')),btn(t('exportCalendar'),()=>fileDownload(new Blob([calendarCsv(p)],{type:'text/csv;charset=utf-8'}),'ViralClip_calendar.csv')));
-  append(root,append(intro,introText,actions));
+  append(root,append(intro,introText,actions));campaign.addStrategy(root,p,actions);
   const pair=node('div','vcs-result-grid');
-  const pos=panel();title(pos,'strategyResult');block(pos,'promise',p.positioning.promise);block(pos,'audience',p.positioning.audience);block(pos,'difference',p.positioning.differentiator);block(pos,'offer',p.positioning.offer);block(pos,'funnel',p.positioning.funnel);
-  const actionPanel=panel();title(actionPanel,'next');list(actionPanel,'next',p.next_actions);if(p.assumptions.length)list(actionPanel,'assumptions',p.assumptions);append(root,append(pair,pos,actionPanel));
+  const pos=panel();title(pos,'strategyResult');block(pos,'promise',p.positioning.promise);block(pos,'targetPeople',p.positioning.audience);block(pos,'difference',p.positioning.differentiator);block(pos,'offer',p.positioning.offer);block(pos,'funnel',p.positioning.funnel);
+  const actionPanel=panel();title(actionPanel,'next');list(actionPanel,'',p.next_actions);if(p.assumptions.length)list(actionPanel,'assumptions',p.assumptions);append(root,append(pair,pos,actionPanel));
   const prof=panel();title(prof,'profileDesign');const layout=node('div','vcs-profile-layout'),pf=p.profile;
   const left=node('div');block(left,'avatar',pf.avatar);block(left,'visual',pf.visual_direction);block(left,'typography',pf.type);list(left,'pinned',pf.pinned);list(left,'highlights',pf.highlights);
   const palette=node('div','vcs-palette');pf.palette.forEach(color=>{const sw=node('div','vcs-swatch');const i=node('i');i.style.backgroundColor=safeColor(color);append(sw,i,node('span','',color));append(palette,sw)});append(left,node('h4','',t('palette')),palette);
@@ -225,29 +378,36 @@ function renderPlan(p,scroll=true){
   const growthGrid=node('div','vcs-result-grid');const growth=panel();title(growth,'distribution');list(growth,'distribution',p.growth.distribution);list(growth,'community',p.growth.community);list(growth,'conversion',p.growth.conversion);list(growth,'production',p.growth.production);
   const experiments=panel();title(experiments,'tests');p.growth.tests.forEach(x=>append(experiments,append(node('div','vcs-block'),node('h4','',x.hypothesis),node('p','',t('metric')+': '+x.metric),node('p','',t('action')+': '+x.decision))));append(root,append(growthGrid,growth,experiments));
   const m=panel();title(m,'measurement');const table=node('table','vcs-metrics'),tr=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(tr,node('th','',t(k))));append(table,append(node('thead'),tr));const tbody=node('tbody');p.measurement.forEach(row=>{const r=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(r,node('td','',row[k])));append(tbody,r)});append(table,tbody);append(root,append(m,append(node('div','vcs-metrics-scroll'),table)));
-  const calendar=panel();title(calendar,'calendar');
+  const calendar=panel();calendar.id='vcPlanCalendar';title(calendar,'calendar');
   for(let start=0;start<p.calendar.length;start+=7){
     const week=node('div','vcs-week');append(week,node('h4','',t('week')+' '+(Math.floor(start/7)+1)));
+    campaign.addWeek(week,p,start/7);
     p.calendar.slice(start,start+7).forEach((row,i)=>{
       const day=node('details','vcs-day');if(start===0&&i===0)day.open=true;
       append(day,append(node('summary'),node('span','',t('day')+' '+row.day),node('strong','',row.topic)));
       const body=node('div','vcs-day-content');
       for(const k of ['stage','format','objective','hook','execution','cta','kpi']){const line=node('p');append(line,node('b','',t(k==='kpi'?'metric':k)+': '),document.createTextNode(row[k]||''));append(body,line)}
-      if(row.cover)append(body,btn(t('makeCover')+' · '+(B.user()?.isAdmin?t('adminFree'):t('coverDesignMode')),()=>transferCover(row,p)));
+      campaign.daily(day,body,p,row);
+      if(row.cover)append(body,btn(t('makeCover')+' · '+(B.user()?.isAdmin?t('adminFree'):t('frameMode')),()=>transferCover(row,p)));
       append(day,body);append(week,day);
     });append(calendar,week);
   }
-  append(root,calendar);
+  append(root,calendar);campaign.tracker(root,p);
   if(scroll)root.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
+campaign.projects(plan=>{
+  if(state.busy)return;
+  state.plan=plan;state.palette=plan.profile.palette.map(safeColor);
+  setStatus('smmStatus','');renderPlan(plan);
+});
 $('smmForm').addEventListener('submit',async e=>{
   e.preventDefault();const days=Number(val('smmDays'));const cost=costs[days];let owner;
   try{
     if(!await preflight(cost))return;owner=B.user().email;state.busy='strategy';updateButtons();window.VCLiquid?.start('strategy');setStatus('smmStatus',t('working'));
-    const body={days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
-    const json=await api('/api/smm-plan',body,owner);
+    const body={...campaign.payload(),days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
+    const start=$('vcStart').value;body.startDate=start;const json=await api('/api/smm-plan',body,owner);
     if(!json.plan||!Array.isArray(json.plan.calendar))throw new Error(t('incomplete'));
-    state.plan=json.plan;state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
+    state.plan=json.plan;state.plan.brand=body.business_name;campaign.setup(state.plan,start);state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
     setStatus('smmStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
   }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('strategy');state.busy='';updateButtons()}}
 });
@@ -282,6 +442,7 @@ function wrap(ctx,text,maxWidth){
   }if(line)lines.push(line);return lines;
 }
 function drawCover(){
+  if(kit.draw())return;
   if(!state.image)return;
   const c=$('vcsCoverCanvas'),ctx=c.getContext('2d');if(!ctx)return;
   const im=state.image,w=c.width,h=c.height,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight);
@@ -306,11 +467,13 @@ function drawCover(){
     ctx.font='700 '+size+'px "VC Inter", Inter, sans-serif';ctx.fillStyle='#fff';lines.forEach((line,i)=>ctx.fillText(line,margin,y+i*lh,w-margin*2));
   }
 }
+const kit=window.VCCoverKit({state,t,wrap,api,loadImage,drawCover,updateButtons,setStatus,B});
 $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
-    const mode=val('vcsCoverMode')==='image'?'image':'design';
-    if(!await preflight(mode==='design'?0:20))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
+    const mode=val('vcsCoverMode');
+    if(!await preflight(mode==='image'?20:0))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
+    if(mode==='frames'){await kit.generate(owner);return;}
     setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
     setStatus('vcsCoverStatus',t(mode==='design'?'designWorking':'imageWorking'));
     const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);

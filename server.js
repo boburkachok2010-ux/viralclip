@@ -16,6 +16,7 @@ const OpenAI = require('openai');
 const studioService = require('./studio-service');
 const videoAudit = require('./video-audit');
 const coverDesign = require('./cover-design');
+const frameDirector = require('./frame-director');
 const {createBilling}=require('./paddle-billing');
 
 const REELS_PROMPT_RU = (() => {
@@ -1669,6 +1670,15 @@ app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async
     const result=finishStudio(user,cost,'smmPlansUsed');
     res.json({ok:true,plan,days:inputs.days,...result});
   }catch(err){studioError(res,err,'strategy')}
+}));
+app.post('/api/studio/frame-cover',rateLimit('studio_frames',12,60*60*1000),lockedFeature(async(req,res)=>{
+  try{
+    const user=studioAccount(req,res,0);if(!user)return;
+    const input=frameDirector.parse(req.body);
+    const result=await frameDirector.direct(hasKey()?client():null,input,process.env.OPENAI_COVER_VISION_MODEL||process.env.OPENAI_VISION_MODEL||'gpt-4o-mini');
+    res.set?.('Cache-Control','no-store');
+    res.json({ok:true,...result,...finishStudio(user,0,'coversUsed')});
+  }catch(err){studioError(res,err,'cover')}
 }));
 app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
   try {
