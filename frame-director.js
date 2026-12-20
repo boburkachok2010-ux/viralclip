@@ -1,4 +1,5 @@
 'use strict';
+const ai=require('./ai-output');
 const text=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x1f]+/g,' ').trim().slice(0,n):'';
 const LANG={ru:'Russian',en:'English',uz:'Uzbek Latin'};
 const layouts=['feature','poster','quiet'];
@@ -37,8 +38,8 @@ async function direct(client,input,model){
  const content=[{type:'text',text:JSON.stringify(input.brief)}];
  for(const f of input.frames)content.push({type:'text',text:f.id+' @ '+f.time+' s'},{type:'image_url',image_url:{url:f.src,detail:'low'}});
  try{
-   const res=await client.chat.completions.create({model,temperature:.35,max_tokens:900,response_format:{type:'json_object'},messages:[{role:'system',content:prompt},{role:'user',content}]},{timeout:40000,maxRetries:0});
-   return compose(input,JSON.parse(res.choices?.[0]?.message?.content||'{}'));
+   const res=await client.chat.completions.create(ai.optionsFor(ai.modelName(model,"gpt-4o-mini"),{temperature:.35,max_tokens:900,response_format:{type:'json_object'},messages:[{role:'system',content:prompt},{role:'user',content}]}),{timeout:40000,maxRetries:0});
+   return compose(input,ai.decode(res));
  }catch(e){console.warn('[frame-director] using local selection',Number(e.status)||'unavailable');return compose(input)}
 }
 module.exports={parse,compose,direct};

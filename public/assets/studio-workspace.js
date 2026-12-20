@@ -249,6 +249,7 @@ const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()=
 const val=id=>($(id)?.value||'').trim();
 const costs={7:20,14:35,30:50};
 Object.assign(D,{
+draftLabel:['Бесплатный черновик','Free draft','Bepul qoralama'],
 targetPeople:['Кому адресован контент','Target audience','Maqsadli auditoriya'],
 out3d:['Тексты, съёмки и задачи с датами и затратами времени. Экспорт в CSV и календарь.','Captions, shots and tasks with dates and time estimates. CSV and calendar export.','Matnlar, suratga olish rejasi va sanali vazifalar. CSV va taqvimga eksport.'],
 out4d:['Проверка гипотез, диалоги с покупателями и расчёт конверсии по неделям.','Experiment criteria, customer replies and weekly conversions.','Gipotezalar sinovi, mijoz bilan suhbat va haftalik konversiya.'],
@@ -313,8 +314,10 @@ async function preflight(cost){
   return true;
 }
 async function api(path,body,owner){
-  const res=await fetch(B.api()+path,{method:'POST',headers:B.headers(),body:JSON.stringify(body)});
-  const json=await res.json().catch(()=>({}));
+  let res;
+  try{res=await fetch(B.api()+path,{method:'POST',headers:B.headers(),body:JSON.stringify(body)})}catch{throw new Error(t('network'))}
+  const json=await res.json().catch(()=>null);
+  if(!json||typeof json!=='object')throw new Error(t('network')+' (HTTP '+res.status+')');
   if(!res.ok||!json.ok){
     if(res.status===402)throw new Error(t('notEnough'));
     if(res.status===403)throw new Error(t('studioGate'));
@@ -341,12 +344,12 @@ function strategyText(p){
     if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>' '.repeat(depth*2)+k.replace(/_/g,' ')+': '+(typeof v==='object'?'\n':'')+serialize(v,depth+1)).join('\n');
     return String(value??'');
   };
-  const {title,uid,...details}=p;return title+'\n\n'+serialize(details);
+  const {title,uid,fresh,...details}=p;return title+'\n\n'+serialize(details);
 }
 function calendarCsv(p){
-  const keys=['date','day','stage','format','topic','objective','hook','execution','cta','kpi','cover','minutes','publish','copy','proof','completed'];
+  const keys=['source','date','day','stage','format','topic','objective','hook','execution','cta','kpi','cover','minutes','publish','copy','proof','completed'];
   const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-  return '\uFEFF'+[keys.join(','),...p.calendar.map((r,i)=>{const out={...r,date:new Date(Date.parse(p.start+'T00:00:00Z')+86400000*i).toISOString().slice(0,10),completed:p.done.includes(r.day)};return keys.map(k=>cell(out[k])).join(',')})].join('\r\n');
+  return '\uFEFF'+[keys.join(','),...p.calendar.map((r,i)=>{const out={...r,source:p.draft&&p.draftWeeks.includes(Math.floor(i/7)+1)?'template':'plan',date:new Date(Date.parse(p.start+'T00:00:00Z')+86400000*i).toISOString().slice(0,10),completed:p.done.includes(r.day)};return keys.map(k=>cell(out[k])).join(',')})].join('\r\n');
 }
 function transferCover(row,p){
   kit.detach();$('vcsCoverMode').value='frames';kit.sync();
@@ -359,9 +362,10 @@ function transferCover(row,p){
 function renderPlan(p,scroll=true){
   const root=$('smmResult');root.replaceChildren();root.hidden=false;
   const intro=panel();intro.classList.add('vcs-result-head');
-  const introText=append(node('div'),node('h3','',p.title),node('p','',t('strategyResult')+' · '+p.calendar.length+' '+({ru:'дней',uz:'kun',en:'days'}[B.lang()]||'days')));
+  const introText=append(node('div'),node('h3','',p.title),node('p','',(p.draft?t('draftLabel'):t('strategyResult'))+' · '+p.calendar.length+' '+({ru:'дней',uz:'kun',en:'days'}[B.lang()]||'days')));
   const actions=append(node('div','vcs-actions'),btn(t('exportPlan'),()=>fileDownload(new Blob([strategyText(p)],{type:'text/plain;charset=utf-8'}),'ViralClip_strategy.txt')),btn(t('exportCalendar'),()=>fileDownload(new Blob([calendarCsv(p)],{type:'text/csv;charset=utf-8'}),'ViralClip_calendar.csv')));
   append(root,append(intro,introText,actions));campaign.addStrategy(root,p,actions);
+  if(!p.compact){
   const pair=node('div','vcs-result-grid');
   const pos=panel();title(pos,'strategyResult');block(pos,'promise',p.positioning.promise);block(pos,'targetPeople',p.positioning.audience);block(pos,'difference',p.positioning.differentiator);block(pos,'offer',p.positioning.offer);block(pos,'funnel',p.positioning.funnel);
   const actionPanel=panel();title(actionPanel,'next');list(actionPanel,'',p.next_actions);if(p.assumptions.length)list(actionPanel,'assumptions',p.assumptions);append(root,append(pair,pos,actionPanel));
@@ -378,6 +382,7 @@ function renderPlan(p,scroll=true){
   const growthGrid=node('div','vcs-result-grid');const growth=panel();title(growth,'distribution');list(growth,'distribution',p.growth.distribution);list(growth,'community',p.growth.community);list(growth,'conversion',p.growth.conversion);list(growth,'production',p.growth.production);
   const experiments=panel();title(experiments,'tests');p.growth.tests.forEach(x=>append(experiments,append(node('div','vcs-block'),node('h4','',x.hypothesis),node('p','',t('metric')+': '+x.metric),node('p','',t('action')+': '+x.decision))));append(root,append(growthGrid,growth,experiments));
   const m=panel();title(m,'measurement');const table=node('table','vcs-metrics'),tr=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(tr,node('th','',t(k))));append(table,append(node('thead'),tr));const tbody=node('tbody');p.measurement.forEach(row=>{const r=node('tr');['metric','baseline','target','cadence','action'].forEach(k=>append(r,node('td','',row[k])));append(tbody,r)});append(table,tbody);append(root,append(m,append(node('div','vcs-metrics-scroll'),table)));
+  }
   const calendar=panel();calendar.id='vcPlanCalendar';title(calendar,'calendar');
   for(let start=0;start<p.calendar.length;start+=7){
     const week=node('div','vcs-week');append(week,node('h4','',t('week')+' '+(Math.floor(start/7)+1)));
@@ -407,8 +412,8 @@ $('smmForm').addEventListener('submit',async e=>{
     const body={...campaign.payload(),days,language:B.lang(),niche:val('smmNiche'),products:val('smmProducts'),audience:val('smmAudience'),goals:val('smmGoals'),business_name:val('smmBiz'),geo:val('smmGeo'),usp:val('smmUsp'),competitors:val('smmComp'),tone:val('smmTone'),ig_username:val('smmIg'),offer:val('smmOffer'),current_profile:val('smmProfile'),baseline:val('smmMetrics'),resources:val('smmResources'),extra:val('smmExtra')};
     const start=$('vcStart').value;body.startDate=start;const json=await api('/api/smm-plan',body,owner);
     if(!json.plan||!Array.isArray(json.plan.calendar))throw new Error(t('incomplete'));
-    state.plan=json.plan;state.plan.brand=body.business_name;campaign.setup(state.plan,start);state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
-    setStatus('smmStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
+    state.plan=json.plan;state.plan.fresh=true;state.plan.brand=body.business_name;campaign.setup(state.plan,start);state.palette=json.plan.profile.palette.map(safeColor);renderPlan(state.plan);
+    setStatus('smmStatus',json.plan.draft?B.error(json.plan.issue):t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
   }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('strategy');state.busy='';updateButtons()}}
 });
 function loadImage(src){

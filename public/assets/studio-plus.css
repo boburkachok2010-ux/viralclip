@@ -124,3 +124,8 @@ html[lang=uz] body .hero h1{font-size:clamp(36px,4.35vw,65px)!important}
  body.vc-print #smmResult .vcs-day>summary strong{font-weight:750;font-size:12pt}
  body.vc-print #smmResult .vcs-details>summary{color:#51266b!important;font-weight:750}
 }
+#smmResult .vc-draft{padding:16px 18px;background:#f5d3ff0d;border:1px solid #d8a6ff50;border-radius:16px;margin-bottom:20px;font-size:14px;overflow-wrap:anywhere}
+#smmResult .vc-draft strong{display:block;color:#f4d5ff;margin-bottom:8px}
+#smmResult .vc-draft p{color:#e1cfed;max-width:80ch}
+#smmResult .vc-draft small{display:block;margin-top:8px;line-height:1.5}
+@media print{body.vc-print #smmResult .vc-draft small{display:none!important}}

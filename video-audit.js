@@ -1,4 +1,5 @@
 'use strict';
+const ai=require('./ai-output');
 const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?v:null;
 const txt=(v,n=500)=>typeof v==='string'?v.trim().slice(0,n):'';
 const list=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
@@ -63,14 +64,24 @@ function normalize(raw,p,{allowEmpty=false}={}){
  return {score:Math.round(sum/w),scores,scores10:scores,scores100:scores,summary:txt(raw.summary,1300),genre:txt(raw.genre,90),cards,top3:cards.slice(0,3).map(c=>c.id),strengths,strength_details:strengthDetails,hook_variants:list(raw.hook_variants,3).map(h=>({type:txt(h?.type,80),spoken:txt(h?.spoken,350),on_screen:txt(h?.on_screen,140)})).filter(h=>h.spoken||h.on_screen)};
 }
 async function audit(client,body,env=process.env){
- const p=prepare(body),target=p.duration>=8&&p.frames.length>=5?4:3;let model=env.OPENAI_VIDEO_MODEL||'gpt-4o';
+ const p=prepare(body),target=p.duration>=8&&p.frames.length>=5?4:3;let model=ai.modelName(env.OPENAI_VIDEO_MODEL,'gpt-4o');
  const metadata={targetRecommendations:target,preferredRecommendations:p.duration>=8?6:4,duration:p.duration,reportLanguage:{ru:'Russian',en:'English',uz:'Uzbek Latin'}[p.language],goal:p.goal,niche:p.niche,platform:p.platform,speechLanguage:p.speechLanguage,transcript:p.transcript,evidence:p.evidence};
  const imageParts=frames=>frames.flatMap(f=>[{type:'text',text:f.id+' observed still at '+f.t+' seconds'},{type:'image_url',image_url:{url:f.url,detail:'high'}}]);
- const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create({model,temperature:.2,response_format:{type:'json_object'},max_tokens:6500,messages:[{role:'system',content:system},{role:'user',content}]},{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return JSON.parse(r.choices?.[0]?.message?.content||'{}');};
+ const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:.2,response_format:{type:'json_object'},max_tokens:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
  const initial=[{type:'text',text:JSON.stringify(metadata)},...imageParts(p.frames)];
- let raw;
- try{raw=await invoke(SYSTEM,initial);}catch(e){if(![403,404].includes(e.status))throw e;const fallback=env.OPENAI_VISION_MODEL||'gpt-4o-mini';if(fallback===model)throw e;model=fallback;raw=await invoke(SYSTEM,initial);}
- let result=normalize(raw,p),reviewed=false,expanded=false;
+ // Share one repair budget across both models. Access failures may switch once.
+ let raw,result,reviewed=false,expanded=false,repaired=false;
+ const fallback=ai.modelName(env.OPENAI_VISION_MODEL,'gpt-4o-mini');
+ for(;;){
+   try{
+     raw=await invoke(SYSTEM+(repaired?'\nReturn complete compact JSON including summary, scores and evidence-based cards with valid IDs.':''),initial,repaired?45000:90000);
+     result=normalize(raw,p);break;
+   }catch(e){
+     if([403,404].includes(e.status)&&fallback!==model){model=fallback;continue}
+     if(repaired||!ai.repairable(e))throw e;
+     repaired=true;
+   }
+ }
  // Preserve coverage of the full timeline during review, not only the first cards.
  const spread=[];for(let i=0;i<8;i++){const f=p.frames[Math.round(i*(p.frames.length-1)/7)];if(f&&!spread.includes(f))spread.push(f);}
  const cited=new Set(result.cards.flatMap(c=>c.evidence.map(e=>e.id)));

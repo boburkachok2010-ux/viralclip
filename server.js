@@ -14,6 +14,9 @@ const cors = require('cors');
 const multer = require('multer');
 const OpenAI = require('openai');
 const studioService = require('./studio-service');
+const aiOutput=require('./ai-output');
+const profileSource=require('./public-profile');
+const {fetchInstagramProfile}=profileSource;
 const videoAudit = require('./video-audit');
 const coverDesign = require('./cover-design');
 const frameDirector = require('./frame-director');
@@ -214,13 +217,14 @@ function hasKey() {
 }
 
 function client() {
-  return new OpenAI({ apiKey: OPENAI_API_KEY });
+  return new OpenAI({ apiKey: OPENAI_API_KEY,timeout:90000,maxRetries:0 });
 }
 
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
+    version: '6.2.1',
     whisper: hasKey() ? 'openai' : 'unavailable',
     advice: hasKey() ? 'openai-vision' : 'unavailable',
     limits: {
@@ -237,11 +241,7 @@ app.post(
   upload.single('file'),
   async (req, res) => {
     try {
-      if (!hasKey()) {
-        return res.status(503).json({
-          error: 'OPENAI_API_KEY missing. Put sk-... into .env and restart npm start'
-        });
-      }
+      if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'transcribe');
       const gate=gatePaidFeature(authUser(req),'video');
       if(!gate.ok)return res.status(gate.code==='AUTH'?401:402).json(gate);
       if (!req.file?.buffer?.length) {
@@ -262,26 +262,13 @@ app.post(
         language
       );
 
-      let result;
-      try {
-        const file = await OpenAI.toFile(req.file.buffer, filename);
-        result = await openai.audio.transcriptions.create({
-          file,
-          model: 'whisper-1',
-          response_format: 'verbose_json',
-          language: language === 'auto' ? undefined : language
-        });
-      } catch (e1) {
-        console.warn('[transcribe] retry:', e1.message);
-        const file2 = await OpenAI.toFile(req.file.buffer, filename);
-        result = await openai.audio.transcriptions.create({
-          file: file2,
-          model: 'whisper-1',
-          response_format: 'verbose_json'
-        });
-      }
-
+      const file=await OpenAI.toFile(req.file.buffer,filename);
+      const result=await openai.audio.transcriptions.create({
+        file,model:'whisper-1',response_format:'verbose_json'
+      },{timeout:60000,maxRetries:1});
+      if(!result||typeof result.text!=='string'||(result.segments!=null&&!Array.isArray(result.segments)))throw aiOutput.fault('AI_OUTPUT');
       const segments = (result.segments || [])
+        .filter(s=>s&&typeof s.text==='string'&&Number.isFinite(s.start)&&Number.isFinite(s.end)&&s.start>=0&&s.end>=s.start)
         .map((s) => ({
           start: s.start,
           end: s.end,
@@ -296,9 +283,7 @@ app.post(
         engine: 'openai-whisper-1'
       });
     } catch (err) {
-      const msg = err?.message || String(err);
-      console.error('[transcribe] error:', msg);
-      res.status(err?.status || 500).json({ error: msg });
+      return aiOutput.respond(res,err,'transcribe');
     }
   }
 );
@@ -309,14 +294,14 @@ app.post('/api/advise',
   lockedFeature(async(req,res)=>{
     const user=authUser(req),gate=gatePaidFeature(user,'video');
     if(!gate.ok)return res.status(gate.code==='AUTH'?401:402).json(gate);
-    if(!hasKey())return res.status(503).json({error:'AI service not configured'});
+    if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'video-audit');
     try{
       const result=await videoAudit.audit(client(),req.body||{});
+      if(req.aborted||res.destroyed)return;
       const after=publicUser(commitFeatureUse(user.email,'video',gate.via)||user);
       res.json({...result,user:after,coinsLeft:after.coins,charged:gate.via==='coins'?COINS_PER_ANALYSIS:0,guest:false});
     }catch(err){
-      console.warn('[video-audit] failed',err.status||500,err.code||'');
-      res.status(err.status===400?400:502).json({error:'Video audit did not complete. No coins charged.',error_ru:'Видеоанализ не завершён. Монеты не списаны.',error_uz:'Video tahlili yakunlanmadi. Tanga yechilmadi.'});
+      return aiOutput.respond(res,err,'video-audit');
     }
   })
 );
@@ -862,23 +847,18 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lock
       }
       const chargeVia = gate.via;
 
-    if (!hasKey()) {
-      return res.status(503).json({
-        error: 'OPENAI_API_KEY missing',
-        error_ru: 'Нет OPENAI_API_KEY на сервере'
-      });
-    }
+    if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'account-audit');
     const user = paidUser;
     const body = req.body || {};
-    const username = String(body.username || '').replace(/^@/, '').trim().slice(0, 64);
+    const username=profileSource.name(body.username);
     const niche = String(body.niche || '').trim().slice(0, 120);
     const goal = String(body.goal || '').trim().slice(0, 200);
     let bio = String(body.bio || '').trim().slice(0, 500);
     let stats = String(body.stats || '').trim().slice(0, 400);
     let posts = String(body.posts || '').trim().slice(0, 2500);
     const language = body.language === 'en' ? 'en' : (body.language === 'uz' ? 'uz' : 'ru');
-    const autoFetch = body.autoFetch !== false; // default on when token present
-    if (!username && !posts && !bio) {
+    const autoFetch = body.autoFetch === true;
+    if (!username && !posts && !bio && !stats) {
       return res.status(400).json({
         error: 'Provide username or post descriptions',
         error_ru: 'Укажите @username или описание постов'
@@ -886,8 +866,8 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lock
     }
 
     let live = null;
-    let liveNote = 'manual input only (no APIFY_TOKEN)';
-    if (autoFetch && username && typeof fetchInstagramProfile==='function') {
+    let liveNote='manual';
+    if (autoFetch && username) {
       live = await fetchInstagramProfile(username);
       if (live && !live.error) {
         liveNote = 'live public profile via Apify';
@@ -906,10 +886,11 @@ app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lock
           posts = (posts ? posts + '\n\n' : '') + '--- LIVE RECENT POSTS ---\n' + live.postsText;
         }
       } else if (live && live.error) {
-        liveNote = 'Apify error: ' + live.error + ' (using manual fields)';
+        liveNote='manual';
       }
     }
 
+    if(!bio&&!posts&&!stats)return aiOutput.respond(res,aiOutput.fault('IG_INPUT',422),'account-audit');
     const langName = language === 'en' ? 'English' : (language === 'uz' ? 'Uzbek in Latin script (o‘zbek tili)' : 'Russian');
     const system = `SYSTEM PROMPT: INSTAGRAM INTELLIGENCE AUDITOR
 
@@ -1083,7 +1064,7 @@ Rules:
 - Detail field must use the localized labels for ${language} (see system prompt).
 - FINAL CHECK: if any strength/weakness/action/summary is in the wrong language, rewrite it into ${langName} before answering.`;
 
-    const completion = await client().chat.completions.create({
+    const parsed = await aiOutput.json(client(),{
       model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
       temperature: 0.3,
       max_tokens: 2200,
@@ -1092,17 +1073,18 @@ Rules:
         { role: 'system', content: system },
         { role: 'user', content: userPrompt }
       ]
+    },data=>{
+      const valid=s=>typeof s==='string'&&s.trim().length>0;
+      const titles=new Set();
+      const actions=Array.isArray(data.actions)?data.actions.filter(a=>{
+        if(!valid(a?.title)||!valid(a.detail))return false;
+        const id=a.title.trim().toLowerCase();
+        if(titles.has(id))return false;
+        titles.add(id);return true;
+      }):[];
+      if(!valid(data.summary)||!actions.length)throw aiOutput.fault('AI_OUTPUT');
+      return {...data,actions};
     });
-
-    const raw = completion.choices?.[0]?.message?.content || '{}';
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch { parsed = { summary: raw, actions: [] }; }
-
-    if (user) {
-      updateUser(user.email, (u) => {
-        u.analysesUsed = (u.analysesUsed || 0) + 1;
-      });
-    }
 
     const mediaPosts = (live && !live.error && Array.isArray(live.postsMedia)) ? live.postsMedia : [];
     const profilePic = (live && !live.error && live.profilePic) ? live.profilePic : null;
@@ -1143,45 +1125,8 @@ Rules:
         post_caption: caption
       };
     });
-    // Ensure up to 8 tips and unique images across tips
-    while (actionsOut.length < 8 && actionsOut.length > 0) {
-      const src = actionsOut[actionsOut.length % Math.max(1, actionsOut.length)];
-      actionsOut.push({
-        priority: actionsOut.length < 6 ? 'mid' : 'low',
-        title: src.title,
-        detail: src.detail,
-        kpi: src.kpi || '',
-        screenshot_ref: null,
-        screenshot_url: null
-      });
-      if (actionsOut.length >= 8) break;
-      break; // only pad if model returned fewer — don't duplicate content blindly
-    }
-    const usedImgs = new Set();
-    actionsOut.forEach((a, idx) => {
-      if (a.screenshot_url && !usedImgs.has(a.screenshot_url)) {
-        usedImgs.add(a.screenshot_url);
-        return;
-      }
-      // assign next unused post image
-      let picked = null;
-      for (const p of mediaPosts) {
-        if (p.imageUrl && !usedImgs.has(p.imageUrl)) {
-          picked = p;
-          break;
-        }
-      }
-      if (picked) {
-        a.screenshot_url = picked.imageUrl;
-        a.screenshot_ref = 'post:' + picked.index;
-        usedImgs.add(picked.imageUrl);
-      } else if (profilePic && !usedImgs.has(profilePic) && idx === 0) {
-        a.screenshot_url = profilePic;
-        a.screenshot_ref = 'profile';
-        usedImgs.add(profilePic);
-      }
-    });
-    
+    // Keep the actual cited evidence. Do not attach an unrelated post to a recommendation.
+      if(req.aborted||res.destroyed)return;
       const afterAcc = commitFeatureUse(paidUser.email, 'account', chargeVia);
       const userOutAcc = publicUser(afterAcc || paidUser);
 res.json({
@@ -1206,7 +1151,7 @@ res.json({
         }))
       } : null,
       account_profile: String(parsed.account_profile || '').slice(0, 220),
-      overall_score: Number(parsed.overall_score) || 0,
+      overall_score: ['number','string'].includes(typeof parsed.overall_score)&&String(parsed.overall_score).trim()&&Number.isFinite(+parsed.overall_score)?Math.max(0,Math.min(100,+parsed.overall_score)):null,
       summary: String(parsed.summary || '').slice(0, 500),
       scores: parsed.scores || {},
       strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 4).map((x) => String(x).slice(0, 140)) : [],
@@ -1220,8 +1165,7 @@ res.json({
       engine: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini'
     });
   } catch (err) {
-    console.error('[account-audit]', err.message);
-    res.status(err?.status || 500).json({ error: err.message || 'Account audit failed' });
+    return aiOutput.respond(res,err,'account-audit');
   }
 }));
 
@@ -1302,7 +1246,7 @@ function normalizeIdeasPayload(parsed) {
   let ideas = Array.isArray(parsed?.ideas)
     ? parsed.ideas
     : (Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed?.candidates) ? parsed.candidates : []));
-  return ideas.map((idea, i) => ({
+  return ideas.filter(idea=>idea&&typeof idea==='object'&&[idea.hook,idea.opening,idea.concreteAction,idea.concrete_action,idea.progression,idea.dialogue,idea.onScreenText,idea.key_moment,idea.development].some(x=>typeof x==='string'&&x.trim())).map((idea, i) => ({
     id: idea.id || i + 1,
     title: String(idea.title || idea.name || ('Idea ' + (i + 1))).slice(0, 120),
     format: String(idea.format || idea.genre || 'OTHER').slice(0, 40),
@@ -1364,9 +1308,7 @@ app.post('/api/script-generate', rateLimit('script_gen', 20, 60 * 60 * 1000), lo
       }
       const chargeVia = gate.via;
 
-    if (!hasKey()) {
-      return res.status(503).json({ error: 'OPENAI_API_KEY missing', error_ru: 'Нет OPENAI_API_KEY' });
-    }
+    if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'script-generate');
     const user = paidUser;
     const body = req.body || {};
     const mode = String(body.mode || 'ideas') === 'script' ? 'script' : 'ideas';
@@ -1406,7 +1348,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
     ].filter(Boolean).join('\n');
 
     async function chatJson(system, userContent, temperature, maxTokens) {
-      const completion = await client().chat.completions.create({
+      return aiOutput.json(client(),{
         model,
         temperature,
         max_tokens: maxTokens,
@@ -1415,13 +1357,23 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
           { role: 'system', content: system },
           { role: 'user', content: userContent }
         ]
+      },raw=>{
+        if(mode==='ideas'){
+          if(!normalizeIdeasPayload(raw).length)throw aiOutput.fault('AI_OUTPUT');
+        }else{
+          const value=(...fields)=>fields.find(v=>typeof v==='string'&&v.trim())?.trim()||'';
+          const sceneList=rows=>Array.isArray(rows)?rows.filter(x=>x&&typeof x==='object').map((x,i)=>({
+            ...x,startSec:Number.isFinite(x.startSec)?x.startSec:i*3,
+            endSec:Number.isFinite(x.endSec)?x.endSec:(Number.isFinite(x.startSec)?x.startSec:i*3)+3,
+            shot:value(x.shot,x.visual),dialogue:value(x.dialogue,x.audio),
+            onScreenText:value(x.onScreenText,x.text_on_screen,x.on_screen_text),edit:value(x.edit)
+          })).filter(x=>x.shot||x.dialogue||x.onScreenText):[];
+          raw.scenes=sceneList(raw.scenes);
+          if(!raw.scenes.length)raw.scenes=sceneList(raw.script_table);
+          if(!raw.scenes.length)throw aiOutput.fault('AI_OUTPUT');
+        }
+        return raw;
       });
-      const raw = completion.choices?.[0]?.message?.content || '{}';
-      try { return JSON.parse(raw); }
-      catch {
-        const m = String(raw).match(/\{[\s\S]*\}/);
-        return m ? JSON.parse(m[0]) : {};
-      }
     }
 
     if (mode === 'ideas') {
@@ -1452,7 +1404,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       const need = count - selected.filter((x) => !isWeakIdea(x)).length;
 
       if (selected.length < count || need > 0 || selected.filter(isWeakIdea).length > 0) {
-        const stageB = await chatJson(
+        let stageB;try{stageB = await chatJson(
           SCRIPTWRITER_PROMPT + '\n\nYou are now the QUALITY EDITOR. Rewrite weak ideas into CONCRETE filmable concepts. Keep strong ones. Output EXACTLY N final ideas.',
           [
             'MODE: IDEAS — STAGE B FINAL SELECTION',
@@ -1468,6 +1420,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
           0.55,
           4000
         );
+        }catch(e){if(!selected.length||aiOutput.classify(e)==='AI_BLOCKED')throw e;stageB={}}
         const refined = normalizeIdeasPayload(stageB);
         if (refined.length) {
           selected = selectDiverse(refined.concat(selected), count);
@@ -1486,7 +1439,8 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       const weakFinal = selected.filter(isWeakIdea).length;
       console.log('[script-generate] final', selected.length, 'weak', weakFinal);
 
-      if (!selected.length) return res.status(502).json({error:'AI returned no ideas'});
+      if(!selected.length)throw aiOutput.fault('AI_OUTPUT');
+      if(req.aborted||res.destroyed)return;
       const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
       return res.json({
         user: updated,
@@ -1516,21 +1470,8 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       3200
     );
 
-    if (!scriptParsed.scenes && Array.isArray(scriptParsed.script_table)) {
-      scriptParsed.scenes = scriptParsed.script_table.map((row, i) => ({
-        startSec: i * 3,
-        endSec: (i + 1) * 3,
-        shot: row.visual || row.shot || '',
-        dialogue: row.audio || row.dialogue || '',
-        onScreenText: row.text_on_screen || row.onScreenText || 'нет',
-        edit: row.edit || ''
-      }));
-    }
-
-    if (!Array.isArray(scriptParsed.scenes) || !scriptParsed.scenes.some(scene => scene && (scene.shot || scene.dialogue || scene.onScreenText))) {
-      return res.status(502).json({error:'AI returned no script scenes'});
-    }
-    const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
+    if(req.aborted||res.destroyed)return;
+      const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
     res.json({
       user: updated,
       charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
@@ -1542,8 +1483,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       engine: model
     });
   } catch (err) {
-    console.error('[script-generate]', err.message);
-    res.status(err?.status || 500).json({ error: err.message || 'script failed' });
+    return aiOutput.respond(res,err,'script-generate');
   }
 }));
 
@@ -1649,24 +1589,25 @@ const COVER_ERRORS={
 };
 function studioError(res,err,kind){
   const status=err.status===400?400:err.status===429?429:502;
-  const reason=kind==='cover'&&Object.hasOwn(COVER_ERRORS,err.code)?err.code:null;
+  const reason=kind==='cover'&&!err.controlled&&Object.hasOwn(COVER_ERRORS,err.code)?err.code:null;
   if(reason){
     // Provider metadata only; never log credentials, prompts, response bodies or raw error text.
     console.error('[studio-cover]',reason,JSON.stringify({status:err.providerStatus,code:err.providerCode,type:err.providerType,param:err.providerParam,requestId:err.requestId,model:err.model}));
     const [en,ru,uz]=COVER_ERRORS[reason];
     return res.status(status).json({code:reason,error:en+' No coins were charged. ['+reason+']',error_ru:ru+' Монеты не списаны. ['+reason+']',error_uz:uz+' Tanga yechilmadi. ['+reason+']'});
   }
-  console.error('[studio-'+kind+']',kind==='cover'?'unexpected cover failure':String(err.message||'error').slice(0,240),err.providerStatus?'provider HTTP '+err.providerStatus:'');
-  const message=status===400?String(err.message):'AI generation failed. No coins were charged.';
-  res.status(status).json({error:message,error_ru:status===400?message:'Генерация не завершилась. Монеты не списаны.',error_uz:status===400?'So‘rov ma’lumotlari noto‘g‘ri.':'Yaratish yakunlanmadi. Tanga yechilmadi.'});
+  return aiOutput.respond(res,err,'studio-'+kind);
 }
 app.post('/api/smm-plan', rateLimit('smm_plan',8,60*60*1000),lockedFeature(async(req,res)=>{
   try{
     const inputs=studioService.parseBrief(req.body||{});
     const cost=studioService.PLAN_COSTS[inputs.days];
     const user=studioAccount(req,res,cost);if(!user)return;
-    if(!hasKey())return res.status(503).json({error:'AI service not configured',error_ru:'AI-сервис не настроен'});
+    if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'studio-strategy');
     const plan=await studioService.buildStrategy(client(),inputs,process.env.OPENAI_SMM_MODEL||process.env.OPENAI_MODEL||'gpt-4o-mini');
+    if(req.aborted||res.destroyed)return;
+    res.set?.('Cache-Control','no-store');
+    if(plan.draft)return res.json({ok:true,plan,days:inputs.days,user:publicUser(user),charged:0,draft:true});
     const result=finishStudio(user,cost,'smmPlansUsed');
     res.json({ok:true,plan,days:inputs.days,...result});
   }catch(err){studioError(res,err,'strategy')}
@@ -1698,6 +1639,7 @@ app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(asyn
       model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1',
       quality:['low','medium','high'].includes(process.env.OPENAI_IMAGE_QUALITY)?process.env.OPENAI_IMAGE_QUALITY:'medium'
     });
+    if(req.aborted||res.destroyed)return;
     const result=finishStudio(user,studioService.COVER_COST,'coversUsed');
     res.json({ok:true,image, ...result});
   }catch(err){studioError(res,err,'cover')}

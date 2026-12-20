@@ -7,6 +7,12 @@ save|Сохранить проект|Save project|Loyihani saqlash
 badFile|Выбери файл плана JSON, сохранённый в ViralClip.|Choose a plan JSON saved from ViralClip.|ViralClip’dan saqlangan JSON reja faylini tanlang.
 overwrite|Открыть другой план? Несохранённые отметки и показатели текущего плана будут потеряны.|Open a different plan? Unsaved tasks and metrics in this one will be lost.|Boshqa rejani ochasizmi? Saqlanmagan belgilar va natijalar yo‘qoladi.
 resume|Чтобы продолжить позже, сохрани проект с отметками и показателями в файл JSON. Открыть его снова можно над брифом.|Save the project as a JSON file to keep tasks and results. Reopen it above the brief.|Vazifalar va natijalarni saqlash uchun loyihani JSON fayliga yuklab oling. Uni brif tepasidan oching.
+draft|Бесплатный черновик|Free draft|Bepul qoralama
+fallback|ИИ не вернул полную стратегию. Ниже рабочий календарь по твоему брифу, составленный по шаблону.|AI did not return a full strategy. The calendar below uses your brief and an offline template.|AI to‘liq strategiyani qaytarmadi. Quyidagi taqvim brif va tayyor andoza asosida tuzildi.
+partial|Готовые разделы сохранены. По шаблону составлены недели|Completed sections were kept. Weeks based on a template|Tayyor bo‘limlar saqlandi. Andoza asosida tuzilgan haftalar
+localWeek|Неделя по шаблону|Template week|Andoza asosidagi hafta
+adjusted|Для этой недели время задач распределено пропорционально лимиту. Если времени мало, сократи объём съёмки.|Task times were fitted to the weekly limit. Reduce filming scope if needed.|Vazifalar vaqti haftalik chegaraga moslandi. Zarur bo‘lsa, suratga olish hajmini kamaytiring.
+retryHint|Бриф остался в форме. Можно сохранить черновик и позже повторить запрос.|Your brief is still in the form. Save the draft and try again later.|Brif shaklda saqlandi. Qoralamani yuklab olib keyinroq urinib ko‘ring.
 industry|Сфера бизнеса|Industry|Biznes sohasi
 auto|Определить из брифа|Infer from brief|Brifdan aniqlash
 education|Образование|Education|Ta’lim
@@ -106,12 +112,13 @@ window.VCCampaign=function(B,download){
  function payload(){return Object.fromEntries(['vertical','weeklyMinutes','proof','objection','channel','budget','exclusions'].map(k=>[k,$('cmp-'+k).value.trim()]))}
  function setup(p,start){p.start=start||today();p.uid=window.crypto?.randomUUID?.()||String(Date.now());p.done=[];p.observed=(p.campaign?.weeks||[]).map(()=>({reach:'',leads:'',sales:''}))}
  function saved(p){
-  const pack=JSON.stringify({format:'ViralClip Studio 1',plan:p});
+  const {fresh,...exported}=p;
+  const pack=JSON.stringify({format:'ViralClip Studio 1',plan:exported});
   download(new Blob([pack],{type:'application/json'}),'ViralClip_'+p.start+'.json');
  }
  // Read a plan as local data. Never upload a project file or evaluate its contents.
  function checkProject(obj){
-  const p=obj.plan;
+  const p=obj.plan;delete p.fresh;
   const yes=b=>{if(!b)throw Error('Invalid project')};
   const list=(a,min,max,fn)=>{yes(Array.isArray(a)&&a.length>=min&&a.length<=max);a.forEach(fn)};
   const str=v=>yes(typeof v==='string'&&v.length<=1200&&!v.includes('\r'));
@@ -120,23 +127,31 @@ window.VCCampaign=function(B,download){
   const days=p.calendar.length,n=Math.ceil(days/7);
   fields(p,'title uid start');if(p.brand!=null)str(p.brand);
   yes(/^[a-zA-Z0-9-]{1,70}$/.test(p.uid)&&/^(20\d\d|2100)-\d\d-\d\d$/.test(p.start)&&p.start===dated(p.start,0));
+  if(p.draft){
+   list(p.draftWeeks,1,n,x=>yes(Number.isInteger(x)&&x>0&&x<=n));
+   fields(p.issue,'code error error_ru error_uz');
+  }
+  if(p.timesAdjusted)list(p.timesAdjusted,0,n,x=>yes(Number.isInteger(x)&&x>0&&x<=n));
+  if(p.compact){yes(p.draft===true);str(p.positioning.audience)}
+  list(p.profile.palette,3,3,c=>yes(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)));
+  if(!p.compact){
   fields(p.positioning,'promise audience differentiator offer funnel');
   fields(p.profile,'display_name bio cta link avatar visual_direction type');
   list(p.profile.pinned,3,3,str);list(p.profile.highlights,3,5,str);
-  list(p.profile.palette,3,3,c=>yes(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)));
   list(p.profile.grid,9,9,r=>{fields(r,'label type visual');yes([0,1,2].includes(r.tone))});
   list(p.pillars,3,5,r=>fields(r,'name purpose formats share'));
   for(const k of ['distribution','community','conversion','production'])list(p.growth[k],2,5,str);
   list(p.growth.tests,2,4,r=>fields(r,'hypothesis metric decision'));
   list(p.measurement,3,6,r=>fields(r,'metric baseline target cadence action'));
   list(p.next_actions,3,6,str);list(p.assumptions,0,6,str);
+  }
   const a=p.campaign;
   fields(a,'priority validation vertical');yes(Object.hasOwn(dict,a.vertical));
   yes(a.weeklyMinutes===null||(Number.isInteger(a.weeklyMinutes)&&a.weeklyMinutes>=30&&a.weeklyMinutes<=2400));
-  fields(a.conversation,'first qualify next followup');
+  if(!p.compact)fields(a.conversation,'first qualify next followup');
   list(a.weeks,n,n,w=>fields(w,'focus asset decision'));
-  list(a.objections,2,4,r=>fields(r,'question proof response'));
-  list(a.segments,2,3,r=>fields(r,'name trigger barrier angle'));
+  if(!p.compact)list(a.objections,2,4,r=>fields(r,'question proof response'));
+  if(!p.compact)list(a.segments,2,3,r=>fields(r,'name trigger barrier angle'));
   list(p.calendar,days,days,(r,i)=>{
     yes(r.day===i+1&&Number.isInteger(r.minutes)&&r.minutes>0&&r.minutes<=1440&&typeof r.publish==='boolean');
     fields(r,'topic stage objective format execution hook cover cta kpi proof copy');
@@ -177,10 +192,17 @@ window.VCCampaign=function(B,download){
     ds.forEach(n=>n.open=true);document.body.classList.add('vc-print');window.addEventListener('afterprint',clean,{once:true});window.print();
   }));
   const box=e('section','vcs-panel vc-priority');
+  if(p.draft){
+    const alert=e('div','vc-draft');
+    alert.append(e('strong','',t('draft')),e('p','',p.compact?t('fallback'):t('partial')+' '+p.draftWeeks.join(', ')),e('p','',B.error(p.issue)));
+    if(p.fresh)alert.append(e('small','',t('retryHint')));
+    box.append(alert);
+  }
   const info=e('div','vc-campaign-info');info.append(e('span','',t(a.vertical)),e('span','',fmt(p.start)+' – '+fmt(dated(p.start,p.calendar.length-1))));
   box.append(info,e('h3','',t('focus')),e('p','vc-focus-text',a.priority));part(box,'validation',a.validation);
   const track=e('div','vc-track');track.id='vcDone';box.append(track);
   const bar=e('progress','vc-progress');bar.max=p.calendar.length;bar.id='vcDoneProgress';box.append(bar,e('p','vcs-note vc-resume',t('resume')));
+  if(p.compact){root.append(box);progress(p);return}
   const audience=detail('segments'),objections=detail('objections'),messages=detail('conversation');
   for(const s of a.segments){audience.append(e('h4','',s.name));for(const k of ['trigger','barrier','angle'])part(audience,k,s[k])}
   for(const o of a.objections){objections.append(e('h4','',o.question));part(objections,'proofLabel',o.proof);part(objections,'response',o.response,true)}
@@ -192,7 +214,10 @@ window.VCCampaign=function(B,download){
   if(!p.campaign)return;
   const data=p.campaign.weeks[i],sum=p.calendar.slice(i*7,i*7+7).reduce((v,x)=>v+x.minutes,0);
   const head=e('div','vc-week-info');head.append(e('b','',data.focus),e('span','',sum+(p.campaign.weeklyMinutes?' / '+p.campaign.weeklyMinutes:'')+' '+t('minutes')));
-  week.append(head);part(week,'asset',data.asset);part(week,'decision',data.decision);
+  if(p.draft&&p.draftWeeks.includes(i+1))head.prepend(e('span','',t('localWeek')));
+  week.append(head);
+  if(p.timesAdjusted?.includes(i+1))week.append(e('p','vcs-note',t('adjusted')));
+  part(week,'asset',data.asset);part(week,'decision',data.decision);
  }
  function daily(day,body,p,row){
   if(!p.campaign)return;

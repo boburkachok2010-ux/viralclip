@@ -1342,7 +1342,7 @@
 <link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-61">
 <link rel="stylesheet" href="/assets/viralclip-phones.css?v=20261219-61">
 <link rel="preload" href="/assets/manrope-vc.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/studio-plus.css?v=20261220-62">
+<link rel="stylesheet" href="/assets/studio-plus.css?v=20261220-621">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1781,8 +1781,8 @@
       <textarea id="accPosts" placeholder="1) Reel about X — weak hook&#10;2) https://instagram.com/reel/...&#10;3) Carousel tips — good saves" data-i18n-placeholder="accPosts_ph"></textarea>
     </div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted);">
-        <input type="checkbox" id="accAutoFetch" checked />
-        <span data-i18n="acc_live">Подтянуть публичный профиль из Instagram (Apify)</span>
+        <input type="checkbox" id="accAutoFetch" />
+        <span data-i18n="acc_live">Подтянуть публичный профиль из Instagram (расходует лимит Apify)</span>
       </label>
       <button type="button" class="btn-primary magnetic" id="accAnalyzeBtn" style="margin-top:18px;width:100%;border:none;" data-i18n="acc_btn">Run account audit</button>
       <p id="accHint" style="margin-top:10px;font-size:12px;color:var(--muted);" data-i18n="acc_hint">Studio plan or dev mode. Does not replace video frame analysis.</p>
@@ -2195,7 +2195,7 @@
       acc_p:'Not one video — the whole profile: bio, pillars, hooks, grid, CTA. Free for now.',
       acc_user:'Instagram username', acc_niche:'Niche', acc_goal:'Goal', acc_bio:'Bio (current)',
       acc_stats:'Stats (optional)', acc_posts:'Recent posts / Reels',
-      acc_live:'Pull public Instagram profile (Apify)',
+      acc_live:'Pull public Instagram profile (uses your Apify allowance)',
       acc_btn:'Run account audit', acc_hint:'Free for now. Does not replace video frame analysis.',
       acc_score_label:'Account score', acc_strengths:'Strengths', acc_weak:'Weaknesses',
       acc_actions:'Priority actions', acc_bio_new:'Bio rewrite', acc_pillars:'Content pillars', acc_week:'7-day plan',
@@ -2304,7 +2304,7 @@
       acc_p:'Не один ролик — весь профиль: bio, столпы контента, паттерн хуков, сетка, CTA. Сейчас бесплатно на время тестов.',
       acc_user:'Ник Instagram', acc_niche:'Ниша', acc_goal:'Цель', acc_bio:'Bio (вставьте текущий)',
       acc_stats:'Статистика (необязательно)', acc_posts:'Последние посты / Reels (ссылки или заметки)',
-      acc_live:'Подтянуть публичный профиль из Instagram (Apify)',
+      acc_live:'Подтянуть публичный профиль из Instagram (расходует лимит Apify)',
       acc_btn:'Запустить аудит аккаунта', acc_hint:'Пока бесплатно. Не заменяет покадровый разбор видео.',
       acc_score_label:'Оценка аккаунта', acc_strengths:'Сильные стороны', acc_weak:'Слабые стороны',
       acc_actions:'Приоритетные действия', acc_bio_new:'Вариант bio', acc_pillars:'Столпы контента', acc_week:'План на 7 дней',
@@ -2463,7 +2463,7 @@
   "acc_bio": "Profilning joriy tavsifi (bio)",
   "acc_stats": "Statistika (ixtiyoriy)",
   "acc_posts": "So‘nggi postlar va Reels",
-  "acc_live": "Ochiq Instagram profilidan ma’lumot olish (Apify)",
+  "acc_live": "Ochiq Instagram profilidan ma’lumot olish (Apify limitidan foydalanadi)",
   "acc_btn": "Profilni tahlil qilish · 10 tanga",
   "acc_hint": "Faqat Studio · har bir profil tahlili 10 tanga.",
   "acc_score_label": "Profil bahosi",
@@ -4527,7 +4527,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       var bio = (document.getElementById('accBio')||{}).value || '';
       var stats = (document.getElementById('accStats')||{}).value || '';
       var posts = (document.getElementById('accPosts')||{}).value || '';
-      if(!username.trim() && !posts.trim() && !bio.trim()){
+      if(!username.trim() && !posts.trim() && !bio.trim() && !stats.trim()){
         showToast(t3('Enter @username or post notes','Укажите @username или описание постов',"@username yoki postlar tavsifini kiriting"));
         return;
       }
@@ -4571,7 +4571,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
             if(js.live.verified) liveBits.push(t3('verified','подтверждён','tasdiqlangan'));
             if(js.live.private) liveBits.push(t3('private','закрытый','yopiq'));
           }
-          ds.textContent = (LANG==='uz'?(js.live?'Ochiq profil ma’lumotlari':'Kiritilgan ma’lumotlar'):(js.dataSource || '')) + (liveBits.length ? (' · '+liveBits.join(' · ')) : '');
+          ds.textContent = (js.live?t3('Public profile via Apify','Открытый профиль через Apify','Apify orqali ochiq profil'):t3('Based on your inputs only','Только по введённым данным','Faqat kiritilgan ma’lumotlar')) + (liveBits.length ? (' · '+liveBits.join(' · ')) : '');
         }
         var sum = document.getElementById('accSummary');
         if(sum) sum.textContent = js.summary || '';
@@ -5121,8 +5121,8 @@ if ('serviceWorker' in navigator) {
 <script src="/assets/frame-ranker.js?v=20261220-62" defer></script>
 <script src="/assets/frame-weights.js?v=20261220-62" defer></script>
 <script src="/assets/cover-studio.js?v=20261220-62" defer></script>
-<script src="/assets/campaign-ui.js?v=20261220-62" defer></script>
-<script src="/assets/studio-workspace.js?v=20261220-62" defer></script>
+<script src="/assets/campaign-ui.js?v=20261220-621" defer></script>
+<script src="/assets/studio-workspace.js?v=20261220-621" defer></script>
 
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
