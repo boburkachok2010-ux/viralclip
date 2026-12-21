@@ -18,7 +18,7 @@ const aiOutput=require('./ai-output');
 const profileSource=require('./public-profile');
 const {fetchInstagramProfile}=profileSource;
 const videoAudit = require('./video-audit');
-const coverDesign = require('./cover-design');
+const coverDirector = require('./cover-director');
 const frameDirector = require('./frame-director');
 const {createBilling}=require('./paddle-billing');
 
@@ -224,7 +224,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '6.2.1',
+    version: '6.3.0',
     whisper: hasKey() ? 'openai' : 'unavailable',
     advice: hasKey() ? 'openai-vision' : 'unavailable',
     limits: {
@@ -795,7 +795,7 @@ app.get('/api/auth/me', (req, res) => {
 // ----- Paddle-only billing (old manual ordering disabled) -----
 app.get('/api/billing/catalog', (req,res)=>{
   const u=authUser(req);
-  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST,coverDesign:coverDesign.DESIGN_COST},paddle:paddle.config(u)});
+  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST,coverDesign:0},paddle:paddle.config(u)});
 });
 app.post('/api/billing/checkout',rateLimit('checkout',12,60000),paddle.checkout);
 app.post('/api/billing/portal',rateLimit('portal',12,60000),paddle.portal);
@@ -1559,11 +1559,16 @@ function studioAccount(req,res,cost) {
   }
   return user;
 }
-function finishStudio(user,cost,field){
+function finishStudio(user,cost,field,artId){
   const updated=updateUser(user.email,u=>{
     if(!isAdminUser(u)){
       if(!hasStudioAccess(u)||(Number(u.coins)||0)<cost)throw new Error('Balance or plan changed during generation');
       u.coins=(Number(u.coins)||0)-cost;
+    }
+    if(artId){
+      const recent=u.recentCoverJobs||[];
+      if(recent.includes(artId))throw new Error('Already processed');
+      u.recentCoverJobs=recent.slice(-19).concat(artId);
     }
     u[field]=(Number(u[field])||0)+1;
   });
@@ -1623,25 +1628,20 @@ app.post('/api/studio/frame-cover',rateLimit('studio_frames',12,60*60*1000),lock
 }));
 app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
   try {
-    const designMode=req.body?.mode==='design';
-    const cost=designMode?coverDesign.DESIGN_COST:studioService.COVER_COST;
-    const user=studioAccount(req,res,cost);if(!user)return;
-    const input=studioService.parseCover(req.body||{});
-    if(designMode){
-      if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
-      const output=await coverDesign.generate(client(),input,['ru','en','uz'].includes(req.body.language)?req.body.language:'ru',req.body.hasReference===true,process.env.OPENAI_TEXT_MODEL||'gpt-4o-mini');
-      return res.json({ok:true,...output,...finishStudio(user,cost,'coversUsed')});
+    // Reject stale 20-coin clients explicitly before any model or balance operation.
+    if(req.body?.artVersion!==1||req.body?.quotedCost!==studioService.COVER_COST||req.body?.mode!=='image'){
+      return res.status(400).json({code:'COVER_REFRESH',error:'Reload Studio to see current cover options. No coins charged.',error_ru:'Обнови страницу, чтобы увидеть новые режимы обложек. Монеты не списаны.',error_uz:'Yangi muqova rejimlari uchun sahifani yangilang. Tanga yechilmadi.'});
     }
-    const provider=String(process.env.COVER_IMAGE_PROVIDER||'openai').trim().toLowerCase();
-    if(provider==='openai'&&!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
-    if(!['openai','stability'].includes(provider))return studioError(res,{code:'AI_MODEL_CONFIG'},'cover');
-    const image=provider==='stability'?await coverDesign.generateStability(fetch,input,String(process.env.STABILITY_API_KEY||'').trim()):await studioService.generateCover(fetch,OPENAI_API_KEY,input,{
-      model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1',
-      quality:['low','medium','high'].includes(process.env.OPENAI_IMAGE_QUALITY)?process.env.OPENAI_IMAGE_QUALITY:'medium'
-    });
-    if(req.aborted||res.destroyed)return;
-    const result=finishStudio(user,studioService.COVER_COST,'coversUsed');
-    res.json({ok:true,image, ...result});
+    const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
+    const request=coverDirector.parse(req.body);
+    if(user.recentCoverJobs?.includes(request.requestId))return res.status(409).json({code:'COVER_DUPLICATE',error:'This cover has already been processed.',error_ru:'Эта обложка уже создана. Повторного списания нет.',error_uz:'Muqova tayyor. Qayta tanga yechilmadi.'});
+    if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
+    const closed=()=>req.aborted||res.destroyed;
+    const output=await coverDirector.create(client(),request,process.env,fetch,OPENAI_API_KEY,closed);
+    if(closed())return;
+    res.set?.('Cache-Control','no-store');
+    const billing=output.preview?{user:publicUser(user),charged:0}:finishStudio(user,studioService.COVER_COST,'coversUsed',request.requestId);
+    return res.json({ok:true,...output,...billing});
   }catch(err){studioError(res,err,'cover')}
 }));
 

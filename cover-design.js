@@ -42,7 +42,7 @@ async function generateStability(fetchFn,input,apiKey){
  // Stable Image Core is text-to-image; never silently ignore a supplied reference.
  if(input.reference)throw fail('AI_REFERENCE_UNSUPPORTED',400);
  const form=new FormData();
- form.append('prompt',('Original premium vertical Reels cover background, strong subject and visual hierarchy, leave negative space for separately overlaid typography, no text or letters, no logos. Style: '+input.style+'. Theme: '+input.topic+'. Colors: '+input.colors.join(', ')).slice(0,950));
+ form.append('prompt',input.artPrompt||('Original premium vertical Reels cover background, strong subject and visual hierarchy, leave negative space for separately overlaid typography, no text or letters, no logos. Style: '+input.style+'. Theme: '+input.topic+'. Colors: '+input.colors.join(', ')).slice(0,950));
  form.append('aspect_ratio','9:16');form.append('output_format','png');
  let response;
  try{response=await fetchFn('https://api.stability.ai/v2beta/stable-image/generate/core',{method:'POST',headers:{Authorization:'Bearer '+apiKey,Accept:'image/*'},body:form,signal:AbortSignal.timeout(150000)});}catch(e){throw fail('AI_PROVIDER_DOWN');}

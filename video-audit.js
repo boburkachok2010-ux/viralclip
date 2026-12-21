@@ -63,17 +63,28 @@ function normalize(raw,p,{allowEmpty=false}={}){
  const weights={hook:30,retention:35,readability:20,audio:10,cta:5};let sum=0,w=0;for(const k of Object.keys(weights))if(scores[k]!==null){sum+=scores[k]*weights[k];w+=weights[k];}
  return {score:Math.round(sum/w),scores,scores10:scores,scores100:scores,summary:txt(raw.summary,1300),genre:txt(raw.genre,90),cards,top3:cards.slice(0,3).map(c=>c.id),strengths,strength_details:strengthDetails,hook_variants:list(raw.hook_variants,3).map(h=>({type:txt(h?.type,80),spoken:txt(h?.spoken,350),on_screen:txt(h?.on_screen,140)})).filter(h=>h.spoken||h.on_screen)};
 }
-async function audit(client,body,env=process.env){
+async function audit(client,body,env=process.env,cover=null){
  const p=prepare(body),target=p.duration>=8&&p.frames.length>=5?4:3;let model=ai.modelName(env.OPENAI_VIDEO_MODEL,'gpt-4o');
  const metadata={targetRecommendations:target,preferredRecommendations:p.duration>=8?6:4,duration:p.duration,reportLanguage:{ru:'Russian',en:'English',uz:'Uzbek Latin'}[p.language],goal:p.goal,niche:p.niche,platform:p.platform,speechLanguage:p.speechLanguage,transcript:p.transcript,evidence:p.evidence};
  const imageParts=frames=>frames.flatMap(f=>[{type:'text',text:f.id+' observed still at '+f.t+' seconds'},{type:'image_url',image_url:{url:f.url,detail:'high'}}]);
- const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:.2,response_format:{type:'json_object'},max_tokens:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
+ const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:.2,response_format:{type:'json_object'},max_tokens:cover?1400:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
+ // The cover job shares the video analyst's frame, transcript, motion evidence and model.
+ // No HTTP loopback or second billable audit. Only the requested output contract changes.
+ if(cover){
+   delete metadata.targetRecommendations;delete metadata.preferredRecommendations;
+   metadata.brief=cover.brief;
+ }
  const initial=[{type:'text',text:JSON.stringify(metadata)},...imageParts(p.frames)];
  // Share one repair budget across both models. Access failures may switch once.
  let raw,result,reviewed=false,expanded=false,repaired=false;
  const fallback=ai.modelName(env.OPENAI_VISION_MODEL,'gpt-4o-mini');
  for(;;){
    try{
+     if(cover){
+       const system=cover.system+(repaired?'\nCorrect the JSON. Use three actual, different F ids in ascending time order, supply all fields, choose one listed look.':'');
+       const answer=await invoke(system,initial,repaired?35000:55000);
+       return cover.normalize(answer,p,cover.brief);
+     }
      raw=await invoke(SYSTEM+(repaired?'\nReturn complete compact JSON including summary, scores and evidence-based cards with valid IDs.':''),initial,repaired?45000:90000);
      result=normalize(raw,p);break;
    }catch(e){

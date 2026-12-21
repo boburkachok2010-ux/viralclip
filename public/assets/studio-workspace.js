@@ -1,4 +1,4 @@
-/* ViralClip Studio V6.2 — local UI, server-authorized generation, exportable art. */
+/* ViralClip Studio V6.3 — local UI, server-authorized generation, exportable art. */
 (function(){
 'use strict';
 const B=window.VCStudioBridge;
@@ -54,12 +54,9 @@ out4:['KPI и оптимизация','KPIs & optimization','KPI va optimallasht
 out4d:['Что измерять и как менять стратегию по результатам.','What to measure and how to adjust your strategy.','Nimani o‘lchash va natijaga ko‘ra strategiyani qanday o‘zgartirish.'],
 briefBased:['Рекомендации строятся на твоём брифе; неизвестные метрики отмечаются явно.','Recommendations use your brief; unknown metrics are marked explicitly.','Tavsiyalar brifga asoslanadi; noma’lum ko‘rsatkichlar ochiq belgilanadi.'],
 coverTitle:['Создай обложку Reels','Create a Reels cover','Reels muqovasini yarating'],
-coverDesc:['AI-дизайн создаёт графическую композицию с заголовком и твоим фото без доступа к модели изображений. Режим AI-рисования требует подключённого сервиса изображений.','AI design builds a graphic composition with your headline and photo without an image model. AI illustration requires a connected image provider.','AI dizayn sarlavha va rasmingiz bilan grafik kompozitsiya yaratadi. AI tasvir yaratish rejimi rasm xizmatiga ruxsat talab qiladi.'],
 freeDesign:['Бесплатно','Free','Bepul'],
 coverMode:['Режим создания','Creation mode','Yaratish rejimi'],
-coverDesignMode:['AI-дизайн · бесплатно','AI design · free','AI dizayn · bepul'],
-coverImageMode:['AI-рисование · 20 монет','AI illustration · 20 coins','AI tasvir · 20 tanga'],
-designWorking:['AI подбирает композицию, палитру и заголовок…','AI is designing the layout, palette and headline…','AI kompozitsiya, ranglar va sarlavhani tanlamoqda…'],
+coverImageMode:['AI-рисование · 40 монет','AI illustration · 40 coins','AI tasvir · 40 tanga'],
 coverTopic:['Тема видео *','Video topic *','Video mavzusi *'],
 coverTopicPh:['Что зритель должен понять или почувствовать?','What should your viewer understand or feel?','Tomoshabin nimani tushunishi yoki his qilishi kerak?'],
 coverHeadline:['Текст на обложке','Cover headline','Muqova sarlavhasi'],
@@ -68,17 +65,15 @@ coverStyle:['Стиль изображения','Image style','Tasvir uslubi'],
 editorial:['Editorial','Editorial','Editorial'],cinematic:['Cinematic','Cinematic','Cinematic'],
 minimal:['Минимализм','Minimal','Minimalizm'],bold:['Контрастный','Bold','Kontrastli'],productStyle:['Продуктовый','Product','Mahsulot'],
 accent:['Цвет акцента','Accent color','Ajratib ko‘rsatish rangi'],
-reference:['Фото или кадр из видео (необязательно)','Photo or video frame (optional)','Rasm yoki video kadri (ixtiyoriy)'],
-referenceNote:['Из видео берётся один кадр. Файл должен принадлежать тебе или использоваться с разрешения.','One frame is taken from video. Use only content you own or have permission to use.','Videodan bitta kadr olinadi. Faqat o‘zingizga tegishli yoki ruxsatli materialdan foydalaning.'],
 placement:['Положение текста','Text placement','Matn joylashuvi'],bottom:['Внизу','Bottom','Pastda'],center:['По центру','Center','Markazda'],top:['Вверху','Top','Yuqorida'],
-fontSize:['Размер текста','Text size','Matn o‘lchami'],generateCover:['Создать обложку · 20 монет','Generate cover · 20 coins','Muqova yaratish · 20 tanga'],
+fontSize:['Размер текста','Text size','Matn o‘lchami'],generateCover:['Создать обложку','Create cover','Muqova yaratish'],
 previewTitle:['Предпросмотр 9:16','9:16 preview','9:16 ko‘rinish'],coverEmpty:['Здесь появится твоя обложка','Your cover will appear here','Muqovangiz shu yerda ko‘rinadi'],downloadPng:['Скачать PNG','Download PNG','PNG yuklab olish'],
 pricingKicker:['Подписки','Subscriptions','Obunalar'],pricingTitle:['Выбери свой тариф','Choose your plan','Tarifni tanlang'],
 pricingDesc:['Монеты уже входят в ежемесячную подписку. Отдельных покупок монет нет.','Monthly subscriptions include coins. No separate coin purchases.','Oylik obunaga tangalar kiradi. Alohida tanga xaridi yo‘q.'],
 monthly:['/ мес','/ mo','/ oy'],coinsMonth:['монет / месяц','coins / month','tanga / oy'],
 starter1:['До 10 анализов видео по 10 монет','Up to 10 video audits at 10 coins','10 tangadan 10 tagacha video tahlili'],starter2:['AI-разбор по кадрам и таймкодам','AI frame and timestamp feedback','AI kadr va taymkod tahlili'],lang3:['RU / EN / UZ','RU / EN / UZ','RU / EN / UZ'],
 popular:['Выгодный выбор','Most popular','Ommabop'],pro1:['До 25 запросов по 10 монет','Up to 25 requests at 10 coins','10 tangadan 25 tagacha so‘rov'],pro2:['Анализ видео и генерация сценариев','Video analysis and script generation','Video tahlili va ssenariy yaratish'],pro3:['На 36% дешевле за монету, чем Starter','36% lower cost per coin than Starter','Starterga nisbatan tanga 36% arzon'],
-studio1:['Анализ видео и сценарии','Video analysis and scripts','Video tahlili va ssenariylar'],studio2:['Instagram-аудит · 10 монет','Instagram audit · 10 coins','Instagram tahlili · 10 tanga'],studio3:['SMM-стратегия · 20–50 монет','SMM strategy · 20–50 coins','SMM strategiya · 20–50 tanga'],studio4:['AI-дизайн бесплатно · AI-картинки 20 монет','Free AI design · AI images 20 coins','AI dizayn bepul · AI tasvir 20 tanga'],studio5:['На 47% дешевле за монету, чем Starter','47% lower cost per coin than Starter','Starterga nisbatan tanga 47% arzon'],
+studio1:['Анализ видео и сценарии','Video analysis and scripts','Video tahlili va ssenariylar'],studio2:['Instagram-аудит · 10 монет','Instagram audit · 10 coins','Instagram tahlili · 10 tanga'],studio3:['SMM-стратегия · 20–50 монет','SMM strategy · 20–50 coins','SMM strategiya · 20–50 tanga'],studio5:['На 47% дешевле за монету, чем Starter','47% lower cost per coin than Starter','Starterga nisbatan tanga 47% arzon'],
 chooseStarter:['Выбрать Starter','Choose Starter','Starter tanlash'],choosePro:['Выбрать Pro','Choose Pro','Pro tanlash'],chooseStudio:['Выбрать Studio','Choose Studio','Studio tanlash'],
 paymentNote:['Оплата подписок пока оформляется вручную. Автосписание будет доступно после подключения Paddle.','Subscriptions are currently handled manually. Automatic billing requires Paddle activation.','Obunalar hozircha qo‘lda rasmiylashtiriladi. Avtomatik to‘lov uchun Paddle ulanishi kerak.'],
 loginGate:['Войди, чтобы создавать стратегии и обложки.','Log in to create strategies and covers.','Strategiya va muqova yaratish uchun kiring.'],studioGate:['Генерация доступна только с активной подпиской Studio.','Generation requires an active Studio subscription.','Yaratish uchun faol Studio obunasi kerak.'],login:['Войти','Log in','Kirish'],plans:['Тарифы','Plans','Tariflar'],
@@ -90,7 +85,6 @@ adminDay7:['7 дней','7 days','7 kun'],adminDay14:['14 дней','14 days','1
 coins:['монет','coins','tanga'],createStrategy:['Создать стратегию','Create strategy','Strategiya yaratish'],admin:['Безлимит','Unlimited','Cheksiz'],
 working:['Собираем стратегию… Это может занять несколько минут.','Building your strategy… This may take a few minutes.','Strategiya tayyorlanmoqda… Bir necha daqiqa ketishi mumkin.'],
 imageWorking:['Генерируем изображение… Это может занять несколько минут.','Generating artwork… This can take a few minutes.','Tasvir yaratilmoqda… Bir necha daqiqa ketishi mumkin.'],
-processingFile:['Подготавливаем кадр…','Preparing the reference frame…','Kadr tayyorlanmoqda…'],
 done:['Готово','Done','Tayyor'],charged:['Списано','Charged','Yechildi'],network:['Не удалось получить результат. Проверь подключение и попробуй снова.','Could not retrieve the result. Check connectivity and try again.','Natija olinmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.'],
 incomplete:['Получен неполный результат.','The result is incomplete.','Natija to‘liq emas.'],
 notEnough:['Недостаточно монет.','Not enough coins.','Tangalar yetarli emas.'],busy:['Дождись предыдущей задачи.','Wait for the previous task.','Avvalgi vazifani kuting.'],
@@ -100,18 +94,18 @@ profileDesign:['Оформление профиля','Profile design','Profil di
 avatar:['Аватар','Avatar','Avatar'],bio:['Bio','Bio','Bio'],pinned:['Закреплённые публикации','Pinned posts','Mahkamlangan postlar'],highlights:['Highlights','Highlights','Highlights'],visual:['Визуальное направление','Visual direction','Vizual yo‘nalish'],palette:['Палитра','Palette','Palitra'],typography:['Типографика','Typography','Tipografika'],
 pillars:['Контент-рубрики','Content pillars','Kontent yo‘nalishlari'],distribution:['Распространение','Distribution','Tarqatish'],community:['Работа с аудиторией','Community','Auditoriya bilan ishlash'],production:['Производство','Production','Kontent tayyorlash'],tests:['Эксперименты','Experiments','Tajribalar'],hypothesis:['Гипотеза','Hypothesis','Gipoteza'],measurement:['Измерение результата','Measuring impact','Natijani o‘lchash'],metric:['Метрика','Metric','Metrika'],baseline:['База','Baseline','Boshlang‘ich'],target:['Цель / критерий теста','Target / test criterion','Maqsad / test mezoni'],cadence:['Когда проверять','Review cadence','Tekshirish vaqti'],action:['Решение','Action','Qaror'],
 calendar:['Календарь действий','Action calendar','Harakatlar taqvimi'],week:['Неделя','Week','Hafta'],day:['День','Day','Kun'],stage:['Этап','Stage','Bosqich'],format:['Формат','Format','Format'],objective:['Задача','Objective','Vazifa'],hook:['Хук / действие','Hook / task','Boshlanish / harakat'],execution:['Как выполнить','Execution','Qanday bajarish'],cta:['Призыв к действию','CTA','Harakatga chaqiriq'],makeCover:['Создать обложку','Create cover','Muqova yaratish'],next:['Первые шаги','Next actions','Keyingi qadamlar'],assumptions:['Что нужно уточнить','Assumptions & unknowns','Aniqlash kerak bo‘lganlar'],gridGuide:['Композиции для сетки','Grid composition guide','Profil to‘ri uchun kompozitsiyalar'],
-invalidFile:['Не удалось открыть файл. Используй изображение JPEG/PNG/WEBP или поддерживаемое видео до 40 МБ.','Could not open the file. Use JPEG/PNG/WEBP or supported video up to 40 MB.','Fayl ochilmadi. JPEG/PNG/WEBP yoki 40 MB gacha video ishlating.']
+invalidFile:['Не удалось открыть файл. Используй изображение JPEG/PNG/WEBP или поддерживаемое видео до 300 МБ.','Could not open the file. Use JPEG/PNG/WEBP or supported video up to 300 MB.','Fayl ochilmadi. JPEG/PNG/WEBP yoki 300 MB gacha video ishlating.']
 };
 Object.assign(D,{
  "frameMode": [
-  "Из видео или фото · 0 монет",
-  "From video or photo · 0 coins",
-  "Video yoki rasmdan · 0 tanga"
+  "Дизайн · бесплатно",
+  "Design · free",
+  "Dizayn · bepul"
  ],
  "coverDesc": [
-  "Выбери видео и опиши идею. Сравни три обложки из настоящих кадров и доработай понравившуюся.",
-  "Upload a clip and describe the idea. Compare three covers made from your own frames and refine your pick.",
-  "Videoni yuklang va g‘oyani yozing. O‘z kadrlaringizdan uch muqovani solishtiring va tanlaganingizni tahrirlang."
+  "Загрузи файл и опиши идею. Сравни три обложки из настоящих кадров и доработай понравившуюся.",
+  "Upload a file and describe the idea. Compare three covers made from your own frames and refine your pick.",
+  "Faylni yuklang va g‘oyani yozing. O‘z kadrlaringizdan uch muqovani solishtiring va tanlaganingizni tahrirlang."
  ],
  "coverAudience": [
   "Кто посмотрит ролик?",
@@ -134,24 +128,14 @@ Object.assign(D,{
   "Kursni qanday tanlash kerak"
  ],
  "reference": [
-  "Видео или фото *",
-  "Video or photo *",
-  "Video yoki rasm *"
- ],
- "optionalReference": [
-  "Фото или видео (необязательно)",
-  "Photo or video (optional)",
-  "Rasm yoki video (ixtiyoriy)"
+  "Файл для обложки *",
+  "Cover source *",
+  "Muqova uchun fayl *"
  ],
  "referenceNote": [
-  "До 10 минут и 300 МБ. В OpenAI отправляются только бриф и до 8 уменьшенных кадров, без звука. Используй материалы с разрешением.",
-  "Up to 10 min and 300 MB. Only the brief and up to 8 small stills are sent to OpenAI, without audio. Use authorized content.",
-  "10 daqiqa va 300 MB gacha. OpenAI’ga faqat brif va 8 tagacha kichik kadr yuboriladi, ovozsiz. Ruxsat berilgan materialni tanlang."
- ],
- "referenceLegacy": [
-  "До 40 МБ. Для этих режимов из ролика берётся один кадр. Используй только разрешённый материал.",
-  "Up to 40 MB. These modes use one video still. Use authorized material only.",
-  "40 MB gacha. Bu rejimlar bitta videokadrdan foydalanadi. Faqat ruxsat berilgan materialni tanlang."
+  "Загрузи фото или видео до 10 минут и 300 МБ. В OpenAI отправляются только бриф и до 8 уменьшенных кадров, без звука. Используй материалы с разрешением.",
+  "Upload a photo or video up to 10 min and 300 MB. Only the brief and up to 8 small stills are sent to OpenAI, without audio. Use authorized content.",
+  "Surat yoki 10 daqiqa va 300 MB gacha video yuklang. OpenAI’ga faqat brif va 8 tagacha kichik kadr yuboriladi, ovozsiz. Ruxsat berilgan materialni tanlang."
  ],
  "manualFrame": [
   "Использовать кадр на паузе",
@@ -247,13 +231,41 @@ Object.assign(D,{
 const $=id=>document.getElementById(id);
 const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()==='uz'?2:1]};
 const val=id=>($(id)?.value||'').trim();
-const costs={7:20,14:35,30:50};
+const costs={7:20,14:35,30:50},ART_PRICE=40;
 Object.assign(D,{
 draftLabel:['Бесплатный черновик','Free draft','Bepul qoralama'],
 targetPeople:['Кому адресован контент','Target audience','Maqsadli auditoriya'],
 out3d:['Тексты, съёмки и задачи с датами и затратами времени. Экспорт в CSV и календарь.','Captions, shots and tasks with dates and time estimates. CSV and calendar export.','Matnlar, suratga olish rejasi va sanali vazifalar. CSV va taqvimga eksport.'],
 out4d:['Проверка гипотез, диалоги с покупателями и расчёт конверсии по неделям.','Experiment criteria, customer replies and weekly conversions.','Gipotezalar sinovi, mijoz bilan suhbat va haftalik konversiya.'],
-studio4:['Обложки из видео бесплатно · AI-изображение 20 монет','Free covers from video · AI image 20 coins','Videodan muqova bepul · AI rasm 20 tanga']
+studio4:['Дизайн бесплатно · AI-рисование 40 монет','Free design · AI illustration 40 coins','Dizayn bepul · AI tasvir 40 tanga'],
+artStyle:['Стиль обложки','Poster style','Muqova uslubi'],
+artDesc:['ИИ анализирует сюжет и выбирает кадр для рисования. Видеоанализ включён в цену. Текст и цвет можно менять бесплатно.','AI analyses your story and chooses a reference frame to illustrate. Video analysis is included. Edit type and colour for free.','AI videoni tahlil qilib, tasvir uchun kadr tanlaydi. Video tahlili narxga kiradi. Matn va rangni bepul o‘zgartiring.'],
+artFile:['Видео *','Video *','Video *'],
+artNote:['До 60 секунд и 150 МБ. Для анализа в OpenAI уйдут бриф и до 18 кадров. Используй видео, на которое у тебя есть права.','Up to 60 seconds and 150 MB. OpenAI receives your brief and up to 18 frames for analysis. Use authorised footage.','60 soniya va 150 MB gacha. Tahlil uchun OpenAI’ga brif va 18 tagacha kadr yuboriladi. Ruxsat olingan videoni tanlang.'],
+artSpeech:['Учесть речь · отправить аудиодорожку в OpenAI, если она доступна','Analyse speech · send the audio track to OpenAI if available','Nutqni tahlil qilish · audio mavjud bo‘lsa, OpenAI’ga yuborish'],
+artDetails:['Почему выбран этот кадр','Why this frame','Nega shu kadr tanlandi'],
+artInvalid:['Для рисования выбери видео до 60 секунд и 150 МБ. Для фото доступен бесплатный дизайн.','Select a video up to 60 seconds and 150 MB. Use free Design for photos.','60 soniya va 150 MB gacha video tanlang. Suratlar uchun bepul dizayndan foydalaning.'],
+artSpeechWork:['Распознаём речь…','Transcribing speech…','Nutq matnga o‘girilmoqda…'],
+artWork:['Анализируем сюжет и создаём обложку. Это может занять несколько минут.','Analysing the story and drawing the cover. This can take a few minutes.','Video tahlil qilinmoqda va muqova chizilmoqda. Bu bir necha daqiqa olishi mumkin.'],
+artPreview:['Модель рисования недоступна. Это бесплатный макет на исходном кадре. Списано 0 монет.','Image generation unavailable. This is a free layout on the original frame. 0 coins charged.','Rasm chizish modeli mavjud emas. Bu asl kadr asosidagi bepul maket. 0 tanga yechildi.'],
+artFrame:['Опорный кадр','Source frame','Asosiy kadr'],
+artAudio:['с речью','with speech','nutq bilan'],artSilent:['без распознанной речи','no speech transcript','nutq matnisiz'],
+look_auto:['По сюжету','Match story','Syujetga mos'],
+look_cinema:['Кинопостер','Cinema','Kino afishasi'],
+look_signal:['Красная студия','Red studio','Qizil studiya'],
+look_press:['Арт-пресса','Art press','Badiiy matbuot'],
+look_voltage:['Неон','Neon','Neon'],
+look_cobalt:['Кобальт','Cobalt','Kobalt'],
+look_atelier:['Ателье','Atelier','Atelye'],
+look_collage:['Фотоколлаж','Photocollage','Fotokollaj'],
+ink_auto:['ИИ подберёт композицию и палитру по ролику.','AI matches the composition and palette to your clip.','AI videoga mos kompozitsiya va ranglarni tanlaydi.'],
+ink_cinema:['Тёплый свет и крупный заголовок цвета янтаря.','Warm light and bold amber type.','Iliq yorug‘lik va yirik qahrabo rangli sarlavha.'],
+ink_signal:['Красный фон и акцентная полоса под текстом.','A vivid red set with a tilted headline strip.','Qizil fon va matn ostida qiya tasma.'],
+ink_press:['Чёрно-белое фото, бумага и оранжевая краска.','A monochrome print with orange ink on paper.','Oq-qora surat, qog‘oz va zarg‘aldoq bo‘yoq.'],
+ink_voltage:['Графит, лайм и резкий наклон букв.','Graphite, lime and slanted type.','Grafit, yorqin yashil rang va qiya harflar.'],
+ink_cobalt:['Синие плоскости и чёткая геометрия.','Cobalt planes with crisp geometry.','Ko‘k shakllar va aniq geometriya.'],
+ink_atelier:['Мягкий свет и сдержанная журнальная вёрстка.','Soft window light and quiet magazine typography.','Yumshoq yorug‘lik va jurnaldagidek nafis shrift.'],
+ink_collage:['Бумажные фотографии и яркая жёлтая плашка.','Layered prints and a bright yellow label.','Qatlamli suratlar va yorqin sariq yorliq.']
 });
 const campaign=window.VCCampaign(B,fileDownload);
 const state={busy:'',email:null,plan:null,image:null,reference:null,palette:[],tab:'strategy',statuses:{}};
@@ -292,10 +304,11 @@ function updateButtons(){
   const cost=costs[Number(val('smmDays'))]||35;
   const admin=B.user()?.isAdmin===true;
   $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+(admin?t('adminFree'):cost+' '+t('coins'));
-  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')!=='image'?t('freeDesign'):'20 '+t('coins')));
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')!=='image'?t('freeDesign'):ART_PRICE+' '+t('coins')));
   const overrides={coverTabDesc:'adminCoverTabDesc',chargeNote:'adminChargeNote',days7:'adminDay7',days14:'adminDay14',days30:'adminDay30'};
   document.querySelectorAll('[data-vcs]').forEach(n=>{if(overrides[n.dataset.vcs])n.textContent=t(admin?overrides[n.dataset.vcs]:n.dataset.vcs);});
-  $('vcsCoverMode').disabled=$('vcsCoverFile').disabled=!!state.busy;
+  for(const field of $('vcsCoverForm').querySelectorAll('input,textarea,select'))field.disabled=!!state.busy;
+  $('vcsCoverMode').querySelector('[value="image"]').textContent=admin?t('coverImageMode').split(' · ')[0]+' · '+t('adminFree'):t('coverImageMode');
   $('vcProjectOpen').disabled=!!state.busy;
   $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
 }
@@ -321,7 +334,7 @@ async function api(path,body,owner){
   if(!res.ok||!json.ok){
     if(res.status===402)throw new Error(t('notEnough'));
     if(res.status===403)throw new Error(t('studioGate'));
-    if(res.status===409)throw new Error(t('busy'));
+    if(res.status===409&&json.code!=='COVER_DUPLICATE')throw new Error(t('busy'));
     if(res.status===401)throw new Error(t('loginGate'));
     throw new Error((B.error?B.error(json):(B.lang()==='ru'?json.error_ru:json.error))||t('network'));
   }
@@ -419,25 +432,6 @@ $('smmForm').addEventListener('submit',async e=>{
 function loadImage(src){
   return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(new Error(t('invalidFile'))),20000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(new Error(t('invalidFile')))};im.src=src});
 }
-async function prepReference(file){
-  if(!file)return '';
-  if(file.size>40*1024*1024)throw new Error(t('invalidFile'));
-  const url=URL.createObjectURL(file);let v;
-  try{
-    let source;
-    if(file.type.startsWith('video/')){
-      v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
-      await new Promise((resolve,reject)=>{
-        let finished=false;const done=()=>{if(finished)return;finished=true;clearTimeout(timer);resolve()},fail=()=>{if(finished)return;finished=true;clearTimeout(timer);reject(new Error(t('invalidFile')))},timer=setTimeout(fail,18000);
-        v.onerror=fail;v.onloadeddata=()=>{if(v.duration&&Number.isFinite(v.duration)&&v.duration>.3){v.onseeked=done;try{v.currentTime=Math.min(1.2,v.duration*.3)}catch(e){done()}}else done()};v.src=url;v.load();
-      });source=v;
-    }else source=await loadImage(url);
-    const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
-    if(!w||!h)throw new Error(t('invalidFile'));
-    const scale=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
-    c.getContext('2d').drawImage(source,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84);
-  }finally{if(v){v.pause();v.removeAttribute('src');v.load()}URL.revokeObjectURL(url)}
-}
 function wrap(ctx,text,maxWidth){
   const words=text.trim().split(/\s+/),lines=[];let line='';
   for(const word of words){const candidate=line?line+' '+word:word;
@@ -447,51 +441,20 @@ function wrap(ctx,text,maxWidth){
   }if(line)lines.push(line);return lines;
 }
 function drawCover(){
-  if(kit.draw())return;
-  if(!state.image)return;
-  const c=$('vcsCoverCanvas'),ctx=c.getContext('2d');if(!ctx)return;
-  const im=state.image,w=c.width,h=c.height,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight);
-  const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.clearRect(0,0,w,h);ctx.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);
-  if(state.reference){
-    const ref=state.reference,align=val('vcsCoverAlign'),rw=w*.82,rh=h*.46,x=(w-rw)/2,y=align==='top'?h*.46:h*.10;
-    const k=Math.max(rw/ref.naturalWidth,rh/ref.naturalHeight),sw=ref.naturalWidth*k,sh=ref.naturalHeight*k;
-    ctx.save();ctx.beginPath();ctx.roundRect(x,y,rw,rh,46);ctx.clip();ctx.drawImage(ref,x+(rw-sw)/2,y+(rh-sh)/2,sw,sh);ctx.restore();
-    ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,rw,rh,46);ctx.stroke();
-  }
-  const headline=val('vcsCoverHeadline'),brand=val('vcsCoverBrand');
-  if(headline||brand){
-    const align=val('vcsCoverAlign'),accent=safeColor(val('vcsCoverAccent')),margin=96;
-    let size=Math.max(68,Math.min(118,Number(val('vcsCoverFont'))||94)),lines=[];
-    for(;size>=44;size-=3){ctx.font='700 '+size+'px "VC Inter", Inter, sans-serif';lines=wrap(ctx,headline,w-margin*2);if(lines.length<=5)break}
-    const lh=size*1.15,brandH=brand?80:0,total=lines.length*lh+brandH+40;
-    let y=align==='top'?320:align==='center'?h/2-total/2:Math.min(1500-total,h-260-total);
-    y=Math.max(220,y);
-    const grad=ctx.createLinearGradient(0,y-260,0,Math.min(h,y+total+260));grad.addColorStop(0,'rgba(4,2,8,0)');grad.addColorStop(.25,'rgba(4,2,8,.68)');grad.addColorStop(.8,'rgba(4,2,8,.78)');grad.addColorStop(1,'rgba(4,2,8,0)');ctx.fillStyle=grad;ctx.fillRect(0,Math.max(0,y-260),w,Math.min(h,y+total+260)-Math.max(0,y-260));
-    ctx.textBaseline='top';ctx.fillStyle=accent;ctx.fillRect(margin,y,100,10);y+=34;
-    if(brand){ctx.font='600 33px "VC Inter", Inter, sans-serif';ctx.fillStyle='#fff';ctx.fillText(brand.slice(0,45),margin,y,w-margin*2);y+=brandH;}
-    ctx.font='700 '+size+'px "VC Inter", Inter, sans-serif';ctx.fillStyle='#fff';lines.forEach((line,i)=>ctx.fillText(line,margin,y+i*lh,w-margin*2));
-  }
+  if(state.art)return art.draw();
+  kit.draw();
 }
-const kit=window.VCCoverKit({state,t,wrap,api,loadImage,drawCover,updateButtons,setStatus,B});
+const art=window.VCCoverArt({state,t,api,loadImage,setStatus,B,price:ART_PRICE});
+const kit=window.VCCoverKit({art,state,t,wrap,api,loadImage,drawCover,updateButtons,setStatus,B});
 $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
     const mode=val('vcsCoverMode');
-    if(!await preflight(mode==='image'?20:0))return;owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
-    if(mode==='frames'){await kit.generate(owner);return;}
-    setStatus('vcsCoverStatus',t('processingFile'));const reference=await prepReference($('vcsCoverFile').files[0]);
-    setStatus('vcsCoverStatus',t(mode==='design'?'designWorking':'imageWorking'));
-    const palette=[safeColor(val('vcsCoverAccent')),...state.palette.filter(x=>x!==val('vcsCoverAccent'))].slice(0,3);
-    const json=await api('/api/smm-cover',{topic:val('vcsCoverTopic'),headline:val('vcsCoverHeadline'),brand:val('vcsCoverBrand'),style:val('vcsCoverStyle'),palette,mode,language:B.lang(),hasReference:!!reference,reference:mode==='image'?reference:''},owner);
-    if(typeof json.image!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(json.image))throw new Error(t('incomplete'));
-    const generatedImage=await loadImage(json.image),localReference=mode==='design'&&reference?await loadImage(reference):null;
-    if(B.user()?.email!==owner)throw new Error(t('network'));
-    state.image=generatedImage;state.reference=localReference;
-    if(json.design){if(!val('vcsCoverHeadline'))$('vcsCoverHeadline').value=json.design.headline||'';$('vcsCoverAlign').value=localReference&&json.design.align==='center'?'bottom':json.design.align;$('vcsCoverAccent').value=safeColor(json.design.palette[1]);}
-    if(B.user()?.email!==owner){state.image=null;throw new Error(t('network'))}
-    $('vcsCoverEmpty').hidden=true;$('vcsCoverCanvas').hidden=false;$('vcsCoverDownload').disabled=false;drawCover();if(document.fonts)document.fonts.ready.then(drawCover);
-    setStatus('vcsCoverStatus',t('done')+' · '+t('charged')+': '+json.charged+' '+t('coins'));
-  }catch(err){setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('cover');state.busy='';updateButtons()}}
+    if(!await preflight(mode==='image'?ART_PRICE:0)||val('vcsCoverMode')!==mode)return;
+    owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
+    if(mode==='frames')await kit.generate(owner);
+    else if(mode==='image')await art.generate(owner);
+  }catch(err){if(!owner||B.user()?.email===owner)setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('cover');state.busy='';updateButtons()}}
 });
 $('vcsCoverMode').addEventListener('change',updateButtons);
 $('vcsCoverDownload').addEventListener('click',()=>{if(state.image){drawCover();$('vcsCoverCanvas').toBlob(blob=>{if(blob)fileDownload(blob,'ViralClip_Reels_Cover.png')},'image/png')}});

@@ -1342,7 +1342,7 @@
 <link rel="stylesheet" href="/assets/viralclip-optics.css?v=20261219-61">
 <link rel="stylesheet" href="/assets/viralclip-phones.css?v=20261219-61">
 <link rel="preload" href="/assets/manrope-vc.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/studio-plus.css?v=20261220-621">
+<link rel="stylesheet" href="/assets/studio-plus.css?v=20261221-63">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1975,13 +1975,19 @@
   </div>
   <div id="vcsCoverPanel" role="tabpanel" aria-labelledby="vcsCoverTab" hidden>
     <div class="vcs-workspace vcs-cover-workspace">
-      <div class="vcs-panel"><div class="vcs-panel-head"><h3 data-vcs="coverTitle">Создай обложку Reels</h3><p data-vcs="coverDesc">ИИ рисует оригинальное изображение. Заголовок и оформление ты можешь менять без повторного списания.</p></div>
+      <div class="vcs-panel"><div class="vcs-panel-head"><h3 data-vcs="coverTitle">Создай обложку Reels</h3><p data-vcs="coverDesc">Выбери файл и опиши идею. Сравни три обложки и доработай понравившуюся.</p></div>
         <form class="vcs-form" id="vcsCoverForm">
           <div class="vcs-field vcs-wide"><label for="vcsCoverTopic" data-vcs="coverTopic">Тема видео *</label><textarea id="vcsCoverTopic" rows="3" required maxlength="450" data-vcs-ph="coverTopicPh"></textarea></div>
           <div class="vcs-field vcs-wide"><label for="vcsCoverHeadline" data-vcs="coverHeadline">Текст на обложке</label><input id="vcsCoverHeadline" maxlength="80" data-vcs-ph="coverHeadlinePh"></div>
-          <div class="vcs-field"><label for="vcsCoverMode" data-vcs="coverMode">Режим</label><select id="vcsCoverMode"><option value="frames" data-vcs="frameMode">Из видео или фото · 0 монет</option><option value="design" data-vcs="coverDesignMode">AI-дизайн · бесплатно</option><option value="image" data-vcs="coverImageMode">AI-рисование · 20 монет</option></select></div>
-          <div class="vcs-field"><label for="vcsCoverStyle" data-vcs="coverStyle">Стиль изображения</label><select id="vcsCoverStyle"><option value="editorial" data-vcs="editorial">Editorial</option><option value="cinematic" data-vcs="cinematic">Cinematic</option><option value="minimal" data-vcs="minimal">Минимализм</option><option value="bold" data-vcs="bold">Контрастный</option><option value="product" data-vcs="productStyle">Продуктовый</option></select></div>
-          <div class="vcs-field vcs-wide"><label for="vcsCoverFile" id="vcFileLabel">Видео или фото</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/x-m4v"><small id="vcFileNote"></small></div>
+          <div class="vcs-field"><label for="vcsCoverMode" data-vcs="coverMode">Режим</label><select id="vcsCoverMode"><option value="frames" data-vcs="frameMode">Дизайн · бесплатно</option><option value="image" data-vcs="coverImageMode">AI-рисование · 40 монет</option></select></div>
+          <div class="vcs-field" id="vcFreeStyle"><label for="vcsCoverStyle" data-vcs="coverStyle">Стиль изображения</label><select id="vcsCoverStyle"><option value="editorial" data-vcs="editorial">Editorial</option><option value="cinematic" data-vcs="cinematic">Cinematic</option><option value="minimal" data-vcs="minimal">Минимализм</option><option value="bold" data-vcs="bold">Контрастный</option><option value="product" data-vcs="productStyle">Продуктовый</option></select></div>
+          <div class="vcs-field" id="vcArtStyle" hidden><label for="vcLook" data-vcs="artStyle"></label><select id="vcLook"><option value="auto" data-vcs="look_auto">По сюжету</option><option value="cinema" data-vcs="look_cinema">Кинопостер</option><option value="signal" data-vcs="look_signal">Красная студия</option><option value="press" data-vcs="look_press">Арт-пресса</option><option value="voltage" data-vcs="look_voltage">Неон</option><option value="cobalt" data-vcs="look_cobalt">Кобальт</option><option value="atelier" data-vcs="look_atelier">Ателье</option><option value="collage" data-vcs="look_collage">Фотоколлаж</option></select></div>
+          <div class="vcs-wide vc-direction" id="vcDirection" hidden>
+            <div class="vc-ink" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span id="vcLookNote"></span>
+          </div>
+          <div class="vcs-field vcs-wide"><label for="vcsCoverFile" id="vcFileLabel">Файл для обложки *</label><input type="file" id="vcsCoverFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/x-m4v"><small id="vcFileNote"></small></div>
+          <label class="vcs-wide vc-speech" id="vcSpeechOption" hidden><input type="checkbox" id="vcUseSpeech" checked><span data-vcs="artSpeech"></span></label>
           <div class="vcs-wide vcs-form" id="vcCoverInputs">
             <div class="vcs-field"><label for="vcAudience" data-vcs="coverAudience"></label><input id="vcAudience" maxlength="240" data-vcs-ph="coverAudiencePh"></div>
             <div class="vcs-field"><label for="vcPurpose" data-vcs="coverPurpose"></label><input id="vcPurpose" maxlength="220" data-vcs-ph="coverPurposePh"></div>
@@ -2000,6 +2006,11 @@
         <div id="vcsCoverEmpty" class="vcs-cover-empty"><div class="vcs-cover-empty-art"></div><span data-vcs="coverEmpty">Здесь появится твоя обложка</span></div>
         <canvas id="vcsCoverCanvas" width="1080" height="1920" hidden aria-label="Reels cover preview"></canvas>
         <div class="vc-choices" id="vcChoice" hidden></div>
+        <section id="vcArtResult" class="vc-art-result" hidden aria-live="polite">
+          <strong id="vcArtResultTitle"></strong>
+          <p id="vcArtSummary"></p>
+          <details><summary data-vcs="artDetails"></summary><p id="vcArtWhy"></p><ol id="vcArtEvidence"></ol></details>
+        </section>
         <p class="vcs-note" id="vcWhy" hidden></p>
         <div id="vcFraming" hidden>
          <h4 data-vcs="chooseFrame"></h4><div class="vc-shots" id="vcFrames"></div>
@@ -2035,7 +2046,7 @@
     <div class="price-card">
       <h3>Studio</h3><div class="amt">$24 <span data-vcs="monthly">/ мес</span></div>
       <div class="vcs-plan-coins"><strong>450</strong><span data-vcs="coinsMonth">монет / месяц</span></div>
-      <ul><li data-vcs="studio1">Анализ видео и сценарии</li><li data-vcs="studio2">Instagram-аудит · 10 монет</li><li data-vcs="studio3">SMM-стратегия · 20–50 монет</li><li data-vcs="studio4">AI-обложки · 20 монет</li><li data-vcs="studio5">На 47% дешевле за монету, чем Starter</li></ul>
+      <ul><li data-vcs="studio1">Анализ видео и сценарии</li><li data-vcs="studio2">Instagram-аудит · 10 монет</li><li data-vcs="studio3">SMM-стратегия · 20–50 монет</li><li data-vcs="studio4">Дизайн бесплатно · AI-рисование 40 монет</li><li data-vcs="studio5">На 47% дешевле за монету, чем Starter</li></ul>
       <button type="button" class="btn-ghost" data-buy="studio" data-vcs="chooseStudio">Выбрать Studio</button>
     </div>
   </div>
@@ -3368,13 +3379,13 @@
     for(var i=0;i<list.length&&picked.size<18;i++){var best=list.filter(f=>!picked.has(f)).sort((a,b)=>Math.min(...Array.from(picked,f=>Math.abs(b.t-f.t)))-Math.min(...Array.from(picked,f=>Math.abs(a.t-f.t))))[0];if(best)picked.add(best);}
     return Array.from(picked).sort((a,b)=>a.t-b.t);
   }
-  function captureFrames(times){
+  function captureFrames(times,source,duration,progress,valid){
     return new Promise(resolve=>{
-      var v=previewVideo,c=document.createElement('canvas'),ctx=c.getContext('2d'),m=document.createElement('canvas'),mc=m.getContext('2d',{willReadFrequently:true}),out=[],i=0;
+      var v=source||previewVideo,c=document.createElement('canvas'),ctx=c.getContext('2d'),m=document.createElement('canvas'),mc=m.getContext('2d',{willReadFrequently:true}),out=[],i=0;
       m.width=m.height=96;v.pause();
       function next(){
-        if(i>=times.length){resolve(out);return;}
-        var target=Math.min(Math.max(0,times[i]),Math.max(0,appState.duration-.04)),done=false,timer;
+        if(i>=times.length||(valid&&!valid())){resolve(out);return;}
+        var target=Math.min(Math.max(0,times[i]),Math.max(0,(duration||appState.duration)-.04)),done=false,timer;
         function finish(ok){
           if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',onSeek);
           if(ok&&v.readyState>=2){try{
@@ -3384,7 +3395,7 @@
             mc.drawImage(v,0,0,96,96);
             out.push({t:+v.currentTime.toFixed(3),url:c.toDataURL('image/jpeg',.83),data:mc.getImageData(0,0,96,96).data,w:c.width,h:c.height});
           }catch(e){console.warn('Frame capture skipped');}}
-          i++;setTimeout(next,12);
+          i++;if(progress)progress(i,times.length);setTimeout(next,12);
         }
         function onSeek(){finish(true);}
         v.addEventListener('seeked',onSeek);timer=setTimeout(()=>finish(false),1800);
@@ -3404,7 +3415,7 @@
     return n ? (sum / n) / (255*3) : 0;
   }
 
-  function analyzeMotion(frames){
+  function analyzeMotion(frames,duration){
     var diffs = [];
     var cuts = [];
     for(var i = 1; i < frames.length; i++){
@@ -3420,7 +3431,7 @@
     var m3 = 0;
     first3.forEach(function(x){ m3 += x.d; });
     m3 = first3.length ? m3 / first3.length : mean;
-    var dur = appState.duration || 1;
+    var dur = duration || appState.duration || 1;
     var cps = cuts.length / dur;
     // free pixel data from memory (keep url)
     frames.forEach(function(f){ f.data = null; });
@@ -5082,6 +5093,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
 
   window.VCStudioBridge = {
+    footage:{pickFrameTimes,captureFrames,analyzeMotion,selectEvidenceFrames,extractAudioMetrics,
+      speech:async function(audio){
+        if(!audio?.pcm?.length||audio.peak<.012)return null;
+        return transcribeViaServer(audio);
+      }},
     lang:function(){return LANG;}, error:localizedError,
     user:getUser, token:getToken, headers:authHeaders,
     refresh:refreshAccount,
@@ -5120,9 +5136,10 @@ if ('serviceWorker' in navigator) {
 <script src="/assets/viralclip-phones.js?v=20261219-61" defer></script>
 <script src="/assets/frame-ranker.js?v=20261220-62" defer></script>
 <script src="/assets/frame-weights.js?v=20261220-62" defer></script>
-<script src="/assets/cover-studio.js?v=20261220-62" defer></script>
+<script src="/assets/cover-art.js?v=20261221-63" defer></script>
+<script src="/assets/cover-studio.js?v=20261221-63" defer></script>
 <script src="/assets/campaign-ui.js?v=20261220-621" defer></script>
-<script src="/assets/studio-workspace.js?v=20261220-621" defer></script>
+<script src="/assets/studio-workspace.js?v=20261221-63" defer></script>
 
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>

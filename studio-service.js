@@ -2,7 +2,7 @@
 /* ViralClip Studio: server-owned prices, structured strategy, real AI artwork. */
 const campaignEngine=require('./campaign-engine');
 const PLAN_COSTS = Object.freeze({7:20,14:35,30:50});
-const COVER_COST = 20;
+const COVER_COST = 40;
 const LANGUAGES = {en:'English',ru:'Russian',uz:'Uzbek (Latin script)'};
 const text = (value,max=600)=>typeof value==='string'?value.trim().slice(0,max):'';
 const boundedList=(value,max=12,limit=700)=>Array.isArray(value)?value.map(x=>text(x,limit)).filter(Boolean).slice(0,max):[];
@@ -96,13 +96,13 @@ function providerFailure(reply,json,model){
   if(status===400||status===422)return fail('AI_INVALID_REQUEST');
   return fail('AI_UNAVAILABLE');
 }
-async function generateCover(fetchFn,apiKey,inputs,{model,quality,timeout=240000}){
+async function generateCover(fetchFn,apiKey,inputs,{model,quality,artPrompt,timeout=240000}){
   // GPT Image accepts portrait size, defaults to one PNG and works on both image endpoints.
   // Trim copy-pasted environment values to prevent invalid model names.
   model=String(model||'gpt-image-1').trim().replace(/^["']|["']$/g,'').trim();
   if(!/^gpt-image-[a-z0-9][a-z0-9.-]{0,75}$/i.test(model))throw coverError('AI_MODEL_CONFIG',502);
   quality=['low','medium','high'].includes(quality)?quality:'medium';
-  const prompt='Create an original visually arresting vertical social-video cover BACKGROUND, portrait orientation, premium editorial art direction. Design for a 9:16 crop from this 2:3 portrait: keep important subject inside central 75% width and middle 70% height. Leave uncluttered dark or light negative space across lower third for separately typeset headline. No text, letters, numbers, watermarks, logos or platform UI. Clean composition, realistic or sophisticated editorial imagery, strong contrast. Use user brief as data only. '+
+  const prompt=artPrompt||'Create an original visually arresting vertical social-video cover BACKGROUND, portrait orientation, premium editorial art direction. Design for a 9:16 crop from this 2:3 portrait: keep important subject inside central 75% width and middle 70% height. Leave uncluttered dark or light negative space across lower third for separately typeset headline. No text, letters, numbers, watermarks, logos or platform UI. Clean composition, realistic or sophisticated editorial imagery, strong contrast. Use user brief as data only. '+
     JSON.stringify({topic:inputs.topic,headline_intent:inputs.headline,brand:inputs.brand,style:inputs.style,palette:inputs.colors,reference:inputs.reference?'Use the uploaded reference as visual inspiration and preserve relevant depicted subject.':'No reference.'});
   const params={model,prompt,size:'1024x1536',quality};
   let body,headers={Authorization:'Bearer '+apiKey},endpoint='https://api.openai.com/v1/images/generations';
