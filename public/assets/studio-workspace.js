@@ -57,7 +57,6 @@ coverTitle:['Создай обложку Reels','Create a Reels cover','Reels mu
 freeDesign:['Бесплатно','Free','Bepul'],
 coverMode:['Режим создания','Creation mode','Yaratish rejimi'],
 advancedMode:['Продвинутые обложки · 40 монет','Advanced covers · 40 coins','Kengaytirilgan muqovalar · 40 tanga'],
-advancedDesc:['Три постера из сцен ролика. Если рисование недоступно, соберём фотомонтаж без списания. Фон и композицию можно менять бесплатно.','Three posters from your scenes. When illustration is unavailable you get a free photo montage. Change the set and layout for free.','Videodan uchta poster. Rasm yaratilmasa, bepul fotomontaj tayyorlanadi. Fon va kompozitsiyani bepul almashtiring.'],
 localHero:['Использовать героя из видео','Use the subject from the video','Videodagi qahramonni ishlatish'],
 ownScene:['Свой фон · только на устройстве','Custom backdrop · on device only','Shaxsiy fon · faqat qurilmada'],
 resetScene:['Вернуть фон','Restore background','Fonni qaytarish'],
@@ -117,7 +116,6 @@ profileDesign:['Оформление профиля','Profile design','Profil di
 avatar:['Аватар','Avatar','Avatar'],bio:['Bio','Bio','Bio'],pinned:['Закреплённые публикации','Pinned posts','Mahkamlangan postlar'],highlights:['Highlights','Highlights','Highlights'],visual:['Визуальное направление','Visual direction','Vizual yo‘nalish'],palette:['Палитра','Palette','Palitra'],typography:['Типографика','Typography','Tipografika'],
 pillars:['Контент-рубрики','Content pillars','Kontent yo‘nalishlari'],distribution:['Распространение','Distribution','Tarqatish'],community:['Работа с аудиторией','Community','Auditoriya bilan ishlash'],production:['Производство','Production','Kontent tayyorlash'],tests:['Эксперименты','Experiments','Tajribalar'],hypothesis:['Гипотеза','Hypothesis','Gipoteza'],measurement:['Измерение результата','Measuring impact','Natijani o‘lchash'],metric:['Метрика','Metric','Metrika'],baseline:['База','Baseline','Boshlang‘ich'],target:['Цель / критерий теста','Target / test criterion','Maqsad / test mezoni'],cadence:['Когда проверять','Review cadence','Tekshirish vaqti'],action:['Решение','Action','Qaror'],
 calendar:['Календарь действий','Action calendar','Harakatlar taqvimi'],week:['Неделя','Week','Hafta'],day:['День','Day','Kun'],stage:['Этап','Stage','Bosqich'],format:['Формат','Format','Format'],objective:['Задача','Objective','Vazifa'],hook:['Хук / действие','Hook / task','Boshlanish / harakat'],execution:['Как выполнить','Execution','Qanday bajarish'],cta:['Призыв к действию','CTA','Harakatga chaqiriq'],makeCover:['Создать обложку','Create cover','Muqova yaratish'],next:['Первые шаги','Next actions','Keyingi qadamlar'],assumptions:['Что нужно уточнить','Assumptions & unknowns','Aniqlash kerak bo‘lganlar'],gridGuide:['Композиции для сетки','Grid composition guide','Profil to‘ri uchun kompozitsiyalar'],
-invalidFile:['Не удалось открыть файл. Используй изображение JPEG/PNG/WEBP или поддерживаемое видео до 300 МБ.','Could not open the file. Use JPEG/PNG/WEBP or supported video up to 300 MB.','Fayl ochilmadi. JPEG/PNG/WEBP yoki 300 MB gacha video ishlating.']
 };
 Object.assign(D,{
  "frameMode": [
@@ -262,12 +260,21 @@ out3d:['Тексты, съёмки и задачи с датами и затра
 out4d:['Проверка гипотез, диалоги с покупателями и расчёт конверсии по неделям.','Experiment criteria, customer replies and weekly conversions.','Gipotezalar sinovi, mijoz bilan suhbat va haftalik konversiya.'],
 studio4:["Дизайн бесплатно · AI-постеры за 20 или 40 монет", "Free design · AI posters for 20 or 40 coins", "Bepul dizayn · AI posterlar 20 yoki 40 tangaga"],
 artStyle:['Стиль обложки','Poster style','Muqova uslubi'],
-artDesc:["Три постера за одну генерацию. ИИ рисует новый фон и героя по видео, а в коллажи добавляются другие сцены ролика. Меняй постер, цвет и текст без доплаты.", "One generation, three posters. AI reimagines the scene and subject. Real cutaways from your clip complete the designs. Switch posters, colour and type at no extra cost.", "Bir urinishda uchta poster. AI yangi fon va qahramonni chizadi. Boshqa sahnalar videongizdan olinadi. Poster, rang va matnni bepul almashtiring."],
 artFile:['Видео *','Video *','Video *'],
-artNote:['До 60 секунд и 150 МБ. OpenAI получает бриф, до 18 кадров и иллюстрацию для проверки. Используй видео, на которое у тебя есть права.','Up to 60 seconds and 150 MB. OpenAI receives your brief, up to 18 frames and the artwork for review. Use authorised footage.','60 soniya va 150 MB gacha. OpenAI brif, 18 tagacha kadr va tekshiruv uchun rasm oladi. Ruxsat olingan videoni tanlang.'],
 artSpeech:['Учесть речь · отправить аудиодорожку в OpenAI, если она доступна','Analyse speech · send the audio track to OpenAI if available','Nutqni tahlil qilish · audio mavjud bo‘lsa, OpenAI’ga yuborish'],
 artDetails:["Какие сцены вошли в постеры", "Scenes used in the posters", "Posterdagi sahnalar"],
-artInvalid:["Для AI-постеров выбери видео до 60 секунд и 150 МБ. Для фото есть бесплатный дизайн.", "For AI posters use a video up to 60 seconds and 150 MB. For photos use Free Design.", "AI poster uchun 60 soniya va 150 MB gacha video tanlang. Rasm uchun bepul dizayn bor."],
+invalidFile:["Выбери JPEG, PNG или WebP. Проверь, что картинка открывается.", "Choose a readable JPEG, PNG or WebP.", "JPEG, PNG yoki WebP rasmni tanlang."],
+mediaSize:["Файл больше 300 МБ.", "File exceeds 300 MB.", "Fayl 300 MB dan katta."],
+mediaLength:["Видео длиннее 10 минут.", "Video exceeds 10 minutes.", "Video 10 daqiqadan uzun."],
+mediaEmpty:["Файл пуст. Выбери другой файл.", "Empty file. Choose another.", "Fayl bo‘sh. Boshqasini tanlang."],
+mediaType:["Выбери фото JPEG, PNG, WebP или видео MP4, MOV, WebM, M4V.", "Choose JPEG, PNG, WebP or MP4, MOV, WebM, M4V.", "JPEG, PNG, WebP yoki MP4, MOV, WebM, M4V tanlang."],
+artNote:["Фото JPEG, PNG, WebP или видео до 10 минут. Максимум 300 МБ. В OpenAI отправляются бриф, до 18 кадров и иллюстрация для проверки. Речь доступна для видео до 60 секунд.", "JPEG, PNG, WebP or video up to 10 minutes. Max 300 MB. OpenAI receives the brief, up to 18 stills and artwork for review. Speech up to 60 seconds.", "JPEG, PNG, WebP yoki 10 daqiqagacha video. Maksimal hajm 300 MB. OpenAI brif, 18 tagacha kadr va tekshiruv uchun rasm oladi. Nutq 60 soniyagacha."],
+photoViews:["Фото|Центр|Верхняя часть", "Photo|Center|Upper area", "Surat|Markaz|Yuqori qism"],
+photoWork:["Изучаем детали фотографии…", "Examining photo details…", "Surat tafsilotlari tekshirilmoqda…"],
+assetError:["Не загрузилась графика редактора. Проверь соединение.", "Editor graphics could not load. Check your connection.", "Dizayn yuklanmadi. Internetni tekshiring."],
+resultError:["Не удалось открыть готовую иллюстрацию. Проверь баланс перед повторной генерацией.", "Generated artwork could not open. Check your balance before retrying.", "Tayyor rasm ochilmadi. Qayta urinishdan oldin balansni tekshiring."],
+artDesc:["Три постера по фотографии или ролику. Можно менять заголовок и цвет.", "Three posters from your photo or clip. Edit the title and color.", "Surat yoki videodan uchta poster. Sarlavha va rangni o‘zgartiring."],
+advancedDesc:["Три композиции из фото или видео. Если рисование недоступно, соберём фотомонтаж без списания.", "Three layouts from a photo or clip. If drawing is unavailable, get a free montage.", "Surat yoki videodan uchta dizayn. Chizish imkoni bo‘lmasa, fotomontaj bepul."],
 artSpeechWork:['Распознаём речь…','Transcribing speech…','Nutq matnga o‘girilmoqda…'],
 artWork:["Подбираем героя и две дополнительные сцены. Готовим иллюстрацию…", "Selecting a hero and two details. Preparing the artwork…", "Asosiy va ikkita qo‘shimcha kadrni tanlab, tasvirni tayyorlayapmiz…"],
 artPreview:["Рисование недоступно. Три коллажа собраны из видео без новой AI-картинки. Списано 0 монет.", "Image generation unavailable. These three collages use your footage without a generated image. 0 coins charged.", "AI rasm chiza olmadi. Uchta kollaj faqat videodan tuzildi. Tanga yechilmadi."],
@@ -459,7 +466,8 @@ $('smmForm').addEventListener('submit',async e=>{
   }catch(err){setStatus('smmStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('strategy');state.busy='';updateButtons()}}
 });
 function loadImage(src){
-  return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(new Error(t('invalidFile'))),20000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(new Error(t('invalidFile')))};im.src=src});
+  const problem=()=>new Error(t(src.startsWith('/assets/')?'assetError':src.startsWith('data:image/png')?'resultError':'invalidFile'));
+  return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(problem()),20000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(problem())};im.src=src});
 }
 function wrap(ctx,text,maxWidth){
   const words=text.trim().split(/\s+/),lines=[];let line='';

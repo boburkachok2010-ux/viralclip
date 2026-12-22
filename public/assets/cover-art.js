@@ -82,7 +82,8 @@ function storyCanvas(canvas,assets,d,s,r){
  const name=s.brand.trim(),str=(s.title.trim()||r.headline).toUpperCase();
  c.save();c.scale(canvas.width/1080,canvas.height/1920);c.clearRect(0,0,1080,1920);
  c.textAlign='center';c.textBaseline='middle';c.imageSmoothingQuality='high';
- const set=assets.sets[stage<3?0:1],w=set.width/3;
+ const set=assets.sets[stage<3?0:1],w=set?.width/3;
+ if(!set)box(0,0,1080,1920,dark);else
  c.drawImage(set,(stage%3)*w+3,4,w-6,set.height-8,0,0,1080,1920);
  if(plate){
    const pw=plate.im.width/plate.cols,ph=plate.im.height/Math.ceil(window.VCPlates[plate.g]/plate.cols);
@@ -447,21 +448,39 @@ function metadata(video,url,message){
    video.src=url;video.load();
  });
 }
-async function analyse(file,tools,t,notify,valid,useSpeech){
- if(!file?.type.startsWith('video/')||file.size>150*1024*1024)throw Error(t('artInvalid'));
+async function photoViews(file,load){
+ const url=URL.createObjectURL(file);
+ try{
+   const im=await load(url),w=im.naturalWidth,h=im.naturalHeight;
+   const frames=[1,.68,.57].map((scale,t)=>{
+     const c=document.createElement('canvas'),sw=w*scale,sh=h*scale;
+     const ratio=Math.min(1,768/Math.max(sw,sh));
+     c.width=Math.max(1,Math.round(sw*ratio));c.height=Math.max(1,Math.round(sh*ratio));
+     const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+     ctx.drawImage(im,(w-sw)/2,t===2?0:(h-sh)/2,sw,sh,0,0,c.width,c.height);
+     let dataUrl=c.toDataURL('image/jpeg',.88);
+     if(dataUrl.length>560000)dataUrl=c.toDataURL('image/jpeg',.68);
+     return {t,dataUrl}
+   });
+   return {duration:2,photo:true,frames};
+ }finally{URL.revokeObjectURL(url)}
+}
+async function analyse(file,tools,t,notify,valid,useSpeech,load){
+ if(window.VCCoverMedia.check(file,t)==='photo')return photoViews(file,load);
  const v=document.createElement('video'),url=URL.createObjectURL(file);
  v.muted=true;v.playsInline=true;v.preload='auto';
  try{
    await metadata(v,url,t('decodeFailure'));
    const d=v.duration;
-   if(!Number.isFinite(d)||d<.1||d>60.5)throw Error(t('artInvalid'));
+   if(!Number.isFinite(d)||d<.1||!v.videoWidth)throw Error(t('decodeFailure'));
+   if(d>600)throw Error(t('mediaLength'));
    const frames=await tools.captureFrames(tools.pickFrameTimes(d),v,d,(i,n)=>notify(t('frameScan')+' '+i+' / '+n),valid);
    if(!valid())throw Error(t('fileChanged'));
    const motion=tools.analyzeMotion(frames,d);
    const shots=tools.selectEvidenceFrames(frames,motion);
    if(shots.length<3||shots[0].t>d*.28||shots.at(-1).t<d*.72)throw Error(t('decodeFailure'));
    const out={duration:d,motion,frames:shots.map(f=>({t:f.t,dataUrl:f.url}))};
-   if(useSpeech){
+   if(useSpeech&&d<=60.5){
      notify(t('artSpeechWork'));
      try{
        const a=await tools.extractAudioMetrics(file);
@@ -475,7 +494,12 @@ async function analyse(file,tools,t,notify,valid,useSpeech){
  }finally{v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}
 }
 // A preview uses the original local still at export resolution, never a synthetic substitute.
-async function localStill(file,at,backup,load){
+async function localStill(file,at,backup,load,photo=false){
+ if(photo){
+   if(at!==0)return load(backup);
+   const url=URL.createObjectURL(file);
+   try{return await load(url)}catch{return load(backup)}finally{URL.revokeObjectURL(url)}
+ }
  const v=document.createElement('video'),url=URL.createObjectURL(file);
  v.muted=true;v.playsInline=true;v.preload='auto';
  try{
@@ -555,7 +579,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    $('vcCut').parentElement.hidden=false;
    $('vcCutShots').hidden=false;
 
-   $('vcArtResultTitle').textContent=name(r.active)+' · '+t('artFrame')+' '+stamp(design?.ref.time??r.time)+' · '+t(r.speech?'artAudio':'artSilent');
+   $('vcArtResultTitle').textContent=r.photo?name(r.active)+' · '+t('photoViews').split('|')[design?.ref.time??r.time]:name(r.active)+' · '+t('artFrame')+' '+stamp(design?.ref.time??r.time)+' · '+t(r.speech?'artAudio':'artSilent');
    choices.querySelectorAll('span').forEach((node,i)=>node.textContent=name(i));
    const note=$('vcArtNotice');
    note.textContent=r.preview&&design?((r.previewReason==='MONTAGE_ONLY'?'':t(({ART_REJECTED:'artQuality',REVIEW_UNAVAILABLE:'artUnchecked',IMAGE_ERROR:'artFailed'})[r.previewReason]||'artDenied')+' ')+t('artMontage')):r.preview?t(r.previewReason==='ART_REJECTED'?'artReview':r.previewReason==='REVIEW_UNAVAILABLE'?'artCheck':'artPreview'):t('charged')+' '+r.charged+' '+t('coins');
@@ -663,12 +687,12 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
      if(frame.t===r.time)continue;
      const b=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');
      b.type='button';b.className='vc-frame';b.dataset.at=frame.t;
-     im.src=frame.dataUrl;im.alt='';im.loading='lazy';label.textContent=stamp(frame.t);
+     im.src=frame.dataUrl;im.alt='';im.loading='lazy';label.textContent=video.photo?t("photoViews").split("|")[frame.t]:stamp(frame.t);
      b.append(im,label);panel.appendChild(b);
      b.onclick=async()=>{
        const i=+$('vcCut').value,seq=++serial[i];
        try{
-         const image=await localStill(file,frame.t,frame.dataUrl,loadImage);
+         const image=await localStill(file,frame.t,frame.dataUrl,loadImage,video.photo);
          if(r!==state.art||seq!==serial[i]||frame.t===r.assets.details[1-i].time)return;
          const target=r.cutaways.find(c=>c.time===frame.t)||{x:.5,y:.38,floor:1};
          r.assets.details[i]={...target,time:frame.t,im:image};draw();refreshShots();
@@ -693,10 +717,10 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const brief={mode,previous:mode==='advanced'&&previousFile===file?previous:[],artVersion:mode==='advanced'?5:2,quotedCost:price,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),
      topic:value('vcsCoverTopic'),headline:sendTitle,brand:value('vcsCoverBrand'),purpose:value('vcPurpose'),audience:value('vcAudience'),
      language:B.lang(),look:mode==='advanced'?'auto':look.value,accent:customColour?accent.value:null};
-   const video=await analyse(file,B.footage,t,(s)=>{if(valid())notify(s)},valid,$('vcUseSpeech').checked);
+   const video=await analyse(file,B.footage,t,(s)=>{if(valid())notify(s)},valid,$('vcUseSpeech').checked,loadImage);
    if(!valid())return;
-   notify(t(mode==='advanced'?'storyWorking':'artWork'));
-   const sets=mode==='advanced'?await Promise.all(['/assets/sets69.webp','/assets/print69.webp'].map(loadImage)):null;
+   notify(t(video.photo?'photoWork':mode==='advanced'?'storyWorking':'artWork'));
+   const sets=mode==='advanced'?await Promise.all(['/assets/sets69.webp','/assets/print69.webp'].map(path=>loadImage(path).catch(()=>null))):null;
    if(!valid())return;
    const data=await api('/api/smm-cover',{...brief,video},owner);
    if(!valid())return;
@@ -706,7 +730,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const still=async shot=>{
      const source=video.frames.find(x=>x.t===shot.time);
      if(!source)throw Error(t('incomplete'));
-     return {time:shot.time,im:await localStill(file,shot.time,source.dataUrl,loadImage),x:shot.x,y:shot.y,floor:shot.floor};
+     return {time:shot.time,im:await localStill(file,shot.time,source.dataUrl,loadImage,video.photo),x:shot.x,y:shot.y,floor:shot.floor};
    };
    if(r.designs&&deck){
      const ids=deck.pick(r.designs.map(d=>d.stage));
@@ -729,7 +753,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const im=main.im;
    if(document.fonts)await Promise.allSettled([document.fonts.load('700 128px "VC Poster"',display.toUpperCase()),document.fonts.load('800 48px "Manrope VC"',display+' '+brief.brand)]);
    if(!valid())return;
-   state.image=im;state.art={...r,charged:data.charged,assets:{main,details,plates,sets,sources},active:0,styles:r.designs?.map(d=>d.name)||directions[r.look],preview:data.preview,previewReason:data.reason};
+   state.image=im;state.art={...r,photo:video.photo,charged:data.charged,assets:{main,details,plates,sets,sources},active:0,styles:r.designs?.map(d=>d.name)||directions[r.look],preview:data.preview,previewReason:data.reason};
    head.value=display;autoHeadline=sendTitle?'':display;
    accent.value=r.accent;
    if(r.designs){previousFile=file;previous=r.designs.map(d=>d.name+' '+d.reason)}
@@ -742,7 +766,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const list=$('vcArtEvidence');list.replaceChildren();
    for(const item of r.timeline){
      const row=document.createElement('li'),tm=document.createElement('time');
-     tm.textContent=stamp(item.t);row.append(tm,document.createTextNode(item.observation));list.append(row);
+     tm.textContent=video.photo?t("photoViews").split("|")[item.t]:stamp(item.t);row.append(tm,document.createTextNode(item.observation));list.append(row);
    }
    result.hidden=false;sync();
    if(!data.preview)notify(({ru:'3 постера готовы',uz:'3 ta poster tayyor',en:'3 posters ready'}[B.lang()]||t('done'))+' · '+t('charged')+' '+data.charged+' '+t('coins'));

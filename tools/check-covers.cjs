@@ -28,6 +28,17 @@ const answer={headline:'Model headline',story:'First a notebook, then a lesson.'
 let mode='ok',analyses=0,draws=0,listener,release,pending;
 const checks=[];
 const director=require('../cover-director');
+{
+ const media=input();
+ media.video={duration:2,photo:true,frames:[0,1,2].map(t=>({t,dataUrl:jpeg}))};
+ assert.equal(director.parse(media).video.photo,true);
+ media.video.frames[2].t=1;
+ assert.throws(()=>director.parse(media));
+ media.video={duration:600,frames:[0,300,599].map(t=>({t,dataUrl:jpeg}))};
+ assert.equal(director.parse(media).video.duration,600);
+ assert.throws(()=>require('../video-audit').prepare(media.video));
+ media.video.duration=601;assert.throws(()=>director.parse(media));
+}
 class AI{
  constructor(){this.chat={completions:{create:async req=>{
    analyses++;

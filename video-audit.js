@@ -4,8 +4,8 @@ const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?v
 const txt=(v,n=500)=>typeof v==='string'?v.trim().slice(0,n):'';
 const list=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
 function invalid(message,status=400){return Object.assign(new Error(message),{status});}
-function prepare(body){
- const duration=num(body.duration,.1,61);if(duration===null)throw invalid('Invalid video duration');
+function prepare(body,coverOnly=false){
+ const duration=num(body.duration,.1,coverOnly?600:61);if(duration===null)throw invalid('Invalid video duration');
  const language=['ru','en','uz'].includes(body.language)?body.language:'ru';
  const frames=[];const seen=new Set();
  for(const f of list(body.frames,18)){
@@ -64,10 +64,10 @@ function normalize(raw,p,{allowEmpty=false}={}){
  return {score:Math.round(sum/w),scores,scores10:scores,scores100:scores,summary:txt(raw.summary,1300),genre:txt(raw.genre,90),cards,top3:cards.slice(0,3).map(c=>c.id),strengths,strength_details:strengthDetails,hook_variants:list(raw.hook_variants,3).map(h=>({type:txt(h?.type,80),spoken:txt(h?.spoken,350),on_screen:txt(h?.on_screen,140)})).filter(h=>h.spoken||h.on_screen)};
 }
 async function audit(client,body,env=process.env,cover=null){
- const p=prepare(body),target=p.duration>=8&&p.frames.length>=5?4:3;let model=ai.modelName(env.OPENAI_VIDEO_MODEL,'gpt-4o');
+ const p=prepare(body,!!cover),target=p.duration>=8&&p.frames.length>=5?4:3;let model=ai.modelName(env.OPENAI_VIDEO_MODEL,'gpt-4o');
  const metadata={targetRecommendations:target,preferredRecommendations:p.duration>=8?6:4,duration:p.duration,reportLanguage:{ru:'Russian',en:'English',uz:'Uzbek Latin'}[p.language],goal:p.goal,niche:p.niche,platform:p.platform,speechLanguage:p.speechLanguage,transcript:p.transcript,evidence:p.evidence};
- const imageParts=frames=>frames.flatMap(f=>[{type:'text',text:f.id+' observed still at '+f.t+' seconds'},{type:'image_url',image_url:{url:f.url,detail:'high'}}]);
- const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:cover?.original ? 0.86 : 0.2,response_format:{type:'json_object'},max_tokens:cover?.original?3200:cover?1400:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
+ const imageParts=frames=>frames.flatMap(f=>[{type:'text',text:cover&&body.photo===true?f.id+' photo view '+f.t:f.id+' observed still at '+f.t+' seconds'},{type:'image_url',image_url:{url:f.url,detail:'high'}}]);
+ const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:cover?.original ? 0.86 : 0.2,response_format:{type:'json_object'},max_tokens:cover?.original?4900:cover?1400:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
  // The cover job shares the video analyst's frame, transcript, motion evidence and model.
  // No HTTP loopback or second billable audit. Only the requested output contract changes.
  if(cover){
