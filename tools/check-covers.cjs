@@ -3,6 +3,7 @@
 // No production files, API credentials or external HTTP connections are used.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {randomUUID}=require('node:crypto'),{PNG}=require('pngjs');
+{let saved=null;const readDeck=()=>{const window={};require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"../public/assets/cover-library.js"),"utf8"),{window,localStorage:{getItem:()=>saved,setItem:(_,s)=>saved=s}});return window.VCDeck};let deck=readDeck();assert(deck.count>100);for(let cycle=0;cycle<2;cycle++){const ids=[];while(ids.length<deck.count){ids.push(...deck.pick([0,1,2]));if(ids.length===36)deck=readDeck()}assert.equal(new Set(ids).size,deck.count)}for(let n=0;n<8;n++)assert(fs.statSync(path.join(__dirname,"../public/assets/plate70-"+n+".webp")).size>1000)}
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'vc-poster-'));
 const userFile=path.join(work,'users.json'),appDir=path.resolve(__dirname,'..');
 const secret=randomUUID()+randomUUID();
@@ -118,7 +119,7 @@ async function test(){
    mode=sample;const output=await director.create(new AI(),director.parse(input()),{OPENAI_VIDEO_MODEL:'mock-video'},global.fetch,'local');
    assert(output.preview&&!output.image);assert.equal(output.reason,sample==='plain'?'ART_REJECTED':'REVIEW_UNAVAILABLE');
  }
- const adv=()=>({...input(),mode:'advanced',quotedCost:40,artVersion:4});
+ const adv=()=>({...input(),mode:'advanced',quotedCost:40,artVersion:5});
  assert.equal(current.advancedCover,40);
  assert.throws(()=>director.parse({...adv(),artVersion:3}));
  assert(!director.storySystem.includes('amber tungsten'));
@@ -133,6 +134,10 @@ async function test(){
  assert.equal(wallet('paid').coins,40);
  assert.deepEqual(r.data.recipe.designs.map(d=>d.ref.time),[.05,4.9,9.95]);
  assert(!r.data.recipe.edition);
+ assert.equal(new Set(r.data.recipe.designs.map(d=>d.stage)).size,3);
+ const initialDraws=draws;
+ const offline=await director.create(new AI(),director.parse(adv()),{...process.env,COVER_MONTAGE_ONLY:'1'},global.fetch,'local');
+ assert(offline.preview&&offline.reason==='MONTAGE_ONLY');assert.equal(draws,initialDraws);
  assert.equal(new Set(r.data.images).size,3);assert.equal(new Set(r.data.recipe.designs.map(d=>d.name)).size,3);
  mode='bad';const before=draws;
  await assert.rejects(director.create(new AI(),director.parse(input()),process.env,global.fetch,'local'),e=>e.code==='AI_OUTPUT');

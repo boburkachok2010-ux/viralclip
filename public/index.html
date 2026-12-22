@@ -2010,6 +2010,24 @@
         <div class="vc-choices" id="vcChoice" hidden></div>
         <div class="vc-choices" id="vcArtChoices" hidden></div>
         <section id="vcArtResult" class="vc-art-result" hidden aria-live="polite">
+          <div id="vcRemix" hidden style="margin-block:12px">
+            <div class="vcs-field"><label for="vcStage" data-vcs="remixStage"></label><select id="vcStage"></select></div>
+            <label style="display:block;margin:12px 0"><input type="checkbox" id="vcSilhouette" checked> <span data-vcs="remixMask"></span></label>
+            <label style="display:block;margin:10px 0"><input type="checkbox" id="vcLocalHero"> <span data-vcs="localHero"></span></label>
+            <div class="vcs-field"><label for="vcWallpaper" data-vcs="ownScene"></label>
+              <input type="file" id="vcWallpaper" accept="image/jpeg,image/png,image/webp" style="min-width:0;max-width:100%">
+            </div>
+            <button type="button" id="vcResetPaper" class="btn-ghost" data-vcs="resetScene" hidden></button>
+            <button type="button" id="vcTraceToggle"  class="btn-ghost" data-vcs="traceToggle"></button>
+            <div hidden id="vcTrace">
+              <p class="vcs-note" data-vcs="traceHint"></p>
+              <canvas id="vcTracePad" style="max-width:100%;max-height:60vh;width:auto;height:auto;display:block;cursor:crosshair;touch-action:manipulation;margin:12px auto"></canvas>
+              <button id="vcTraceUndo" class="btn-ghost" type="button" data-vcs="traceUndo"></button>
+              <button id="vcTraceUse" class="btn-primary" type="button" data-vcs="traceUse"></button>
+            </div>
+            <div class="vcs-field" style="margin-block:12px"><label for="vcPlate" data-vcs="plateLabel"></label><select id="vcPlate"></select></div>
+            <button type="button" class="btn-ghost" id="vcShuffle" data-vcs="nextPlate"></button>
+          </div>
           <strong id="vcArtResultTitle"></strong>
           <p id="vcArtSummary"></p>
           <p class="vcs-note" id="vcArtNotice"></p>
@@ -5143,10 +5161,11 @@ if ('serviceWorker' in navigator) {
 <script src="/assets/viralclip-phones.js?v=20261219-61" defer></script>
 <script src="/assets/frame-ranker.js?v=20261220-62" defer></script>
 <script src="/assets/frame-weights.js?v=20261220-62" defer></script>
-<script src="/assets/cover-art.js?v=20261222-67" defer></script>
-<script src="/assets/cover-studio.js?v=20261222-67" defer></script>
+<script src="/assets/cover-library.js?v=70" defer></script>
+<script src="/assets/cover-art.js?v=20261222-70" defer></script>
+<script src="/assets/cover-studio.js?v=20261222-70" defer></script>
 <script src="/assets/campaign-ui.js?v=20261220-621" defer></script>
-<script src="/assets/studio-workspace.js?v=20261222-67" defer></script>
+<script src="/assets/studio-workspace.js?v=20261222-70" defer></script>
 
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>
