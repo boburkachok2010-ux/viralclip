@@ -7,3 +7,27 @@ tmp/
 
 data/
 .env
+
+# ViralClip private files (6.4)
+.env
+.env.*
+!.env.example
+!.env.sample
+node_modules/
+/data/
+/backups/
+users.json
+waitlist.json
+payment_orders.json
+*.json.*.tmp
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.bak
+*.zip

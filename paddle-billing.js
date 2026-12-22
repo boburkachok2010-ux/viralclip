@@ -38,7 +38,8 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
   if(mode==='live'){
     if(setting('PADDLE_DURABLE_STORAGE_CONFIRMED')!=='1')configurationIssues.push('PADDLE_DURABLE_STORAGE_CONFIRMED: required');
     if(!setting('DATA_DIR'))configurationIssues.push('DATA_DIR: required');
-    if(String(env.TOKEN_SECRET||env.JWT_SECRET||'').length<32)configurationIssues.push('TOKEN_SECRET: required');
+    const sessionSecret=setting('TOKEN_SECRET')||setting('JWT_SECRET');
+    if(sessionSecret.length<32||[apiKey,secret,token,setting('OPENAI_API_KEY'),setting('APIFY_TOKEN'),setting('APIFY_API_TOKEN'),setting('STABILITY_API_KEY')].includes(sessionSecret))configurationIssues.push('TOKEN_SECRET: dedicated secret required');
     for(const k of Object.keys(products))if(!validId(setting('PADDLE_PRICE_'+k.toUpperCase()),'pri'))configurationIssues.push('PADDLE_PRICE_'+k.toUpperCase()+': invalid or missing');
   }
   const configured=configurationIssues.length===0;
@@ -47,9 +48,9 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
   let priceCache=null, cachedAt=0;
   const checkoutLocks=new Set();
   async function api(path,method='GET',body){
-    const resp=await fetcher(base+path,{method,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Paddle-Version':'1'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+    const resp=await fetcher(base+path,{method,redirect:'error',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Paddle-Version':'1'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
     const out=await resp.json().catch(()=>({}));
-    if(!resp.ok){ console.warn('[paddle] API',method,path.split('?')[0],resp.status,out?.error?.code||'');throw fail(502,[401,403].includes(resp.status)?'PADDLE_API_AUTH':'PADDLE_API'); }
+    if(!resp.ok){ console.warn('[paddle] API',method,resp.status,out?.error?.code||'');throw fail(502,[401,403].includes(resp.status)?'PADDLE_API_AUTH':'PADDLE_API'); }
     return out.data;
   }
   function priceValid(p,k){

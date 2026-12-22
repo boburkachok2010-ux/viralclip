@@ -115,7 +115,7 @@ async function generateCover(fetchFn,apiKey,inputs,{model,quality,artPrompt,time
   const signal=AbortSignal.timeout(timeout);
   let reply,json;
   try {
-    reply=await fetchFn(endpoint,{method:'POST',headers,body,signal});
+    reply=await fetchFn(endpoint,{method:'POST',redirect:'error',headers,body,signal});
     json=await reply.json();
   } catch(err) {
     if(signal.aborted||['TimeoutError','AbortError'].includes(err?.name))throw coverError('AI_TIMEOUT',502,{model});

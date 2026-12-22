@@ -45,7 +45,7 @@ async function generateStability(fetchFn,input,apiKey){
  form.append('prompt',input.artPrompt||('Original premium vertical Reels cover background, strong subject and visual hierarchy, leave negative space for separately overlaid typography, no text or letters, no logos. Style: '+input.style+'. Theme: '+input.topic+'. Colors: '+input.colors.join(', ')).slice(0,950));
  form.append('aspect_ratio','9:16');form.append('output_format','png');
  let response;
- try{response=await fetchFn('https://api.stability.ai/v2beta/stable-image/generate/core',{method:'POST',headers:{Authorization:'Bearer '+apiKey,Accept:'image/*'},body:form,signal:AbortSignal.timeout(150000)});}catch(e){throw fail('AI_PROVIDER_DOWN');}
+ try{response=await fetchFn('https://api.stability.ai/v2beta/stable-image/generate/core',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+apiKey,Accept:'image/*'},body:form,signal:AbortSignal.timeout(150000)});}catch(e){throw fail('AI_PROVIDER_DOWN');}
  if(!response.ok){
    const code=response.status===401?'AI_KEY':[402,403].includes(response.status)?'AI_QUOTA':response.status===429?'AI_RATE_LIMIT':response.status===422?'AI_CONTENT':response.status>=500?'AI_PROVIDER_DOWN':'AI_INVALID_REQUEST';
    throw fail(code,response.status===429?429:502);

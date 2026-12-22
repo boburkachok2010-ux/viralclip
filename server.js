@@ -10,7 +10,9 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
-const cors = require('cors');
+const security = require('./security');
+const accounts = require('./sessions');
+const {rateLimit}=security;
 const multer = require('multer');
 const OpenAI = require('openai');
 const studioService = require('./studio-service');
@@ -51,7 +53,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const OPENAI_API_KEY = String(process.env.OPENAI_API_KEY || '')
   .trim()
   .replace(/^["']|["']$/g, '');
-const CORS_ORIGIN = process.env.CORS_ORIGIN || true;
+
 
 const LIMIT_TRANSCRIBE_PER_HOUR = Number(process.env.LIMIT_TRANSCRIBE_PER_HOUR || 20);
 const LIMIT_ANALYZE_PER_HOUR = Number(process.env.LIMIT_ANALYZE_PER_HOUR || 20);
@@ -66,101 +68,32 @@ const SIGNUP_BONUS_COINS = 10;
 
 const app = express();
 
-// Behind Render/Cloudflare proxy — correct client IPs for rate limits
-app.set('trust proxy', 1);
-app.disable('x-powered-by');
-
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('X-DNS-Prefetch-Control', 'off');
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
-  // HSTS: only HTTPS for 2 years (browsers ignore on plain http localhost)
-  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  // CSP: tight enough for grade boost; allows current inline UI + Google sign-in
-  const csp = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.paddle.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: blob: https:",
-    "media-src 'self' blob: data:",
-    "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://*.paddle.com https://*.paddle.net",
-    "frame-src 'self' https://accounts.google.com https://*.paddle.com https://*.paddle.net",
-    "font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self' https://*.paddle.com",
-    "frame-ancestors 'self'",
-    "upgrade-insecure-requests"
-  ].join('; ');
-  res.setHeader('Content-Security-Policy', csp);
-  next();
-});
-
-// CORS: if CORS_ORIGIN is set to a URL, lock to it; true = reflect request origin in dev
-const corsOrigin = CORS_ORIGIN === true || CORS_ORIGIN === 'true'
-  ? true
-  : String(CORS_ORIGIN || '').split(',').map((x) => x.trim()).filter(Boolean);
-app.use(cors({
-  origin: corsOrigin.length ? corsOrigin : true,
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Token'],
-  maxAge: 86400
-}));
-// Raw body must reach Paddle webhook before JSON parsing.
-app.post('/api/billing/paddle/webhook', express.raw({type:'application/json',limit:'1mb'}), (req,res)=>paddle.webhook(req,res));
-app.use(express.json({ limit: '30mb' }));
-
-const buckets = new Map();
-
-function clientIp(req) {
-  const xf = req.headers['x-forwarded-for'];
-  if (typeof xf === 'string' && xf.length) return xf.split(',')[0].trim();
-  return req.socket.remoteAddress || 'unknown';
-}
-
-function takeToken(ip, key, limit, windowMs) {
-  const now = Date.now();
-  const id = ip + '|' + key;
-  let b = buckets.get(id);
-  if (!b || now - b.start >= windowMs) {
-    b = { start: now, count: 0 };
-    buckets.set(id, b);
+const publicDir = path.join(__dirname,'public');
+function checkAccess(url,user,res){
+  if(url.startsWith('/admin/')&&!isAdminUser(user)){
+    res.status(403).json({error:'Admin only'});return false;
   }
-  b.count += 1;
-  const left = Math.max(0, limit - b.count);
-  const ok = b.count <= limit;
-  return {
-    ok,
-    left,
-    limit,
-    retryAfterSec: ok ? 0 : Math.ceil((b.start + windowMs - now) / 1000)
-  };
+  if(['/smm-plan','/smm-cover','/studio/frame-cover','/account-audit'].includes(url)&&!hasStudioAccess(user)){
+    res.status(403).json({error:'Studio required',error_ru:'Требуется активная подписка Studio',code:'STUDIO'});return false;
+  }
+  if(url==='/script-generate'&&!hasScriptAccess(user)){
+    res.status(403).json({error:'Pro or Studio required',error_ru:'Требуется подписка Pro или Studio',code:'PRO'});return false;
+  }
+  if(url==='/transcribe'||url==='/advise'){
+    const gate=gatePaidFeature(user,'video');
+    if(!gate.ok){res.status(402).json(gate);return false;}
+  }
+  if(url==='/smm-cover'&&!isAdminUser(user)&&!(Number(user.coins)>=studioService.COVER_COST)){
+    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет',code:'COINS',need:studioService.COVER_COST,have:Number(user.coins)||0});
+    return false;
+  }
+  return true;
 }
-
-function rateLimit(key, limit, windowMs) {
-  return (req, res, next) => {
-    const r = takeToken(clientIp(req), key, limit, windowMs);
-    res.setHeader('X-RateLimit-Limit', String(r.limit));
-    res.setHeader('X-RateLimit-Remaining', String(r.left));
-    if (!r.ok) {
-      return res.status(429).json({
-        error: 'Too many requests. Try again later.',
-        error_ru: 'Слишком много запросов. Попробуйте позже.',
-        retryAfterSec: r.retryAfterSec,
-        limit: r.limit
-      });
-    }
-    next();
-  };
-}
-
-const publicDir = path.join(__dirname, 'public');
-app.use(
-  express.static(publicDir, {
+security.install(app,path.join(publicDir,'index.html'),authUser,checkAccess,(req,res)=>paddle.webhook(req,res));
+// Publish site assets only. No private data files, backups or arbitrary uploads.
+const staticPath=/^\/(?:index\.html|(?:terms|privacy|refunds)(?:\/(?:index\.html)?)?|manifest\.webmanifest|sw\.js|(?:icon-192|icon-512|logo)\.png|assets\/[A-Za-z0-9_-]+\.(?:js|css|png|webp|woff2?|txt))?$/;
+const servePublic=express.static(publicDir,{
+    dotfiles:'deny',
     setHeaders(res, filePath) {
       if (filePath.endsWith('sw.js')) {
         res.setHeader('Cache-Control', 'no-cache');
@@ -170,46 +103,28 @@ app.use(
         res.setHeader('Cache-Control', 'no-cache');
       }
     }
-  })
-);
-
-function looksLikeMedia(buf, originalname) {
-  if (!buf || buf.length < 12) return false;
-  const hex = buf.slice(0, 12).toString('hex');
-  // mp4/mov: ....ftyp ; webm: 1a45dfa3 ; ogg: OggS ; mp3: ID3 or fffb ; wav: RIFF
-  if (buf.slice(4, 8).toString('ascii') === 'ftyp') return true;
-  if (hex.startsWith('1a45dfa3')) return true;
-  if (buf.slice(0, 4).toString('ascii') === 'OggS') return true;
-  if (buf.slice(0, 3).toString('ascii') === 'ID3') return true;
-  if (hex.startsWith('fff') || hex.startsWith('ffe')) return true;
-  if (buf.slice(0, 4).toString('ascii') === 'RIFF') return true;
-  const ext = String(originalname || '').toLowerCase();
-  if (/\.(mp4|mov|webm|mp3|wav|m4a|aac)$/.test(ext) && buf.length > 1024) return true;
-  return false;
-}
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024, files: 1 },
-  fileFilter: (_req, file, cb) => {
-    const ok =
-      /audio\//.test(file.mimetype) ||
-      /video\//.test(file.mimetype) ||
-      file.mimetype === 'application/octet-stream';
-    cb(ok ? null : new Error('Only audio/video uploads allowed'), ok);
-  }
+});
+app.use((req,res,next)=>{
+  if(!['GET','HEAD'].includes(req.method)||!staticPath.test(req.path))return next();
+  return servePublic(req,res,next);
 });
 
-function requireMediaBuffer(req, res) {
-  if (!req.file || !req.file.buffer) {
-    res.status(400).json({ error: 'file required' });
-    return false;
+const upload=multer({
+  storage:multer.memoryStorage(),
+  limits:{fileSize:25*1024*1024,files:1,fields:1,parts:3,fieldNameSize:64,fieldSize:128},
+  fileFilter:(_req,file,cb)=>{
+    const allowed=/^(?:(?:audio|video)\/(?:x-)?(?:mp4|m4a|mp3|mpeg|quicktime|wav|wave|webm|ogg|flac)|application\/(?:ogg|octet-stream))$/i.test(file.mimetype);
+    cb(allowed?null:Object.assign(new Error('Media type'),{status:415}),allowed);
   }
-  if (!looksLikeMedia(req.file.buffer, req.file.originalname)) {
-    res.status(400).json({ error: 'File content is not a recognized audio/video format', error_ru: 'Файл не похож на аудио/видео' });
-    return false;
-  }
-  return true;
+}).single('file');
+function parseMedia(req,res,next){
+  upload(req,res,err=>{
+    if(err)return next(err.name==='MulterError'?err:Object.assign(err,{status:err.status||400}));
+    const ext=security.mediaType(req.file?.buffer);
+    if(!ext)return res.status(400).json({code:'BAD_MEDIA',error:'Unrecognized media',error_ru:'Не удалось распознать аудио или видео'});
+    req.mediaExtension=ext;
+    next();
+  });
 }
 
 function hasKey() {
@@ -224,44 +139,22 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '6.3.0',
-    whisper: hasKey() ? 'openai' : 'unavailable',
-    advice: hasKey() ? 'openai-vision' : 'unavailable',
-    limits: {
-      transcribePerHour: LIMIT_TRANSCRIBE_PER_HOUR,
-      analyzePerHour: LIMIT_ANALYZE_PER_HOUR,
-      analyzePerDay: LIMIT_ANALYZE_PER_DAY
-    }
+    version: '6.4.0'
   });
 });
 
 app.post(
   '/api/transcribe',
   rateLimit('transcribe_h', LIMIT_TRANSCRIBE_PER_HOUR, 60 * 60 * 1000),
-  upload.single('file'),
-  async (req, res) => {
+  parseMedia,
+  lockedFeature(async (req, res) => {
     try {
       if(!hasKey())return aiOutput.respond(res,aiOutput.fault('AI_KEY',503),'transcribe');
       const gate=gatePaidFeature(authUser(req),'video');
       if(!gate.ok)return res.status(gate.code==='AUTH'?401:402).json(gate);
-      if (!req.file?.buffer?.length) {
-        return res.status(400).json({ error: 'No file uploaded (field: file)' });
-      }
-
-      const language = 'auto';
-      const openai = client();
-      const ext = guessExt(req.file.mimetype, req.file.originalname);
-      const filename = `clip.${ext}`;
-
-      console.log(
-        '[transcribe]',
-        clientIp(req),
-        'bytes=',
-        req.file.buffer.length,
-        'lang=',
-        language
-      );
-
+      const language='auto';
+      const openai=client();
+      const filename='clip.'+req.mediaExtension;
       const file=await OpenAI.toFile(req.file.buffer,filename);
       const result=await openai.audio.transcriptions.create({
         file,model:'whisper-1',response_format:'verbose_json'
@@ -285,7 +178,7 @@ app.post(
     } catch (err) {
       return aiOutput.respond(res,err,'transcribe');
     }
-  }
+  })
 );
 
 app.post('/api/advise',
@@ -306,115 +199,31 @@ app.post('/api/advise',
   })
 );
 
-function guessExt(mime, name) {
-  if (name && /\.[a-z0-9]+$/i.test(name)) {
-    return name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'webm';
-  }
-  if (mime === 'audio/wav' || mime === 'audio/x-wav') return 'wav';
-  if (mime === 'audio/mpeg' || mime === 'audio/mp3') return 'mp3';
-  if (mime === 'audio/mp4' || mime === 'video/mp4') return 'mp4';
-  if (mime === 'audio/webm' || mime === 'video/webm') return 'webm';
-  if (mime === 'audio/m4a' || mime === 'audio/x-m4a') return 'm4a';
-  return 'webm';
-}
-
-// ========== Data dir (waitlist + accounts) ==========
+// Only private, server-controlled JSON files are persisted.
 const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-
+fs.mkdirSync(dataDir,{recursive:true,mode:0o700});
+const relative=path.relative(fs.realpathSync(publicDir),fs.realpathSync(dataDir));
+if(!relative||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative)))throw Error('DATA_DIR must be outside public');
 function readJson(file, fallback) {
-  try {
-    const p = path.join(dataDir, file);
-    if (!fs.existsSync(p)) return fallback;
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch {
-    return fallback;
-  }
+  const p=path.join(dataDir,file);
+  if(!fs.existsSync(p))return fallback;
+  const data=JSON.parse(fs.readFileSync(p,'utf8'));
+  if(Array.isArray(fallback)&&!Array.isArray(data))throw Error('Invalid private store');
+  return data;
 }
 function writeJson(file, data) {
   const target = path.join(dataDir, file);
   const temp = target + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
-  try { fs.writeFileSync(temp, JSON.stringify(data, null, 2), 'utf8'); fs.renameSync(temp, target); }
+  try { fs.writeFileSync(temp, JSON.stringify(data), {encoding:'utf8',mode:0o600,flag:'wx'}); fs.renameSync(temp, target); }
   finally { if (fs.existsSync(temp)) fs.unlinkSync(temp); }
 }
 
-function hashPassword(password, salt) {
-  salt = salt || crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(String(password), salt, 32).toString('hex');
-  return { salt, hash };
-}
-function verifyPassword(password, salt, hash) {
-  try {
-    const h = crypto.scryptSync(String(password), String(salt), 32).toString('hex');
-    const a = Buffer.from(h, 'hex');
-    const b = Buffer.from(String(hash), 'hex');
-    if (a.length !== b.length) return false;
-    return crypto.timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
-}
-
-// Prefer dedicated TOKEN_SECRET so rotating OPENAI_API_KEY does not log everyone out
-const TOKEN_SECRET = process.env.TOKEN_SECRET || process.env.JWT_SECRET || OPENAI_API_KEY || 'viralclip-dev-secret';
-function signToken(payload) {
-  const body = Buffer.from(JSON.stringify({
-    ...payload,
-    exp: Date.now() + 90 * 24 * 3600 * 1000 // 90 days
-  })).toString('base64url');
-  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(body).digest('base64url');
-  return body + '.' + sig;
-}
-function verifyToken(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
-  const [body, sig] = token.split('.');
-  const expect = crypto.createHmac('sha256', TOKEN_SECRET).update(body).digest('base64url');
-  try {
-    const a = Buffer.from(String(sig));
-    const b = Buffer.from(String(expect));
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  } catch {
-    return null;
-  }
-  try {
-    const data = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!data.exp || data.exp < Date.now()) return null;
-    return data;
-  } catch {
-    return null;
-  }
-}
-/** Resolve logged-in user; if token is valid but users.json lost (Render restart), rehydrate record */
+const sessions=accounts.sessions({
+  read:()=>readJson('users.json',[]),update:updateUser,isAdmin:isAdminUser,isReserved:isAdminEmail,publicUser
+});
 function authUser(req) {
-  const h = req.headers.authorization || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7) : (req.headers['x-auth-token'] || '');
-  const data = verifyToken(token);
-  if (!data || !data.email) return null;
-  const email = String(data.email).toLowerCase().trim();
-  const adminEmail = isAdminEmail(email);
-  if(adminEmail && (!adminSigningReady() || data.auth!=='google' || typeof data.googleSub!=='string' || !data.googleSub || !data.id))return null;
-  const users = readJson('users.json', []);
-  let user = users.find((u) => String(u.email || '').toLowerCase() === email);
-  if(adminEmail&&user&&(!isAdminUser(user)||String(user.id)!==String(data.id)||user.googleSub!==data.googleSub))return null;
-  if (!user) {
-    // Ephemeral disk / multi-instance: keep session alive instead of hard logout
-    user = {
-      id: data.id || ('u_' + crypto.randomBytes(8).toString('hex')),
-      email,
-      name: (data.name || email.split('@')[0] || 'User').toString().slice(0, 80),
-      coins: typeof SIGNUP_BONUS_COINS !== 'undefined' ? SIGNUP_BONUS_COINS : 10,
-      plan: 'free',
-      planExpires: null,
-      analysesUsed: 0,
-      provider: adminEmail?'google':'rehydrated',
-      ...(adminEmail ? {googleSub:data.googleSub,adminVerified:true} : {}),
-      createdAt: new Date().toISOString(),
-      lastLoginAt: new Date().toISOString()
-    };
-    users.push(user);
-    try { writeJson('users.json', users); } catch (e) { console.warn('[authUser] rehydrate write failed', e.message); }
-    console.warn('[authUser] rehydrated missing user from valid token:', email);
-  }
+  const user=sessions.resolve(req);
+  if(!user)return null;
   if(user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live'){
     // Sandbox test accounts must not carry fake purchased balance into live.
     // Preserve payment history for audit; use a separate staging DATA_DIR.
@@ -440,13 +249,9 @@ function adminEmails() {
 function isAdminEmail(email) {
   return adminEmails().includes(String(email || '').trim().toLowerCase());
 }
-function adminSigningReady(){
-  // Never grant privileged sessions using a public/default or weak signing secret.
-  return typeof TOKEN_SECRET==='string' && TOKEN_SECRET.length>=32 && TOKEN_SECRET!=='viralclip-dev-secret';
-}
 function isAdminUser(user) {
   return !!(user && isAdminEmail(user.email) && user.provider==='google' && user.adminVerified===true &&
-    typeof user.googleSub==='string' && user.googleSub.length>0 && adminSigningReady());
+    typeof user.googleSub==='string' && user.googleSub.length>0);
 }
 function activePlan(user) {
   if(!user || (user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live')) return 'free';
@@ -468,9 +273,10 @@ function lockedFeature(handler) {
     const key=String(user.email).toLowerCase();
     if(activeFeatureUsers.has(key)) return res.status(409).json({error:'Another AI task is running',error_ru:'Дождитесь завершения предыдущей AI-задачи',code:'BUSY'});
     activeFeatureUsers.add(key);
+    const release=security.ownJob(req);
     try { await handler(req,res); }
     catch(e) { if(!res.headersSent) res.status(500).json({error:'AI task failed',error_ru:'Ошибка AI-задачи'}); }
-    finally { activeFeatureUsers.delete(key); }
+    finally { activeFeatureUsers.delete(key);release(); }
   };
 }
 
@@ -583,23 +389,31 @@ function updateUser(email, mutator) {
 
 
 // Waitlist
-app.post('/api/waitlist', (req, res) => {
+app.post('/api/waitlist', rateLimit('waitlist',5,60*60*1000), (req, res) => {
   const email = String((req.body && req.body.email) || '')
     .trim()
     .toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length>254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) {
     return res.status(400).json({ error: 'Invalid email', error_ru: 'Некорректный email' });
   }
   const list = readJson('waitlist.json', []);
   if (!list.find((x) => x.email === email)) {
-    list.push({ email, at: new Date().toISOString(), ip: clientIp(req) });
+    list.push({ email, at: new Date().toISOString() });
     writeJson('waitlist.json', list);
   }
   res.json({ ok: true, message: 'joined' });
 });
 
-// Register
-app.post('/api/auth/register', rateLimit('auth', 20, 15 * 60 * 1000), (req, res) => {
+function passwordAction(handler){
+  return (req,res,next)=>handler(req,res).catch(err=>{
+    if(err.code==='HASH_BUSY')return res.set('Retry-After','3').status(429).json({error:'Retry in a few seconds',error_ru:'Повторите через несколько секунд'});
+    next(err);
+  });
+}
+const accountAttempts=rateLimit('identity',12,15*60000,req=>crypto.createHash('sha256').update(String(req.body?.email||'').trim().toLowerCase()).digest('hex'));
+app.post('/api/auth/logout',sessions.logout);
+app.post('/api/auth/register',rateLimit('register',6,60*60*1000),passwordAction(async(req,res)=>{
+
   const email = String((req.body && req.body.email) || '')
     .trim()
     .toLowerCase();
@@ -607,17 +421,18 @@ app.post('/api/auth/register', rateLimit('auth', 20, 15 * 60 * 1000), (req, res)
   const name = String((req.body && req.body.name) || '').trim().slice(0, 60);
   if(isAdminEmail(email)) return res.status(403).json({code:'ADMIN_GOOGLE',error:'This admin account must sign in with Google.',error_ru:'Для админского аккаунта войдите через Google.'});
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length>254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) {
     return res.status(400).json({ error: 'Invalid email', error_ru: 'Некорректный email' });
   }
-  if (password.length < 8) {
+  if (typeof req.body?.password!=='string'||password.length < 8||password.length>256) {
     return res.status(400).json({
-      error: 'Password min 8 characters',
-      error_ru: 'Пароль минимум 8 символов'
+      error: 'Use 8–256 characters',
+      error_ru: 'Пароль от 8 до 256 символов'
     });
   }
 
 
+  const {salt,hash}=await accounts.createPassword(password);
   const users = readJson('users.json', []);
   if (users.find((u) => u.email === email)) {
     return res.status(409).json({
@@ -625,7 +440,6 @@ app.post('/api/auth/register', rateLimit('auth', 20, 15 * 60 * 1000), (req, res)
       error_ru: 'Этот email уже зарегистрирован'
     });
   }
-  const { salt, hash } = hashPassword(password);
   const user = {
     id: crypto.randomBytes(8).toString('hex'),
     email,
@@ -642,75 +456,34 @@ app.post('/api/auth/register', rateLimit('auth', 20, 15 * 60 * 1000), (req, res)
   };
   users.push(user);
   writeJson('users.json', users);
-  // also put on waitlist
-  const list = readJson('waitlist.json', []);
-  if (!list.find((x) => x.email === email)) {
-    list.push({ email, at: user.createdAt, source: 'register' });
-    writeJson('waitlist.json', list);
-  }
-  const token = signToken({ email: user.email, id: user.id });
-  res.json({
-    ok: true,
-    token,
-    user: publicUser(user)
-  });
-});
+  return sessions.issue(req,res,user);
+}));
 
-// Login
-app.post('/api/auth/login', rateLimit('auth', 20, 15 * 60 * 1000), (req, res) => {
-  const email = String((req.body && req.body.email) || '')
-    .trim()
-    .toLowerCase();
-  const password = String((req.body && req.body.password) || '');
-  if(isAdminEmail(email)) return res.status(403).json({code:'ADMIN_GOOGLE',error:'This admin account must sign in with Google.',error_ru:'Для админского аккаунта войдите через Google.'});
-  if (!email || !password) {
-    return res.status(400).json({
-      error: 'Email and password required',
-      error_ru: 'Введите email и пароль'
-    });
-  }
-  const users = readJson('users.json', []);
-  const user = users.find((u) => String(u.email || '').toLowerCase() === email);
-  if (!user) {
-    return res.status(401).json({
-      error: 'Wrong email or password',
-      error_ru: 'Неверный email или пароль (аккаунт не найден — зарегистрируйтесь)'
-    });
-  }
-  if (user.provider === 'google' && !user.hash) {
-    return res.status(401).json({
-      error: 'This account uses Google Sign-In',
-      error_ru: 'Этот аккаунт через Google — нажмите «Войти через Google»'
-    });
-  }
-  if (!user.salt || !user.hash || !verifyPassword(password, user.salt, user.hash)) {
-    return res.status(401).json({
-      error: 'Wrong email or password',
-      error_ru: 'Неверный email или пароль'
-    });
-  }
-  updateUser(user.email, (u) => {
-    u.lastLoginAt = new Date().toISOString();
-  });
-  const fresh = readJson('users.json', []).find((u) => u.email === user.email) || user;
-  const token = signToken({ email: fresh.email, id: fresh.id });
-  res.json({
-    ok: true,
-    token,
-    user: publicUser(fresh)
-  });
-});
+app.post('/api/auth/login',rateLimit('login',20,15*60000),accountAttempts,passwordAction(async(req,res)=>{
+  const email=String(req.body?.email||'').trim().toLowerCase();
+  const password=req.body?.password;
+  if(!email||email.length>254||typeof password!=='string'||!password.length||password.length>256)
+    return res.status(400).json({error:'Check email and password',error_ru:'Проверьте email и пароль'});
+  if(isAdminEmail(email))return res.status(403).json({code:'ADMIN_GOOGLE',error:'Google sign-in required',error_ru:'Войдите через Google'});
+  const find=()=>readJson('users.json',[]).find(u=>u.email===email);
+  const user=find();
+  const ok=await accounts.verifyPassword(password,user);
+  const fresh=find();
+  if(!ok||!fresh||fresh.id!==user.id||fresh.hash!==user.hash||fresh.provider!=='password')
+    return res.status(401).json({error:'Wrong email or password',error_ru:'Неверный email или пароль'});
+  return sessions.issue(req,res,fresh);
+}));
 
 // Google Sign-In (ID token from GIS)
 app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, res) => {
   try {
     const credential = String((req.body && req.body.credential) || '').trim();
-    if (!credential) {
+    if (!credential || credential.length>8192) {
       return res.status(400).json({ error: 'credential required', error_ru: 'Нет Google credential' });
     }
     const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim().replace(/^['"]|['"]$/g,'').trim();
     const url = 'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential);
-    const gr = await fetch(url);
+    const gr = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000)});
     const info = await gr.json().catch(() => ({}));
     if (!gr.ok || !info.email) {
       return res.status(401).json({
@@ -724,11 +497,12 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
     }
     const email = String(info.email).trim().toLowerCase();
     const reserved=isAdminEmail(email);
-    if(reserved&&!adminSigningReady())return res.status(503).json({code:'ADMIN_CONFIG',error:'Admin sign-in requires a secure TOKEN_SECRET on the server.',error_ru:'Для входа администратора нужен безопасный TOKEN_SECRET в Render.'});
+    if(typeof info.sub!=='string'||info.sub.length>255||email.length>254||!/^\S+@\S+\.\S+$/.test(email))return res.status(401).json({code:'GOOGLE_VERIFY'});
     const name = String(info.name || info.given_name || email.split('@')[0]).slice(0, 60);
     let users = readJson('users.json', []);
     let user = users.find((u) => String(u.email || '').toLowerCase() === email);
     if (!user) {
+      if(!reserved&&process.env.REGISTRATION_PAUSED==='1')return security.paused(res);
       user = {
         id: crypto.randomBytes(8).toString('hex'),
         email,
@@ -779,11 +553,10 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
       });
       user = readJson('users.json', []).find((u) => u.email === email) || user;
     }
-    const token = signToken({ email:user.email,id:user.id,auth:'google',googleSub:String(info.sub) });
-    res.json({ ok: true, token, user: publicUser(user) });
-  } catch (err) {
-    console.error('[auth/google]', err.message);
-    res.status(500).json({ error: err.message || 'Google auth failed' });
+    return sessions.issue(req,res,user);
+  }catch(err){
+    console.error('[auth/google] Sign-in unavailable');
+    res.status(503).json({code:'GOOGLE_UNAVAILABLE',error:'Google sign-in unavailable',error_ru:'Попробуйте войти через Google позже'});
   }
 });
 
@@ -799,36 +572,6 @@ app.get('/api/billing/catalog', (req,res)=>{
 });
 app.post('/api/billing/checkout',rateLimit('checkout',12,60000),paddle.checkout);
 app.post('/api/billing/portal',rateLimit('portal',12,60000),paddle.portal);
-// Admin: list pending manual payment orders
-app.get('/api/admin/payment-orders', (req, res) => {
-  if (!requireAdmin(req, res)) return;
-  const orders = readJson('payment_orders.json', []);
-  res.json({ ok: true, orders: orders.slice().reverse().slice(0, 100) });
-});
-
-app.post('/api/admin/payment-orders/complete', (req, res) => {
-  if (!requireAdmin(req, res)) return;
-  const orderId = String((req.body && req.body.orderId) || '');
-  const orders = readJson('payment_orders.json', []);
-  const i = orders.findIndex((o) => o.id === orderId);
-  if (i < 0) return res.status(404).json({ error: 'Order not found' });
-  const o = orders[i];
-  if (!Object.hasOwn(PRODUCTS,o.productId) || o.kind!=='sub') return res.status(400).json({error:'Only subscriptions are available'});
-  if (o.status === 'completed') return res.json({ ok: true, already: true });
-  updateUser(String(o.email).toLowerCase(), (u) => {
-    u.coins = (Number(u.coins) || 0) + (Number(o.coins) || 0);
-    if (o.kind === 'sub' && o.productId) {
-      u.plan = o.productId;
-      u.planExpires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    }
-  });
-  orders[i].status = 'completed';
-  orders[i].completedAt = new Date().toISOString();
-  writeJson('payment_orders.json', orders);
-  res.json({ ok: true, order: orders[i] });
-});
-
-
 // ----- Instagram / account audit (Studio premium) -----
 app.post('/api/account-audit', rateLimit('acct_audit', 10, 60 * 60 * 1000), lockedFeature(async (req, res) => {
   try {
@@ -1511,7 +1254,7 @@ app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res)
   if (!requireAdmin(req, res)) return;
   const email = String((req.body && req.body.email) || '').trim().toLowerCase();
   let coins = Number(req.body && req.body.coins);
-  if (!email || !Number.isFinite(coins)) {
+  if (!email || !Number.isSafeInteger(coins)||Math.abs(coins)>10000) {
     return res.status(400).json({ error: 'email and coins required' });
   }
   coins = Math.floor(coins);
@@ -1523,9 +1266,11 @@ app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res)
   if (!user) {
     return res.status(404).json({ error: 'User not found', error_ru: 'Пользователь не найден' });
   }
+  if(activeFeatureUsers.has(email))return res.status(409).json({error:'Account busy'});
   const updated = updateUser(email, (u) => {
     u.coins = Math.max(0, (Number(u.coins) || 0) + coins);
   });
+  console.info('[security] Admin balance adjustment', JSON.stringify({userId:updated.id,delta:coins}));
   res.json({
     ok: true,
     user: publicUser(updated),
@@ -1542,7 +1287,8 @@ app.get('/api/auth/config', (req, res) => {
 
 
 app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
+  if (/^\/api(?:\/|$)/i.test(req.path)) return next();
+  if(req.path.includes('.')||req.path.startsWith('/assets/'))return res.sendStatus(404);
   const index = path.join(publicDir, 'index.html');
   if (fs.existsSync(index)) res.sendFile(index);
   else res.status(404).send('Frontend not found');
@@ -1645,14 +1391,15 @@ app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(asyn
   }catch(err){studioError(res,err,'cover')}
 }));
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`ViralClip http://localhost:${PORT} (also LAN via your PC IP)`);
-  if (!process.env.TOKEN_SECRET || process.env.TOKEN_SECRET === 'viralclip-dev-secret') {
-    console.warn('SECURITY: set a strong TOKEN_SECRET in Environment (Render) — do not use default');
-  }
-  console.log('Admin emails:', adminEmails().join(', ') || '(none)');
-  console.log('[admin] '+(adminSigningReady()?'verified Google sign-in required':'set a strong TOKEN_SECRET (32+ characters) before administrator sign-in'));
-
+app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
+app.use(security.handleError);
+const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
+const server=app.listen(PORT, host, () => {
+  console.log('ViralClip 6.4.0 listening on port '+PORT);
+  if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
+  if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
+  if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');
+  console.log('[admin] Verified Google sign-in required');
   console.log('[paddle] '+paddle.mode+' — '+(paddle.configured?'credentials present; checkout still requires API validation':paddle.configurationIssues.join('; ')));
 
   console.log(
@@ -1664,3 +1411,12 @@ app.listen(PORT, '0.0.0.0', () => {
     `Limits: STT ${LIMIT_TRANSCRIBE_PER_HOUR}/h, AI ${LIMIT_ANALYZE_PER_HOUR}/h, ${LIMIT_ANALYZE_PER_DAY}/day`
   );
 });
+
+if(server){
+  server.requestTimeout=120000;
+  server.headersTimeout=15000;
+  server.keepAliveTimeout=5000;
+  server.maxRequestsPerSocket=200;
+  server.maxHeadersCount=80;
+  server.maxConnections=256;
+}

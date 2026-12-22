@@ -6,7 +6,7 @@ const {randomUUID}=require('node:crypto'),{PNG}=require('pngjs');
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'vc-poster-'));
 const userFile=path.join(work,'users.json'),appDir=path.resolve(__dirname,'..');
 const secret=randomUUID()+randomUUID();
-Object.assign(process.env,{DATA_DIR:work,TOKEN_SECRET:secret,ADMIN_EMAILS:'owner@example.test',
+Object.assign(process.env,{DATA_DIR:work,TOKEN_SECRET:secret,AI_PAUSED:'0',REGISTRATION_PAUSED:'0',ADMIN_EMAILS:'owner@example.test',
   OPENAI_API_KEY:'sk-local-offline-test-xxxxxxxxxx',OPENAI_VIDEO_MODEL:'mock-video',OPENAI_VISION_MODEL:'mock-alt',
   OPENAI_IMAGE_MODEL:'gpt-image-1',COVER_IMAGE_PROVIDER:'openai',PADDLE_ENABLED:'0',GOOGLE_CLIENT_ID:'local-only'});
 const users=[['owner','free',0],['paid','studio',100],['poor','studio',39],['basic','pro',100]].map(([id,plan,coins])=>({
@@ -71,15 +71,15 @@ async function test(){
  await new Promise(done=>listener.listening?done():listener.once('listening',done));
  const base='http://127.0.0.1:'+listener.address().port+'/api/';
  const post=async(route,data,token)=>{
-   const response=await http(base+route,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:JSON.stringify(data)});
-   return {status:response.status,data:await response.json()};
+   const response=await http(base+route,{method:'POST',headers:{'Content-Type':'application/json','X-ViralClip':'1',Cookie:token||''},body:JSON.stringify(data)});
+   return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]};
  };
  const current=(await (await http(base+'billing/catalog')).json()).studioCosts;
  assert.equal(current.cover,40);assert.equal(current.coverDesign,0);
  const tokens={};
  for(const u of users){
    const r=await post('auth/google',{credential:u.id});
-   assert.equal(r.status,200);tokens[u.name]=r.data.token;
+   assert.equal(r.status,200);tokens[u.name]=r.cookie;assert(r.cookie);assert(!r.data.token);
  }
  const charge=(id,data=input())=>post('smm-cover',data,tokens[id]);
  assert.equal((await charge('poor')).status,402);assert.equal((await charge('basic')).status,403);

@@ -2682,7 +2682,7 @@
     if(typeof syncLangButtons === 'function') syncLangButtons();
     document.documentElement.setAttribute('data-lang', lang);
     if(typeof updateAnalyzeBtn === 'function') updateAnalyzeBtn();
-    if(typeof syncLoginWarnings==='function' && typeof getUser==='function' && typeof AUTH_USER_KEY!=='undefined') syncLoginWarnings();
+    if(typeof syncLoginWarnings==='function' && typeof getUser==='function' && typeof sessionRevision!=='undefined') syncLoginWarnings();
     if(typeof appState !== 'undefined' && appState && !appState.currentFile){
       var fileMeta = document.getElementById('fileMeta');
       var analyzerFileLabel = document.getElementById('analyzerFileLabel');
@@ -2781,7 +2781,7 @@
         var base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
         var res = await fetch(base + '/api/waitlist', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({ email: email })
         });
         var js = await res.json().catch(function(){ return {}; });
@@ -2797,30 +2797,40 @@
   }
 
   /* ============ Auth (register / login) ============ */
-  var AUTH_TOKEN_KEY = 'viralclip_token';
-  var AUTH_USER_KEY = 'viralclip_user';
-  function storageGet(key){
-    try { var v = localStorage.getItem(key); if(v) return v; } catch(e){}
-    try { return sessionStorage.getItem(key) || ''; } catch(e2){ return ''; }
-  }
-  function storageSet(key, val){
-    try { if(val!=null) localStorage.setItem(key, val); else localStorage.removeItem(key); } catch(e){}
-    try { if(val!=null) sessionStorage.setItem(key, val); else sessionStorage.removeItem(key); } catch(e2){}
-  }
-  function getToken(){ return storageGet(AUTH_TOKEN_KEY) || ''; }
-  function getUser(){ try { return JSON.parse(storageGet(AUTH_USER_KEY) || 'null'); } catch(e){ return null; } }
-  function setAuth(token, user){
-    // Never wipe session on empty accidental calls unless explicit logout
-    if(token) storageSet(AUTH_TOKEN_KEY, token);
-    else if(token === '' || token === null){
-      storageSet(AUTH_TOKEN_KEY, null);
+  // Authentication travels only in the server's HttpOnly cookie. The bridge
+  // uses a non-secret UI revision to ignore work from an earlier session.
+  var accountView=null,sessionRevision=0,sessionKnown=false;
+  ['viralclip_token','viralclip_user'].forEach(function(key){
+    try{localStorage.removeItem(key);}catch(e){}
+    try{sessionStorage.removeItem(key);}catch(e){}
+  });
+  function getUser(){return accountView;}
+  function getToken(){return accountView ? String(sessionRevision) : '';}
+  function updateProfile(user){
+    if(user && accountView && user.email===accountView.email){
+      accountView=user;
+      refreshAuthUI();
     }
-    if(user) storageSet(AUTH_USER_KEY, JSON.stringify(user));
-    else if(user === null){
-      storageSet(AUTH_USER_KEY, null);
-    }
-    try { refreshAuthUI(); } catch(e){}
   }
+  function setAuth(user,notify){
+    if(accountView&&accountView.email!==user?.email)try{sessionStorage.removeItem(analysisKey());}catch(e){}
+    sessionKnown=true;sessionRevision++;
+    accountView=user||null;
+    try { refreshAuthUI();syncLoginWarnings(); } catch(e){}
+    if(!accountView){
+      ['adminUsersBody','adminMeta','adminEmail'].forEach(function(key){
+        var el=document.getElementById(key);if(el){el.textContent='';if('value' in el)el.value='';}
+      });
+    }
+    if(notify)try{localStorage.setItem('vc_auth_change',String(Date.now()));}catch(e){}
+  }
+  window.addEventListener('storage',function(event){
+    if(event.key==='vc_auth_change')location.reload();
+  });
+  window.addEventListener('pageshow',function(e){if(e.persisted)refreshAccount();});
+  document.addEventListener('error',function(e){
+    if(e.target?.matches?.('.acc-shot img'))e.target.parentNode.style.display='none';
+  },true);
   // One-time: payment return toast (not inside setAuth)
   try {
     var qPaid = new URLSearchParams(location.search);
@@ -2832,8 +2842,7 @@
   } catch(e){}
   function refreshAuthUI(){
     var btn = document.getElementById('authBtn');
-    var u = null;
-    try { u = JSON.parse(storageGet(AUTH_USER_KEY) || 'null'); } catch(e){ u = null; }
+    var u = getUser();
     if(btn){
       if(u && u.email){
         btn.setAttribute('data-logged', '1');
@@ -2864,7 +2873,7 @@
       var adminRoute = /^#admin(?:-panel)?(?:$|\?)/.test(location.hash || '');
       adm.style.display = isAdm && adminRoute ? 'block' : 'none';
       if(isAdm && adminRoute && typeof loadAdminUsers === 'function') loadAdminUsers();
-      if(!isAdm && adminRoute) location.hash = 'home';
+      if(sessionKnown && !isAdm && adminRoute) location.hash = 'home';
     }
     if(admNav){
       admNav.style.display = isAdm ? 'inline-flex' : 'none';
@@ -2878,10 +2887,17 @@
   var authBtn = document.getElementById('authBtn');
   function getAuthModal(){ return document.getElementById('authModal'); }
   if(authBtn){
-    authBtn.addEventListener('click', function(){
+    authBtn.addEventListener('click', async function(){
       if(authBtn.getAttribute('data-logged') === '1'){
-        setAuth('', null);
-        showToast(t3('Logged out','Вы вышли','Chiqdingiz'));
+        authBtn.disabled=true;
+        try{
+          var r=await fetch('/api/auth/logout',{method:'POST',headers:authHeaders(),body:'{}'});
+          if(!r.ok)throw Error();
+          setAuth(null,true);
+          try{window.google?.accounts?.id?.disableAutoSelect();}catch(e){}
+          location.reload();
+        }catch(e){showToast(t3('Could not log out. Retry.','Выход не подтверждён. Повторите попытку.',"Chiqish amalga oshmadi. Qayta urining."));}
+        finally{authBtn.disabled=false;}
         return;
       }
       var m = getAuthModal();
@@ -2933,7 +2949,7 @@
       try {
         var res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({
             email: document.getElementById('loginEmail').value,
             password: document.getElementById('loginPass').value
@@ -2941,7 +2957,7 @@
         });
         var js = await res.json().catch(function(){ return {}; });
         if(!res.ok) throw new Error(localizedError(js) || 'Login failed');
-        setAuth(js.token, js.user);
+        setAuth(js.user,true);
         closeModal(getAuthModal());
         showToast(t3('Logged in','Вход выполнен','Kirish bajarildi'));
       } catch(err){
@@ -2956,7 +2972,7 @@
       try {
         var res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/auth/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({
             name: document.getElementById('regName').value,
             email: document.getElementById('regEmail').value,
@@ -2965,7 +2981,7 @@
         });
         var js = await res.json().catch(function(){ return {}; });
         if(!res.ok) throw new Error(localizedError(js) || 'Register failed');
-        setAuth(js.token, js.user);
+        setAuth(js.user,true);
         closeModal(getAuthModal());
         showToast(t3('Account created','Аккаунт создан','Akkount yaratildi'));
       } catch(err){
@@ -3047,12 +3063,12 @@
     try {
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/auth/google', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ credential: resp.credential })
       });
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(localizedError(js) || 'Google login failed');
-      setAuth(js.token, js.user);
+      setAuth(js.user,true);
       closeModal(getAuthModal());
       showToast(t3('Signed in','Вход выполнен','Kirish OK'));
         try{ var ab=document.getElementById('analyzeBtn'); if(ab){ ab.textContent=(I18N[LANG]&&I18N[LANG].analyze_btn)||'Analyze video'; } }catch(e){}
@@ -3068,15 +3084,16 @@
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/admin/users', { headers: authHeaders() });
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(localizedError(js) || 'Admin load failed');
+      if(!getUser()?.isAdmin)return;
       var rows = (js.users || []).map(function(u){
         return '<tr style="border-bottom:1px solid var(--line);">'
           + '<td style="padding:10px 12px;">'+String(u.email).replace(/</g,'&lt;')+(u.isAdmin?' <b>· admin</b>':'')+'</td>'
           + '<td style="padding:10px 12px;">'+String(u.name||'—').replace(/</g,'&lt;')+'</td>'
           + '<td style="padding:10px 12px;">'+u.coins+'</td>'
-          + '<td style="padding:10px 12px;">'+String(u.plan||'free')+'</td>'
-          + '<td style="padding:10px 12px;">'+String(u.provider||'password')+'</td>'
+          + '<td style="padding:10px 12px;">'+escapeHtmlAi(u.plan||'free')+'</td>'
+          + '<td style="padding:10px 12px;">'+escapeHtmlAi(u.provider||'password')+'</td>'
           + '<td style="padding:10px 12px;font-size:11px;color:var(--muted);">'+String(u.lastLoginAt||u.createdAt||'—').replace('T',' ').slice(0,19)+'</td>'
-          + '<td style="padding:10px 12px;"><button type="button" class="btn-ghost admin-quick" data-email="'+String(u.email).replace(/"/g,'')+'" style="padding:4px 10px;font-size:12px;border:1px solid var(--line);border-radius:999px;">+100</button></td>'
+          + '<td style="padding:10px 12px;"><button type="button" class="btn-ghost admin-quick" data-email="'+escapeHtmlAi(u.email)+'" style="padding:4px 10px;font-size:12px;border:1px solid var(--line);border-radius:999px;">+100</button></td>'
           + '</tr>';
       }).join('');
       body.innerHTML = rows || '<tr><td colspan="7" style="padding:16px;color:var(--muted);">Пока нет пользователей</td></tr>';
@@ -3484,8 +3501,8 @@
     return out;
   }
 
-  // API base: same origin when served by Node; override with window.VIRALCLIP_API
-  var API_BASE = (typeof window !== 'undefined' && window.VIRALCLIP_API) ? window.VIRALCLIP_API : '';
+  // Session cookies and API calls stay on the site origin.
+  var API_BASE = '';
 
   async function serverHealth(){
     try {
@@ -3740,7 +3757,7 @@
       throw new Error(localizedError(js) || ('Advice API ' + res.status));
     }
     if(typeof js.coinsLeft === 'number') setCoinBadge(js.coinsLeft);
-    if(js.user){ try { storageSet(AUTH_USER_KEY, JSON.stringify(js.user)); refreshAuthUI(); } catch(e){} }
+    if(js.user){ try { updateProfile(js.user); } catch(e){} }
     else { try { refreshAuthUI(); } catch(e){} }
 
     var cards = Array.isArray(js.cards) ? js.cards : [];
@@ -3814,7 +3831,7 @@
     if(!appState.currentFile) return;
     if(!appState.durationOk){ showToast(I18N[LANG].toast_too_long); return; }
     try {
-      var u = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
+      var u = getUser();
       if(!(u && u.email)){
         showToast(t3('Log in first — otherwise tips are templates only','Сначала войдите в аккаунт — иначе будут шаблонные советы',"To‘liq tavsiyalar uchun avval tizimga kiring"));
         var w = document.getElementById('loginWarnAnalyze');
@@ -4211,7 +4228,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         fileName: (appState.currentFile && appState.currentFile.name) || 'clip'
       };
       var prevSnap = null;
-      try { prevSnap = JSON.parse(localStorage.getItem(LAST_ANALYSIS_KEY) || 'null'); } catch(e){}
+      try { prevSnap = JSON.parse(sessionStorage.getItem(analysisKey()) || 'null'); } catch(e){}
       var compare=document.getElementById('versionCompare');if(compare)compare.style.display='none';
       // If previous exists and comparable, show compare
       if(prevSnap && prevSnap.rubric===snap.rubric && prevSnap.fileName===snap.fileName && prevSnap.overall != null && prevSnap.savedAt !== snap.savedAt){
@@ -4233,7 +4250,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   }
 
   function escapeHtmlAi(s){
-    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
   function formatViews(n){
@@ -4251,7 +4268,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   /* ============ Three.js hero — geometric wireframe (NOT a circle) ============ */
   
   /* ========== Export markers / PDF / v1-v2 / Fix ========== */
-  var LAST_ANALYSIS_KEY = 'viralclip_last_analysis';
+  function analysisKey(){return 'vc_compare:'+(getUser()?.email||'guest');}
   var CURRENT_ANALYSIS = null;
 
   function fmtMarkerTime(t){
@@ -4365,8 +4382,8 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   function saveAnalysisSnapshot(payload){
     try {
       var prev = null;
-      try { prev = JSON.parse(localStorage.getItem(LAST_ANALYSIS_KEY) || 'null'); } catch(e){}
-      localStorage.setItem(LAST_ANALYSIS_KEY, JSON.stringify(payload));
+      try { prev = JSON.parse(sessionStorage.getItem(analysisKey()) || 'null'); } catch(e){}
+      sessionStorage.setItem(analysisKey(), JSON.stringify(payload));
       CURRENT_ANALYSIS = payload;
       return prev;
     } catch(e){ CURRENT_ANALYSIS = payload; return null; }
@@ -4375,7 +4392,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
   function showVersionCompare(prev, cur){
     var el = document.getElementById('versionCompare');
     if(!el) return;
-    if(!prev || !cur || prev.overall == null){ el.style.display='none'; return; }
+    if(!prev || !cur || !Number.isFinite(prev.overall)||!Number.isFinite(cur.overall)){ el.style.display='none'; return; }
     var d = (cur.overall||0) - (prev.overall||0);
     var sign = d > 0 ? ('+'+d) : String(d);
     var msg = (LANG==='ru')
@@ -4452,7 +4469,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     if(b) b.addEventListener('click', exportPdfReport);
     if(c) c.addEventListener('click', function(){
       var prev = null;
-      try { prev = JSON.parse(localStorage.getItem(LAST_ANALYSIS_KEY)||'null'); } catch(e){}
+      try { prev = JSON.parse(sessionStorage.getItem(analysisKey())||'null'); } catch(e){}
       if(CURRENT_ANALYSIS && prev && prev.savedAt !== CURRENT_ANALYSIS.savedAt){
         showVersionCompare(prev, CURRENT_ANALYSIS);
       } else if(CURRENT_ANALYSIS){
@@ -4465,15 +4482,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
 
   /* ===== Billing / coins ===== */
   function authHeaders(){
-    var h = { 'Content-Type': 'application/json' };
-    try {
-      var t = (typeof getToken === 'function' ? getToken() : '') || storageGet(AUTH_TOKEN_KEY) || localStorage.getItem('viralclip_token');
-      if(t){
-        h['Authorization'] = 'Bearer ' + t;
-        h['X-Auth-Token'] = t;
-      }
-    } catch(e){}
-    return h;
+    return {'Content-Type':'application/json','X-ViralClip':'1'};
   }
   function setCoinBadge(n){
     // Free mode: never show coins
@@ -4481,39 +4490,27 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     if(el) el.style.display = 'none';
   }
   async function refreshAccount(){
+    var rev=sessionRevision;
     try {
-      var t = (typeof getToken === 'function' ? getToken() : '') || storageGet(AUTH_TOKEN_KEY);
-      if(!t){ setCoinBadge(null); return null; }
-      var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/auth/me', { headers: authHeaders() });
-      var js = await res.json().catch(function(){return {};});
-      if(t!==getToken())return getUser();
-      // Only hard-logout on explicit invalid token (401). Network/5xx keep local session.
-      if(res.status === 401){
-        // Token rejected — clear once
-        setAuth('', null);
+      var res=await fetch('/api/auth/me',{headers:authHeaders(),cache:'no-store'});
+      var js=await res.json().catch(function(){return {};});
+      if(rev!==sessionRevision)return getUser();
+      if(res.status===401){
+        if(accountView){setAuth(null,false);location.reload();}
+        else if(!sessionKnown){sessionKnown=true;refreshAuthUI();}
         setCoinBadge(null);
         return null;
       }
-      if(!res.ok){
-        // Keep existing local session on server blips
-        try { refreshAuthUI(); } catch(e){}
-        return getUser();
+      if(res.ok&&js.user){
+        if(!accountView){setAuth(js.user,false);if(currentPageFromHash()==='admin'&&js.user.isAdmin)showAppPage('admin');}
+        else if(js.user.email!==accountView.email){location.reload();return null;}
+        else updateProfile(js.user);
       }
-      if(js.user){
-        // Keep same token; refresh user profile only
-        storageSet(AUTH_USER_KEY, JSON.stringify(js.user));
-        setCoinBadge(js.user.coins);
-        try { refreshAuthUI(); } catch(e){}
-      }
-      return js.user || getUser();
-    } catch(e){
-      try { refreshAuthUI(); } catch(e2){}
-      return getUser();
-    }
+    }catch(e){}
+    return getUser();
   }
-  setTimeout(function(){ refreshAccount(); }, 400);
+  refreshAccount();
 
-  
   /* ===== Instagram account audit ===== */
   (function(){
     var btn = document.getElementById('accAnalyzeBtn');
@@ -4566,7 +4563,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(!res.ok){
           throw new Error(localizedError(js) || t('acc_err','Failed'));
         }
-        if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
+        if(js.user){updateProfile(js.user);}
         var box = document.getElementById('accResults');
         if(box) box.style.display = 'block';
         var sn = document.getElementById('accScoreNum');
@@ -4657,9 +4654,9 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
               }
             }
             var imgHtml = img
-              ? '<div class="acc-shot"><img src="'+String(img).replace(/"/g,'')+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"/></div>'
+              ? '<div class="acc-shot"><img src="'+escapeHtmlAi(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer"/></div>'
               : '';
-            var pr = String(a.priority||'mid');
+            var pr = ['low','mid','high'].includes(a.priority)?a.priority:'mid';
             var capHtml = cap ? '<div class="acc-cap">«'+String(cap).replace(/</g,'&lt;').slice(0,90)+(cap.length>90?'…':'')+'»</div>' : '';
             return '<div class="acc-action acc-action--'+pr+'">'+imgHtml+
               '<div class="acc-action-body"><h4><span class="acc-pr">'+pr+'</span> '+String(a.title||'').replace(/</g,'&lt;')+'</h4>'+
@@ -4672,10 +4669,10 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         if(gallery){
           var ghtml = '';
           if(js.live && js.live.profilePic){
-            ghtml += '<div class="acc-gal-item"><img src="'+String(js.live.profilePic).replace(/"/g,'')+'" alt="profile" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('profile','профиль','profil')+'</span></div>';
+            ghtml += '<div class="acc-gal-item"><img src="'+escapeHtmlAi(js.live.profilePic)+'" alt="profile" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('profile','профиль','profil')+'</span></div>';
           }
           (shots||[]).forEach(function(p){
-            if(p.imageUrl) ghtml += '<div class="acc-gal-item"><img src="'+String(p.imageUrl).replace(/"/g,'')+'" alt="" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('post','пост','post')+' '+p.index+'</span></div>';
+            if(p.imageUrl) ghtml += '<div class="acc-gal-item"><img src="'+escapeHtmlAi(p.imageUrl)+'" alt="" loading="lazy" referrerpolicy="no-referrer"/><span>'+t3('post','пост','post')+' '+p.index+'</span></div>';
           });
           gallery.innerHTML = ghtml;
           gallery.style.display = ghtml ? 'flex' : 'none';
@@ -4977,7 +4974,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       });
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(localizedError(js) || ('HTTP '+res.status));
-      if(js.user){storageSet(AUTH_USER_KEY,JSON.stringify(js.user));refreshAuthUI();}
+      if(js.user){updateProfile(js.user);}
       var r = js.result || {};
       if(!out) return;
       window.__lastIdeas = Array.isArray(r.ideas) ? r.ideas : [];
@@ -5102,7 +5099,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     user:getUser, token:getToken, headers:authHeaders,
     refresh:refreshAccount,
     login:function(){var b=document.getElementById('authBtn');if(b)b.click();},
-    update:function(user){if(user){storageSet(AUTH_USER_KEY,JSON.stringify(user));refreshAuthUI();}},
+    update:updateProfile,
     api:function(){return typeof API_BASE!=='undefined'?API_BASE:'';}
   };
   var _vcsAuthRefresh = refreshAuthUI;
