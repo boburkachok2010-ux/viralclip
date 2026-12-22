@@ -139,7 +139,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '6.5.0'
+    version: '6.7.0'
   });
 });
 
@@ -568,7 +568,7 @@ app.get('/api/auth/me', (req, res) => {
 // ----- Paddle-only billing (old manual ordering disabled) -----
 app.get('/api/billing/catalog', (req,res)=>{
   const u=authUser(req);
-  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST,coverDesign:0},paddle:paddle.config(u)});
+  res.json({coinsPerAnalysis:COINS_PER_ANALYSIS,signupBonus:SIGNUP_BONUS_COINS,freeLimits:{video:FREE_VIDEO_LIMIT,account:FREE_ACCOUNT_LIMIT,script:FREE_SCRIPT_LIMIT},products:PRODUCTS,paymentProvider:'paddle',studioCosts:{strategy:studioService.PLAN_COSTS,cover:studioService.COVER_COST,coverDesign:0,advancedCover:studioService.ADVANCED_COST},paddle:paddle.config(u)});
 });
 app.post('/api/billing/checkout',rateLimit('checkout',12,60000),paddle.checkout);
 app.post('/api/billing/portal',rateLimit('portal',12,60000),paddle.portal);
@@ -1375,10 +1375,11 @@ app.post('/api/studio/frame-cover',rateLimit('studio_frames',12,60*60*1000),lock
 app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
   try {
     // Reject stale clients explicitly before any model or balance operation.
-    if(req.body?.artVersion!==2||req.body?.quotedCost!==studioService.COVER_COST||req.body?.mode!=='image'){
+    const price=coverDirector.price(req.body);
+    if(!price){
       return res.status(400).json({code:'COVER_REFRESH',error:'Reload Studio to see current cover options. No coins charged.',error_ru:'Обнови страницу, чтобы увидеть новые режимы обложек. Монеты не списаны.',error_uz:'Yangi muqova rejimlari uchun sahifani yangilang. Tanga yechilmadi.'});
     }
-    const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
+    const user=studioAccount(req,res,price);if(!user)return;
     const request=coverDirector.parse(req.body);
     if(user.recentCoverJobs?.includes(request.requestId))return res.status(409).json({code:'COVER_DUPLICATE',error:'This cover has already been processed.',error_ru:'Эта обложка уже создана. Повторного списания нет.',error_uz:'Muqova tayyor. Qayta tanga yechilmadi.'});
     if(!hasKey())return studioError(res,{code:'AI_KEY'},'cover');
@@ -1386,7 +1387,7 @@ app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(asyn
     const output=await coverDirector.create(client(),request,process.env,fetch,OPENAI_API_KEY,closed);
     if(closed())return;
     res.set?.('Cache-Control','no-store');
-    const billing=output.preview?{user:publicUser(user),charged:0}:finishStudio(user,studioService.COVER_COST,'coversUsed',request.requestId);
+    const billing=output.preview?{user:publicUser(user),charged:0}:finishStudio(user,price,'coversUsed',request.requestId);
     return res.json({ok:true,...output,...billing});
   }catch(err){studioError(res,err,'cover')}
 }));
@@ -1395,7 +1396,7 @@ app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use(security.handleError);
 const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
 const server=app.listen(PORT, host, () => {
-  console.log('ViralClip 6.5.0 listening on port '+PORT);
+  console.log('ViralClip 6.7.0 listening on port '+PORT);
   if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
   if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
   if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');

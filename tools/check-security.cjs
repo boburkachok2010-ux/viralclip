@@ -48,7 +48,7 @@ async function run(){
     await response.arrayBuffer();
   }
   const health=await get('/api/health');
-  assert.equal((await health.json()).version,'6.5.0');
+  assert.equal((await health.json()).version,'6.7.0');
   assert(health.headers.get('cache-control').includes('no-store'));
   assert(health.headers.get('strict-transport-security'));
   assert.equal(health.headers.get('x-powered-by'),null);
@@ -114,7 +114,7 @@ async function run(){
   const res={set(){return this},status(n){this.n=n;return this},json(){return this.n}};
   const consume=id=>take({id},res,()=>200);
   assert.equal(consume('A'),200);assert.equal(consume('A'),429);assert.equal(consume('B'),200);assert.equal(consume('C'),429);
-  console.log('PASS: 6.5 security, sessions, admin, request limits, media, permissions and Paddle');
+  console.log('PASS: 6.7 security, sessions, admin, request limits, media, permissions and Paddle');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>{
   global.fetch=localFetch;express.application.listen=listen;

@@ -67,7 +67,7 @@ async function audit(client,body,env=process.env,cover=null){
  const p=prepare(body),target=p.duration>=8&&p.frames.length>=5?4:3;let model=ai.modelName(env.OPENAI_VIDEO_MODEL,'gpt-4o');
  const metadata={targetRecommendations:target,preferredRecommendations:p.duration>=8?6:4,duration:p.duration,reportLanguage:{ru:'Russian',en:'English',uz:'Uzbek Latin'}[p.language],goal:p.goal,niche:p.niche,platform:p.platform,speechLanguage:p.speechLanguage,transcript:p.transcript,evidence:p.evidence};
  const imageParts=frames=>frames.flatMap(f=>[{type:'text',text:f.id+' observed still at '+f.t+' seconds'},{type:'image_url',image_url:{url:f.url,detail:'high'}}]);
- const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:.2,response_format:{type:'json_object'},max_tokens:cover?1400:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
+ const invoke=async(system,content,timeout=90000)=>{const r=await client.chat.completions.create(ai.optionsFor(model,{temperature:cover?.original ? 0.86 : 0.2,response_format:{type:'json_object'},max_tokens:cover?.original?3200:cover?1400:6500,messages:[{role:'system',content:system},{role:'user',content}]}),{timeout,maxRetries:0});console.log('[video-audit]',model,'tokens',r.usage?.total_tokens||'unknown');return ai.decode(r);};
  // The cover job shares the video analyst's frame, transcript, motion evidence and model.
  // No HTTP loopback or second billable audit. Only the requested output contract changes.
  if(cover){
@@ -81,7 +81,7 @@ async function audit(client,body,env=process.env,cover=null){
  for(;;){
    try{
      if(cover){
-       const system=cover.system+(repaired?'\nCorrect the JSON. Use three actual, different F ids in ascending time order, supply all fields, choose one listed look.':'');
+       const system=cover.system+(repaired?'\nCorrect the JSON. Use three actual, different F ids in ascending time order, supply all fields and exact required array lengths.':'');
        const answer=await invoke(system,initial,repaired?35000:55000);
        return {...cover.normalize(answer,p,cover.brief),visionModel:model};
      }

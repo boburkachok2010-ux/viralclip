@@ -56,6 +56,10 @@ briefBased:['Рекомендации строятся на твоём бриф�
 coverTitle:['Создай обложку Reels','Create a Reels cover','Reels muqovasini yarating'],
 freeDesign:['Бесплатно','Free','Bepul'],
 coverMode:['Режим создания','Creation mode','Yaratish rejimi'],
+advancedMode:['Продвинутые обложки · 40 монет','Advanced covers · 40 coins','Kengaytirilgan muqovalar · 40 tanga'],
+advancedDesc:['ИИ создаст три стиля по кадрам и речи ролика. Под каждым вариантом можно узнать, что вдохновило дизайн. Правки бесплатны, новая генерация оплачивается отдельно.','Get three original directions based on scenes and speech. Each explains its inspiration. Edits are free, new generations are billed separately.','AI kadrlar va nutq asosida uchta uslub yaratadi. Har bir dizaynning sababi ko‘rsatiladi. Tahrir bepul, yangi yaratish alohida to‘lanadi.'],
+storyWorking:['Изучаем сюжет и создаём три авторские композиции…','Developing three compositions from the story…','Syujet asosida uchta kompozitsiya yaratilyapti…'],
+storySample:['Показаны эскизы на кадрах ролика. Рисование или проверка не завершились. Списано 0 монет.','Showing drafts on video stills. Artwork or review was incomplete. 0 coins charged.','Video kadrlari asosidagi eskizlar. Rasm yoki tekshiruv tugamadi. 0 tanga yechildi.'],
 coverImageMode:["AI-постеры · 20 монет", "AI posters · 20 coins", "AI posterlar · 20 tanga"],
 coverTopic:['Тема видео *','Video topic *','Video mavzusi *'],
 coverTopicPh:['Что зритель должен понять или почувствовать?','What should your viewer understand or feel?','Tomoshabin nimani tushunishi yoki his qilishi kerak?'],
@@ -231,13 +235,13 @@ Object.assign(D,{
 const $=id=>document.getElementById(id);
 const t=key=>{const a=D[key]||[key,key,key];return a[B.lang()==='ru'?0:B.lang()==='uz'?2:1]};
 const val=id=>($(id)?.value||'').trim();
-const costs={7:20,14:35,30:50},ART_PRICE=20;
+const costs={7:20,14:35,30:50},ART_PRICE=20,coverPrice=m=>m==='advanced'?40:m==='image'?ART_PRICE:0;
 Object.assign(D,{
 draftLabel:['Бесплатный черновик','Free draft','Bepul qoralama'],
 targetPeople:['Кому адресован контент','Target audience','Maqsadli auditoriya'],
 out3d:['Тексты, съёмки и задачи с датами и затратами времени. Экспорт в CSV и календарь.','Captions, shots and tasks with dates and time estimates. CSV and calendar export.','Matnlar, suratga olish rejasi va sanali vazifalar. CSV va taqvimga eksport.'],
 out4d:['Проверка гипотез, диалоги с покупателями и расчёт конверсии по неделям.','Experiment criteria, customer replies and weekly conversions.','Gipotezalar sinovi, mijoz bilan suhbat va haftalik konversiya.'],
-studio4:["Дизайн бесплатно · 3 AI-постера за 20 монет", "Free design · 3 AI posters for 20 coins", "Bepul dizayn · 3 ta AI poster 20 tangaga"],
+studio4:["Дизайн бесплатно · AI-постеры за 20 или 40 монет", "Free design · AI posters for 20 or 40 coins", "Bepul dizayn · AI posterlar 20 yoki 40 tangaga"],
 artStyle:['Стиль обложки','Poster style','Muqova uslubi'],
 artDesc:["Три постера за одну генерацию. ИИ рисует новый фон и героя по видео, а в коллажи добавляются другие сцены ролика. Меняй постер, цвет и текст без доплаты.", "One generation, three posters. AI reimagines the scene and subject. Real cutaways from your clip complete the designs. Switch posters, colour and type at no extra cost.", "Bir urinishda uchta poster. AI yangi fon va qahramonni chizadi. Boshqa sahnalar videongizdan olinadi. Poster, rang va matnni bepul almashtiring."],
 artFile:['Видео *','Video *','Video *'],
@@ -309,10 +313,11 @@ function updateButtons(){
   const cost=costs[Number(val('smmDays'))]||35;
   const admin=B.user()?.isAdmin===true;
   $('smmRunBtn').textContent=state.busy==='strategy'?'…':t('createStrategy')+' · '+(admin?t('adminFree'):cost+' '+t('coins'));
-  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')!=='image'?t('freeDesign'):ART_PRICE+' '+t('coins')));
+  $('vcsCoverGenerate').textContent=state.busy==='cover'?'…':t('adminGenerateCover')+' · '+(admin?t('adminFree'):(val('vcsCoverMode')==='frames'?t('freeDesign'):coverPrice(val('vcsCoverMode'))+' '+t('coins')));
   const overrides={coverTabDesc:'adminCoverTabDesc',chargeNote:'adminChargeNote',days7:'adminDay7',days14:'adminDay14',days30:'adminDay30'};
   document.querySelectorAll('[data-vcs]').forEach(n=>{if(overrides[n.dataset.vcs])n.textContent=t(admin?overrides[n.dataset.vcs]:n.dataset.vcs);});
   for(const field of $('vcsCoverForm').querySelectorAll('input,textarea,select'))field.disabled=!!state.busy;
+  $('vcsCoverMode').querySelector('[value="advanced"]').textContent=admin?t('advancedMode').split(' · ')[0]+' · '+t('adminFree'):t('advancedMode');
   $('vcsCoverMode').querySelector('[value="image"]').textContent=admin?t('coverImageMode').split(' · ')[0]+' · '+t('adminFree'):t('coverImageMode');
   $('vcProjectOpen').disabled=!!state.busy;
   $('vcsCoverGenerate').disabled=!!state.busy;$('smmRunBtn').disabled=!!state.busy;
@@ -455,10 +460,10 @@ $('vcsCoverForm').addEventListener('submit',async e=>{
   e.preventDefault();let owner;
   try{
     const mode=val('vcsCoverMode');
-    if(!await preflight(mode==='image'?ART_PRICE:0)||val('vcsCoverMode')!==mode)return;
+    if(!await preflight(coverPrice(mode))||val('vcsCoverMode')!==mode)return;
     owner=B.user().email;state.busy='cover';updateButtons();window.VCLiquid?.start('cover');
     if(mode==='frames')await kit.generate(owner);
-    else if(mode==='image')await art.generate(owner);
+    else if(coverPrice(mode))await art.generate(owner,mode,coverPrice(mode));
   }catch(err){if(!owner||B.user()?.email===owner)setStatus('vcsCoverStatus',err.message||t('network'),true)}finally{if(owner){window.VCLiquid?.finish('cover');state.busy='';updateButtons()}}
 });
 $('vcsCoverMode').addEventListener('change',updateButtons);

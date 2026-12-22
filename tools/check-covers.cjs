@@ -31,10 +31,15 @@ class AI{
  constructor(){this.chat={completions:{create:async req=>{
    analyses++;
    const [sys,msg]=req.messages;
+   if(sys.content.startsWith('Compare three poster'))return {choices:[{message:{content:JSON.stringify({distinct:mode!=='similar'})}}]};
    if(sys.content===director.reviewSystem){
      checks.push(req.model==='mock-video'&&msg.content.filter(c=>c.type==='image_url').length===2);
      if(mode==='review_timeout')throw Error('Test busy');
      return {choices:[{message:{content:JSON.stringify({redesigned:mode!=='plain',clean:true,relevant:true,usable:true})}}]};
+   }
+   if(sys.content.startsWith(director.storySystem)){
+     const designs=['Margin notes','Graphite horizon','Folded light'].map((name,i)=>({name,reference:'F'+(i+1),art:'Blue notebook '+name,reason:'Pencil gesture '+i,ink:'#FFFFFF',accent:'#FFCC00',titleY:.25+i*.24}));
+     return {choices:[{message:{content:JSON.stringify({...answer,designs})}}]};
    }
    if(sys.content===director.system||sys.content.startsWith(director.system)){
      const obj=JSON.parse(msg.content[0].text);
@@ -54,9 +59,10 @@ global.fetch=async(url,options)=>{
  }
  draws++;
  const form=options.body;
- checks.push(url==='https://api.openai.com/v1/images/edits'&&!!form.get('image')&&form.get('prompt').includes('Blue notebook')&&form.get('prompt').includes('amber tungsten'));
+ checks.push(url==='https://api.openai.com/v1/images/edits'&&!!form.get('image')&&form.get('prompt').includes('Blue notebook')&&(form.get('prompt').includes('amber tungsten')||form.get('prompt').includes('creativeDirection')));
  if(mode==='denied')return {ok:false,status:403,json:async()=>({error:{code:'model_not_found'}})};
- const b64=mode==='corrupt'?png.slice(0,130)+'AAAA'+png.slice(134):png;
+ if(['advanced','similar'].includes(mode))pic.data[0]=draws;
+ const b64=['advanced','similar'].includes(mode)?PNG.sync.write(pic).toString('base64'):mode==='corrupt'?png.slice(0,130)+'AAAA'+png.slice(134):png;
  return {ok:true,status:200,json:async()=>({data:[{b64_json:b64}]})};
 };
 const express=require('express'),listen=express.application.listen;
@@ -66,8 +72,8 @@ express.application.listen=function(){listener=listen.call(this,0,'127.0.0.1');r
 async function test(){
  const html=fs.readFileSync(path.join(appDir,'public/index.html'),'utf8');
  const modes=html.split('id="vcsCoverMode">')[1].split('</select>')[0];
- assert.deepEqual(Array.from(modes.matchAll(/value="([^"]+)"/g),m=>m[1]),['frames','image']);
- assert(modes.includes('20')&&!modes.includes('40'));
+ assert.deepEqual(Array.from(modes.matchAll(/value="([^"]+)"/g),m=>m[1]),['frames','image','advanced']);
+ assert(modes.includes('20')&&modes.includes('40'));
  for(const name of ['cover-art.js','cover-studio.js','studio-workspace.js'])new Function(fs.readFileSync(path.join(appDir,'public/assets',name),'utf8'));
  const bad=input();bad.video.frames.pop();assert.throws(()=>director.parse(bad));
  assert.throws(()=>director.parse({...input(),quotedCost:40}));
@@ -112,11 +118,27 @@ async function test(){
    mode=sample;const output=await director.create(new AI(),director.parse(input()),{OPENAI_VIDEO_MODEL:'mock-video'},global.fetch,'local');
    assert(output.preview&&!output.image);assert.equal(output.reason,sample==='plain'?'ART_REJECTED':'REVIEW_UNAVAILABLE');
  }
+ const adv=()=>({...input(),mode:'advanced',quotedCost:40,artVersion:4});
+ assert.equal(current.advancedCover,40);
+ assert.throws(()=>director.parse({...adv(),artVersion:3}));
+ assert(!director.storySystem.includes('amber tungsten'));
+ assert.throws(()=>director.storyPlan({...answer,designs:[]},{frames:[]},{}));
+ assert.throws(()=>director.parse({...adv(),quotedCost:20}));
+ mode='ok';let out=await director.create(new AI(),director.parse(adv()),process.env,global.fetch,'local');
+ assert(out.preview&&!out.images);
+ mode='similar';out=await director.create(new AI(),director.parse(adv()),process.env,global.fetch,'local');
+ assert(out.preview&&!out.images);
+ mode='advanced';r=await charge('paid',adv());
+ assert.equal(r.data.charged,40,JSON.stringify(r.data).slice(0,160));
+ assert.equal(wallet('paid').coins,40);
+ assert.deepEqual(r.data.recipe.designs.map(d=>d.ref.time),[.05,4.9,9.95]);
+ assert(!r.data.recipe.edition);
+ assert.equal(new Set(r.data.images).size,3);assert.equal(new Set(r.data.recipe.designs.map(d=>d.name)).size,3);
  mode='bad';const before=draws;
  await assert.rejects(director.create(new AI(),director.parse(input()),process.env,global.fetch,'local'),e=>e.code==='AI_OUTPUT');
  assert.equal(draws,before);
  assert(checks.length>=9&&checks.every(Boolean));
- console.log('PASS: two modes, video and speech, 3-layer poster recipe, 20 coins once, admin and free design, duplicate, access and corrupted PNG');
+ console.log('PASS: three modes, 40 coins, video and speech, 3-layer poster recipe, 20 coins once, admin and free design, duplicate, access and corrupted PNG');
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{
  if(release)release();if(listener){listener.close();listener.closeAllConnections?.()}
