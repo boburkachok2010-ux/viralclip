@@ -48,7 +48,7 @@ async function run(){
     await response.arrayBuffer();
   }
   const health=await get('/api/health');
-  assert.equal((await health.json()).version,'6.7.0');
+  assert.equal((await health.json()).version,'6.8.1');
   assert(health.headers.get('cache-control').includes('no-store'));
   assert(health.headers.get('strict-transport-security'));
   assert.equal(health.headers.get('x-powered-by'),null);

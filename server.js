@@ -139,7 +139,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '6.7.0'
+    version: '6.8.1'
   });
 });
 
@@ -1396,7 +1396,7 @@ app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use(security.handleError);
 const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
 const server=app.listen(PORT, host, () => {
-  console.log('ViralClip 6.7.0 listening on port '+PORT);
+  console.log('ViralClip 6.8.1 listening on port '+PORT);
   if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
   if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
   if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');
