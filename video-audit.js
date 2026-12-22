@@ -83,7 +83,7 @@ async function audit(client,body,env=process.env,cover=null){
      if(cover){
        const system=cover.system+(repaired?'\nCorrect the JSON. Use three actual, different F ids in ascending time order, supply all fields, choose one listed look.':'');
        const answer=await invoke(system,initial,repaired?35000:55000);
-       return cover.normalize(answer,p,cover.brief);
+       return {...cover.normalize(answer,p,cover.brief),visionModel:model};
      }
      raw=await invoke(SYSTEM+(repaired?'\nReturn complete compact JSON including summary, scores and evidence-based cards with valid IDs.':''),initial,repaired?45000:90000);
      result=normalize(raw,p);break;

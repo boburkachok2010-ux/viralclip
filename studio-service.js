@@ -2,7 +2,7 @@
 /* ViralClip Studio: server-owned prices, structured strategy, real AI artwork. */
 const campaignEngine=require('./campaign-engine');
 const PLAN_COSTS = Object.freeze({7:20,14:35,30:50});
-const COVER_COST = 40;
+const COVER_COST = 20;
 const LANGUAGES = {en:'English',ru:'Russian',uz:'Uzbek (Latin script)'};
 const text = (value,max=600)=>typeof value==='string'?value.trim().slice(0,max):'';
 const boundedList=(value,max=12,limit=700)=>Array.isArray(value)?value.map(x=>text(x,limit)).filter(Boolean).slice(0,max):[];

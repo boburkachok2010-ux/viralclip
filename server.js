@@ -139,7 +139,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '6.4.0'
+    version: '6.5.0'
   });
 });
 
@@ -1374,8 +1374,8 @@ app.post('/api/studio/frame-cover',rateLimit('studio_frames',12,60*60*1000),lock
 }));
 app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(async(req,res)=>{
   try {
-    // Reject stale 20-coin clients explicitly before any model or balance operation.
-    if(req.body?.artVersion!==1||req.body?.quotedCost!==studioService.COVER_COST||req.body?.mode!=='image'){
+    // Reject stale clients explicitly before any model or balance operation.
+    if(req.body?.artVersion!==2||req.body?.quotedCost!==studioService.COVER_COST||req.body?.mode!=='image'){
       return res.status(400).json({code:'COVER_REFRESH',error:'Reload Studio to see current cover options. No coins charged.',error_ru:'Обнови страницу, чтобы увидеть новые режимы обложек. Монеты не списаны.',error_uz:'Yangi muqova rejimlari uchun sahifani yangilang. Tanga yechilmadi.'});
     }
     const user=studioAccount(req,res,studioService.COVER_COST);if(!user)return;
@@ -1395,7 +1395,7 @@ app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use(security.handleError);
 const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
 const server=app.listen(PORT, host, () => {
-  console.log('ViralClip 6.4.0 listening on port '+PORT);
+  console.log('ViralClip 6.5.0 listening on port '+PORT);
   if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
   if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
   if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');

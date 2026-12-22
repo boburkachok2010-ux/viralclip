@@ -9,7 +9,7 @@ const secret=randomUUID()+randomUUID();
 Object.assign(process.env,{DATA_DIR:work,TOKEN_SECRET:secret,AI_PAUSED:'0',REGISTRATION_PAUSED:'0',ADMIN_EMAILS:'owner@example.test',
   OPENAI_API_KEY:'sk-local-offline-test-xxxxxxxxxx',OPENAI_VIDEO_MODEL:'mock-video',OPENAI_VISION_MODEL:'mock-alt',
   OPENAI_IMAGE_MODEL:'gpt-image-1',COVER_IMAGE_PROVIDER:'openai',PADDLE_ENABLED:'0',GOOGLE_CLIENT_ID:'local-only'});
-const users=[['owner','free',0],['paid','studio',100],['poor','studio',39],['basic','pro',100]].map(([id,plan,coins])=>({
+const users=[['owner','free',0],['paid','studio',100],['poor','studio',19],['basic','pro',100]].map(([id,plan,coins])=>({
   email:id+'@example.test',id,name:id,coins,plan,planExpires:new Date(Date.now()+86400000).toISOString()
 }));
 fs.writeFileSync(userFile,JSON.stringify(users));
@@ -18,11 +18,11 @@ const jpeg='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJT
 const pic=new PNG({width:512,height:896});
 for(let i=0;i<pic.data.length;i+=4){pic.data[i]=(i/4)%256;pic.data[i+3]=255}
 const png=PNG.sync.write(pic).toString('base64');
-const input=()=>({mode:'image',artVersion:1,quotedCost:40,requestId:randomUUID(),language:'uz',topic:'Study skills',headline:'Test headline',
+const input=()=>({mode:'image',artVersion:2,quotedCost:20,requestId:randomUUID(),language:'uz',topic:'Study skills',headline:'Test headline',
   look:'cinema',video:{duration:10,frames:[.05,4.9,9.95].map(t=>({t,dataUrl:jpeg})),
     motion:{diffs:[{start:.05,t:4.9,d:.3}]},transcript:{text:'Lesson excerpt',segments:[{start:1,end:2,text:'Lesson excerpt'}]}}});
 const answer={headline:'Model headline',story:'First a notebook, then a lesson.',frame:'F2',focusX:.42,focusY:.31,
-  reason:'Clear contrast',lighting:'Warm key',subject:'Blue notebook',set:'Oak desk',look:'press',align:'bottom',
+  motif:'study',floor:.48,cutaways:[{id:'F1',x:.45,y:.24,floor:.59},{id:'F3',x:.75,y:.25,floor:1}],reason:'Clear contrast',lighting:'Warm key',subject:'Blue notebook',set:'Oak desk',look:'press',align:'bottom',
   timeline:[{id:'F1',observation:'A desk'},{id:'F2',observation:'A notebook'},{id:'F3',observation:'The lesson'}]};
 let mode='ok',analyses=0,draws=0,listener,release,pending;
 const checks=[];
@@ -31,6 +31,11 @@ class AI{
  constructor(){this.chat={completions:{create:async req=>{
    analyses++;
    const [sys,msg]=req.messages;
+   if(sys.content===director.reviewSystem){
+     checks.push(req.model==='mock-video'&&msg.content.filter(c=>c.type==='image_url').length===2);
+     if(mode==='review_timeout')throw Error('Test busy');
+     return {choices:[{message:{content:JSON.stringify({redesigned:mode!=='plain',clean:true,relevant:true,usable:true})}}]};
+   }
    if(sys.content===director.system||sys.content.startsWith(director.system)){
      const obj=JSON.parse(msg.content[0].text);
      checks.push(req.model==='mock-video'&&obj.reportLanguage==='Uzbek Latin'&&obj.transcript==='Lesson excerpt'&&
@@ -62,10 +67,10 @@ async function test(){
  const html=fs.readFileSync(path.join(appDir,'public/index.html'),'utf8');
  const modes=html.split('id="vcsCoverMode">')[1].split('</select>')[0];
  assert.deepEqual(Array.from(modes.matchAll(/value="([^"]+)"/g),m=>m[1]),['frames','image']);
- assert(modes.includes('40')&&!modes.includes('20'));
+ assert(modes.includes('20')&&!modes.includes('40'));
  for(const name of ['cover-art.js','cover-studio.js','studio-workspace.js'])new Function(fs.readFileSync(path.join(appDir,'public/assets',name),'utf8'));
  const bad=input();bad.video.frames.pop();assert.throws(()=>director.parse(bad));
- assert.throws(()=>director.parse({...input(),quotedCost:20}));
+ assert.throws(()=>director.parse({...input(),quotedCost:40}));
  assert.throws(()=>director.verifyImage(jpeg));
  require('../server');
  await new Promise(done=>listener.listening?done():listener.once('listening',done));
@@ -75,7 +80,7 @@ async function test(){
    return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]};
  };
  const current=(await (await http(base+'billing/catalog')).json()).studioCosts;
- assert.equal(current.cover,40);assert.equal(current.coverDesign,0);
+ assert.equal(current.cover,20);assert.equal(current.coverDesign,0);
  const tokens={};
  for(const u of users){
    const r=await post('auth/google',{credential:u.id});
@@ -84,9 +89,9 @@ async function test(){
  const charge=(id,data=input())=>post('smm-cover',data,tokens[id]);
  assert.equal((await charge('poor')).status,402);assert.equal((await charge('basic')).status,403);
  assert.throws(()=>director.parse({mode:'image',topic:'old price'}));
- assert.equal(analyses,0);
+ assert.equal(analyses,0);assert.throws(()=>director.parse({...input(),artVersion:1}));assert.throws(()=>director.normalize({...answer,cutaways:[answer.cutaways[0],answer.cutaways[0]]},{frames:[{id:'F1',t:0},{id:'F2',t:1},{id:'F3',t:2}],segments:[]},{look:'auto'}));
  let r=await post('studio/frame-cover',{topic:'Study skills',frames:[{time:0,src:jpeg,score:.9}]},tokens.poor);
- assert.equal(r.status,200);assert.equal(r.data.options.length,3);assert.equal(r.data.charged,0);assert.equal(wallet('poor').coins,39);
+ assert.equal(r.status,200);assert.equal(r.data.options.length,3);assert.equal(r.data.charged,0);assert.equal(wallet('poor').coins,19);
  const original=input();
  mode='pause';
  const waiting=new Promise(done=>pending=done);
@@ -94,20 +99,24 @@ async function test(){
  await Promise.race([waiting,first.then(()=>{throw Error('Unexpected early completion')})]);
  try{assert.equal((await charge('paid',original)).status,409)}finally{release()}
  r=await first;
- assert.equal(r.status,200,JSON.stringify(r.data).slice(0,140));assert.equal(r.data.charged,40);
+ assert.equal(r.status,200,JSON.stringify(r.data).slice(0,140));assert.equal(r.data.charged,20);
  assert.equal(r.data.recipe.look,'cinema');assert.equal(r.data.recipe.headline,'Test headline');
  assert.equal(r.data.recipe.time,4.9);assert(r.data.recipe.speech);
- assert.equal(wallet('paid').coins,60);assert.equal(wallet('paid').coversUsed,1);
+ assert.equal(wallet('paid').coins,80);assert.equal(wallet('paid').coversUsed,1);
  assert.equal((await charge('paid',original)).status,409);assert.equal(draws,1);
- mode='denied';r=await charge('paid');assert.equal(r.status,200);assert.equal(r.data.charged,0);assert(r.data.preview);
+ mode='denied';r=await charge('paid');assert.equal(r.status,200);assert.equal(r.data.charged,0);assert(r.data.preview);assert(!r.data.image);assert.deepEqual(r.data.recipe.cutaways.map(s=>s.time),[.05,9.95]);assert.equal(r.data.recipe.floor,.48);
  mode='corrupt';r=await charge('paid');assert.equal(r.status,502);assert.equal(r.data.code,'AI_BAD_RESPONSE');
  mode='ok';r=await charge('owner');assert.equal(r.status,200);assert.equal(r.data.charged,0);
- assert.equal(wallet('paid').coins,60);assert.equal(wallet('paid').coversUsed,1);
+ assert.equal(wallet('paid').coins,80);assert.equal(wallet('paid').coversUsed,1);
+ for(const sample of ['plain','review_timeout']){
+   mode=sample;const output=await director.create(new AI(),director.parse(input()),{OPENAI_VIDEO_MODEL:'mock-video'},global.fetch,'local');
+   assert(output.preview&&!output.image);assert.equal(output.reason,sample==='plain'?'ART_REJECTED':'REVIEW_UNAVAILABLE');
+ }
  mode='bad';const before=draws;
  await assert.rejects(director.create(new AI(),director.parse(input()),process.env,global.fetch,'local'),e=>e.code==='AI_OUTPUT');
  assert.equal(draws,before);
  assert(checks.length>=9&&checks.every(Boolean));
- console.log('PASS: two modes, video and speech, 40 coins once, admin and free design, duplicate, access and corrupted PNG');
+ console.log('PASS: two modes, video and speech, 3-layer poster recipe, 20 coins once, admin and free design, duplicate, access and corrupted PNG');
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{
  if(release)release();if(listener){listener.close();listener.closeAllConnections?.()}
