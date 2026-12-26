@@ -1346,6 +1346,10 @@
 <link rel="stylesheet" href="/assets/orbit-68.css?v=681">
 <script defer src="/assets/orbit-68.js?v=681"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+#ownerGate[hidden],#ownerConsole[hidden],#authModal.owner-login .modal-card > :is(form,div:has(#tabLogin),#authErr+div,[data-i18n="auth_note"]){display:none!important}
+#authModal.owner-login .modal-card::before{content:'Google · Вход владельца';display:block;margin:10px 0 22px;text-align:center}
+</style>
 </head>
 <body>
 <div id="site-bg" aria-hidden="true"></div>
@@ -2113,6 +2117,14 @@
 #admin-panel .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:12px}
 @media(max-width:650px){#admin-panel .row{grid-template-columns:1fr 1fr}#admin-panel .row strong{grid-column:1/-1}}
 </style>
+<div id="ownerGate" style="margin:6vh auto;max-width:520px;border:1px solid #eecfff33;border-radius:24px;background:#130e21ed;padding:clamp(20px,5vw,40px)">
+<small>VIRALCLIP　 /　 OWNER　 ·　 7.1.1</small>
+<h1 style="font-size:clamp(27px,4vw,38px);margin:16px 0">Вход в админку</h1>
+<p id="ownerStatus" role="status">Проверяем сеанс…</p>
+<button type="button" id="ownerSignIn" class="btn-primary">Выбрать аккаунт Google</button>
+<p><a href="#home">На главную</a></p>
+</div>
+<div id="ownerConsole" hidden>
 <small>VIRALCLIP　 /　 OWNER</small>
 <h1 style="font-size:clamp(28px,4vw,48px);margin:10px 0">Управление аккаунтами</h1>
 <div class="stats" id="vcStats"></div>
@@ -2123,6 +2135,7 @@
 <p id="adminMeta" role="status"></p>
 <div id="adminUsersBody"></div>
 <small>Покупки отображаются по сохранённым событиям Paddle. Sandbox — тесты. Сценарии и идеи учитываются вместе, черновики SMM и бесплатные превью платных обложек исключены.</small>
+</div>
 </section>
 
 
@@ -2892,9 +2905,12 @@
     var isAdm = !!(u && u.isAdmin);
     if(adm){
       var adminRoute = /^#admin(?:-panel)?(?:$|\?)/.test(location.hash || '');
-      adm.style.display = isAdm && adminRoute ? 'block' : 'none';
+      document.getElementById('ownerConsole').hidden=!isAdm;
+      document.getElementById('ownerGate').hidden=isAdm;
+      document.getElementById('ownerStatus').textContent=!sessionKnown?'Проверяем сеанс…':u?'Сейчас в ViralClip открыт '+u.email+' ('+(u.signInMethod||'ViralClip')+'). У этого сеанса нет прав владельца. Войди через Google под почтой владельца.':'Войди через Google под почтой владельца. Если открыт другой аккаунт, выбери «Использовать другой аккаунт».';
+      adm.style.display = adminRoute ? 'block' : 'none';
       if(isAdm && adminRoute && typeof loadAdminUsers === 'function') loadAdminUsers();
-      if(sessionKnown && !isAdm && adminRoute) location.hash = 'home';
+
     }
     if(admNav){
       admNav.style.display = isAdm ? 'inline-flex' : 'none';
@@ -2909,6 +2925,7 @@
   function getAuthModal(){ return document.getElementById('authModal'); }
   if(authBtn){
     authBtn.addEventListener('click', async function(){
+      if(currentPageFromHash()==='admin'&&!getUser()?.isAdmin){openOwnerLogin();return}
       if(authBtn.getAttribute('data-logged') === '1'){
         authBtn.disabled=true;
         try{
@@ -2933,6 +2950,14 @@
       try { loadAuthConfig(); renderGoogleButton(); } catch(e){}
     });
   }
+  function openOwnerLogin(){
+    const m=getAuthModal();
+    showAuthErr('');
+    m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(m));
+    m.onclick=e=>{if(e.target===m)closeModal(m)};
+    m.classList.add('owner-login');openModal(m);loadAuthConfig();
+  }
+  document.getElementById('ownerSignIn').onclick=openOwnerLogin;
   var tabLogin = document.getElementById('tabLogin');
   var tabRegister = document.getElementById('tabRegister');
   var loginForm = document.getElementById('loginForm');
@@ -3081,16 +3106,26 @@
     }
   }
   async function onGoogleCredential(resp){
+    const ownerLogin=getAuthModal().classList.contains('owner-login');
     try {
       var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/auth/google', {
         method: 'POST',
         headers: authHeaders(),
-        body: JSON.stringify({ credential: resp.credential })
+        body: JSON.stringify({ credential: resp.credential, ownerLogin })
       });
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(localizedError(js) || 'Google login failed');
+      if(ownerLogin||js.user.isAdmin){
+        const me=await fetch('/api/auth/me',{headers:authHeaders(),cache:'no-store'});
+        const verified=me.ok?(await me.json()).user:null;
+        if(!verified?.isAdmin||verified.email!==js.user.email){
+          setAuth(verified,false);
+          throw Error('Сеанс владельца не подтверждён. Разреши cookie для ViralClip и повтори вход через Google.');
+        }
+        js.user=verified;
+      }
       setAuth(js.user,true);
-      if(js.user.isAdmin)location.hash="admin";
+      if(js.user.isAdmin&&currentPageFromHash()!=='admin')location.hash="admin";
       closeModal(getAuthModal());
       showToast(t3('Signed in','Вход выполнен','Kirish OK'));
         try{ var ab=document.getElementById('analyzeBtn'); if(ab){ ab.textContent=(I18N[LANG]&&I18N[LANG].analyze_btn)||'Analyze video'; } }catch(e){}
@@ -3152,6 +3187,7 @@
       const r=await fetch('/api/admin/users',{headers:authHeaders(),cache:'no-store'});
       const data=await r.json();
       if(seq!==seqOwner||!getUser()?.isAdmin)return;
+      if(r.status===401||r.status===403){setAuth(null,false);return}
       if(!r.ok)throw Error();
       adminItems=data.users;paintOwner();
     }catch{if(seq===seqOwner){forgetOwner();admEl('adminMeta').textContent='Нет доступа или связи с сервером. Войди через Google заново.'}}
@@ -3242,7 +3278,7 @@
   }
 
   function openModal(el){ if(el) el.classList.add('open'); }
-  function closeModal(el){ if(el) el.classList.remove('open'); }
+  function closeModal(el){ if(el) el.classList.remove('open','owner-login'); }
   document.querySelectorAll('.modal-backdrop').forEach(function(bd){
     bd.addEventListener('click', function(e){ if(e.target === bd) closeModal(bd); });
     bd.querySelectorAll('[data-close]').forEach(function(btn){
@@ -4588,11 +4624,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
         return null;
       }
       if(res.ok&&js.user){
-        if(!accountView){setAuth(js.user,false);if(currentPageFromHash()==='admin'&&js.user.isAdmin)showAppPage('admin');}
+        if(!accountView){setAuth(js.user,false);if(js.user.isAdmin&&!location.hash)location.hash='admin';}
         else if(js.user.email!==accountView.email){location.reload();return null;}
         else updateProfile(js.user);
       }
-    }catch(e){}
+    }catch(e){if(rev===sessionRevision&&!sessionKnown)document.getElementById('ownerStatus').textContent='Не удалось проверить сеанс. Обнови страницу или повтори вход.'}
     return getUser();
   }
   refreshAccount();
@@ -4859,7 +4895,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
     if(name === 'analyzer') name = 'analyze';
     if(name === 'account-audit') name = 'account';
     if(name === 'admin-panel') name = 'admin';
-    if(name === 'admin' && !(getUser() && getUser().isAdmin)) name = 'home';
+
     var toolIds = {
       analyze: 'analyzer',
       account: 'account-audit',
@@ -4945,7 +4981,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
       a.classList.toggle('is-current', on);
       if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     });
-    if(name === 'admin' && typeof loadAdminUsers === 'function') loadAdminUsers();
+    if(name === 'admin')refreshAuthUI();
     if(typeof syncLoginWarnings === 'function') syncLoginWarnings();
   }
 

@@ -20,7 +20,7 @@ global.fetch=async (url,opts)=>{
   assert.equal(new URL(url).origin,'https://oauth2.googleapis.com');
   assert.equal(opts.redirect,'error');
   return {ok:true,json:async()=>({aud:'local-only',iss:'https://accounts.google.com',exp:Math.floor(Date.now()/1000)+300,
-    sub:'local-sub',email_verified:true,email:'oyisonn@gmail.com',name:'Tester'})};
+    sub:'local-sub',email_verified:!url.includes('not-verified'),email:url.includes('wrong-user')?'another@example.test':'Oyisonn@gmail.com',name:'bobur'})};
 };
 async function run(){
   require('../server');
@@ -48,7 +48,7 @@ async function run(){
     await response.arrayBuffer();
   }
   const health=await get('/api/health');
-  assert.equal((await health.json()).version,'7.1.0');
+  assert.equal((await health.json()).version,'7.1.1');
   assert(health.headers.get('cache-control').includes('no-store'));
   assert(health.headers.get('strict-transport-security'));
   assert.equal(health.headers.get('x-powered-by'),null);
@@ -97,9 +97,14 @@ async function run(){
   records[0].sessions[0].expires=Date.now()-1;
   fs.writeFileSync(file,JSON.stringify(records));
   assert.equal((await get('/api/auth/me',current)).status,401);
-  const admin=await post('auth/google',{credential:'local-only'});
+  assert.equal((await post('auth/google',{credential:'wrong-user',ownerLogin:true})).status,403);
+  assert.equal((await post('auth/google',{credential:'not-verified',ownerLogin:true})).status,401);
+  assert(!JSON.parse(fs.readFileSync(file)).some(u=>u.email==='another@example.test'));
+  const admin=await post('auth/google',{credential:'local-only',ownerLogin:true});
   assert.equal(admin.status,200);assert.equal((await admin.json()).user.isAdmin,true);
   const actor=admin.headers.get('set-cookie').split(';')[0];
+  const restored=(await (await get('/api/auth/me',actor)).json()).user;
+  assert.equal(restored.email,'oyisonn@gmail.com');assert.equal(restored.isAdmin,true);
   assert.equal((await get('/api/admin/users',actor)).status,200);
   assert.equal((await post('admin/grant-coins',{email:account.email,coins:1},actor)).status,200);
   const manage=(action,extra={})=>post('admin/manage',{email:account.email,action,...extra},actor);

@@ -130,11 +130,12 @@ function client() {
   return new OpenAI({ apiKey: OPENAI_API_KEY,timeout:90000,maxRetries:0 });
 }
 
+app.get('/admin',(_req,res)=>res.set('Cache-Control','no-store').redirect('/#admin'));
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '7.1.0'
+    version: '7.1.1'
   });
 });
 
@@ -363,6 +364,7 @@ function publicUser(u) {
     planExpires: owner.gift(u)?.until || u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
     isAdmin: isAdminUser(u),
+    signInMethod: u.provider==='google'?'Google':'Email',
     freeVideoLeft: Math.max(0, FREE_VIDEO_LIMIT - (Number(u.freeVideoUsed) || 0)),
     freeAccountLeft: Math.max(0, FREE_ACCOUNT_LIMIT - (Number(u.freeAccountUsed) || 0)),
     freeScriptLeft: Math.max(0, FREE_SCRIPT_LIMIT - (Number(u.freeScriptUsed) || 0)),
@@ -490,6 +492,10 @@ app.post('/api/auth/google', rateLimit('auth', 30, 15 * 60 * 1000), async (req, 
     }
     const email = String(info.email).trim().toLowerCase();
     const reserved=isAdminEmail(email);
+    // Check the verified Google identity before switching a session or creating any account.
+    if(req.body.ownerLogin===true&&!reserved){
+      return res.status(403).json({code:'OWNER_MISMATCH',error:'Choose the owner Google account.',error_ru:'Выбран другой аккаунт Google. Выбери аккаунт владельца.'});
+    }
     if(typeof info.sub!=='string'||info.sub.length>255||email.length>254||!/^\S+@\S+\.\S+$/.test(email))return res.status(401).json({code:'GOOGLE_VERIFY'});
     const name = String(info.name || info.given_name || email.split('@')[0]).slice(0, 60);
     let users = readJson('users.json', []);
@@ -1370,7 +1376,7 @@ app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use(security.handleError);
 const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
 const server=app.listen(PORT, host, () => {
-  console.log('ViralClip 7.1.0 listening on port '+PORT);
+  console.log('ViralClip 7.1.1 listening on port '+PORT);
   if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
   if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
   if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');
