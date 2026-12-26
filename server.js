@@ -39,13 +39,8 @@ const REELS_PROMPT_EN = (() => {
   }
 })();
 
-const SCRIPTWRITER_PROMPT = (() => {
-  try {
-    return fs.readFileSync(path.join(__dirname, 'prompts', 'scriptwriter.txt'), 'utf8');
-  } catch (e) {
-    return 'You are a Reels scriptwriter. Return JSON only with ideas or full scripts.';
-  }
-})();
+const quality=require('./quality');
+const SCRIPTWRITER_PROMPT=quality.direction;
 const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -83,8 +78,8 @@ function checkAccess(url,user,res){
     const gate=gatePaidFeature(user,'video');
     if(!gate.ok){res.status(402).json(gate);return false;}
   }
-  if(url==='/smm-cover'&&!isAdminUser(user)&&!(Number(user.coins)>=studioService.COVER_COST)){
-    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет',code:'COINS',need:studioService.COVER_COST,have:Number(user.coins)||0});
+  if(url==='/smm-cover'&&!isAdminUser(user)&&!(owner.balance(user)>=studioService.COVER_COST)){
+    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет',code:'COINS',need:studioService.COVER_COST,have:owner.balance(user)});
     return false;
   }
   return true;
@@ -139,7 +134,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'viralclip',
-    version: '7.0.1'
+    version: '7.1.0'
   });
 });
 
@@ -240,12 +235,8 @@ const PRODUCTS = Object.freeze({
   studio:  { kind: 'sub', coins: 450, amountUsd: 24, name: 'Studio monthly', interval: 'month' }
 });
 
-const OWNER_ADMIN_EMAIL = 'boburkachok2010@gmail.com';
-function adminEmails() {
-  const raw = String(process.env.ADMIN_EMAILS || '').toLowerCase();
-  const configured = raw.split(/[,;\s]+/).map(x=>x.trim().replace(/^["']+|["']+$/g,'')).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
-  return [...new Set([OWNER_ADMIN_EMAIL,...configured])];
-}
+const owner=require('./owner');
+function adminEmails(){return ['oyisonn@gmail.com']}
 function isAdminEmail(email) {
   return adminEmails().includes(String(email || '').trim().toLowerCase());
 }
@@ -254,6 +245,7 @@ function isAdminUser(user) {
     typeof user.googleSub==='string' && user.googleSub.length>0);
 }
 function activePlan(user) {
+  if(owner.gift(user))return user.gift.plan;
   if(!user || (user.billingEnvironment==='sandbox' && String(process.env.PADDLE_ENV||'').trim().replace(/^["']|["']$/g,'').trim().toLowerCase()==='live')) return 'free';
   const plan=String(user.plan||'free').toLowerCase();
   const until=Date.parse(user.planExpires||'');
@@ -319,7 +311,7 @@ function gatePaidFeature(user, kind) {
   if (freeLeft > 0) {
     return { ok: true, via: 'free', user, freeLeft: freeLeft - 1, freeTotal: cfg.limit };
   }
-  const coins = Number(user.coins) || 0;
+  const coins = owner.balance(user);
   if (coins >= COINS_PER_ANALYSIS) {
     return { ok: true, via: 'coins', user, freeLeft: 0 };
   }
@@ -334,15 +326,16 @@ function gatePaidFeature(user, kind) {
   };
 }
 
-function commitFeatureUse(email, kind, via) {
+function commitFeatureUse(email, kind, via, ideas=false) {
   return updateUser(email, (u) => {
+    if(ideas)u.ideaRuns=(u.ideaRuns||0)+1;
     ensureQuotaFields(u);
     if (via === 'free') {
       if (kind === 'video') u.freeVideoUsed = (Number(u.freeVideoUsed) || 0) + 1;
       if (kind === 'account') u.freeAccountUsed = (Number(u.freeAccountUsed) || 0) + 1;
       if (kind === 'script') u.freeScriptUsed = (Number(u.freeScriptUsed) || 0) + 1;
     } else if (via === 'coins') {
-      u.coins = Math.max(0, (Number(u.coins) || 0) - COINS_PER_ANALYSIS);
+      owner.spend(u,COINS_PER_ANALYSIS);
     }
     if (kind === 'video') u.analysesUsed = (u.analysesUsed || 0) + 1;
     if (kind === 'account') u.accountAuditsUsed = (u.accountAuditsUsed || 0) + 1;
@@ -364,10 +357,10 @@ function publicUser(u) {
   return {
     email: u.email,
     name: u.name || '',
-    coins: Number(u.coins) || 0,
+    coins: owner.balance(u),
     plan: activePlan(u),
     paddleSubscription: paddle.current(u),
-    planExpires: u.planExpires || null,
+    planExpires: owner.gift(u)?.until || u.planExpires || null,
     analysesUsed: u.analysesUsed || 0,
     isAdmin: isAdminUser(u),
     freeVideoLeft: Math.max(0, FREE_VIDEO_LIMIT - (Number(u.freeVideoUsed) || 0)),
@@ -720,7 +713,7 @@ LENGTH RULES (critical — no walls of text):
 - summary: max 3 short sentences
 - strengths/weaknesses: max 4 items, each 1 short sentence with a fact from THIS account
 - actions: exactly 8 (3 high, 3 mid, 2 low). Each detail = 2–3 short sentences: problem + exact fix + one example. NO OBSERVATION/EVIDENCE labels. No essays.
-- Each action MUST use a different screenshot_ref when posts exist: post:1, post:2, post:3... then bio/profile. Do NOT attach the same post image to multiple tips.
+- Each post reference MUST be unique: post:1, post:2, post:3... then bio/profile. Do NOT attach the same post image to multiple tips.
 - CRITICAL — CONTENT MATCH: If screenshot_ref is post:N, the tip MUST be about THAT post's real topic from its caption (e.g. British vs American accent, IELTS tip, classroom shot). FORBIDDEN: generic tips like "add testimonials", "post more often", "add CTA" on a reel about accents unless the caption truly lacks CTA and you say so while naming the reel topic.
 - First sentence of detail MUST mention what the reel/post is actually about (quote or paraphrase caption).
 - bio_rewrite: short, under ~150 chars style
@@ -777,7 +770,7 @@ Return ONLY this JSON shape:
       "kpi": "one KPI"
     }
   ],
-  // return exactly 8 actions; each tip about a DIFFERENT post/reel when data allows; unique screenshot_ref per tip
+  // return 3–8 actions; each tip about a DIFFERENT post/reel when data allows; unique screenshot_ref per tip
   "bio_rewrite": "improved bio using ONLY known facts — no invented claims",
   "content_pillars_suggested": ["pillar1","pillar2","pillar3"],
   "content_ideas": [
@@ -795,12 +788,12 @@ Return ONLY this JSON shape:
 
 Rules:
 - Keep every action detail under ~400 characters. Prefer sharp short advice over long analysis.
-- Return exactly 8 actions.
+- Return 3–8 actions, proportional to evidence.
 - Each action must reference a DIFFERENT post from the list (post:1, post:2, ...) when enough posts exist. Never reuse the same post image for two tips.
 - CONTENT-LOCKED TIPS: For post:N, read caption N. Tip must improve THAT reel (hook, on-screen text, topic clarity, CTA at end of THAT topic). Ban generic SMM that ignores caption topic (no "student testimonials" on an accent-comparison reel).
-- At least 6 of 8 actions must be post-specific (post:1…post:6). At most 2 may be bio/profile/account-level.
+- Only use post:N from this exact list of available caption IDs: ${(live?.postsMedia||[]).filter(x=>x.caption).map(x=>'post:'+x.index).join(', ')||'none'}. Use at least two different posts if available. When none exist, use only profile or bio, allow repeat profile refs and give 3-5 distinct experiments based on supplied data. For every action supply exact replacement copy, one concrete change and a measurable KPI with a comparison window. Never claim to see video footage from captions.
 
-- Exactly 6–8 actions; at least 3 high or mid; first three = highest leverage for stated goal.
+- 3–8 actions; at least 3 high or mid; first three = highest leverage for stated goal.
 - content_ideas: 3–5 ideas unique to this niche/goal — not generic tips.
 - If data is thin, say so in summary; do not invent certainty or numbers.
 - Never invent follower counts or engagement numbers not in the input.
@@ -810,7 +803,7 @@ Rules:
     const parsed = await aiOutput.json(client(),{
       model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
       temperature: 0.3,
-      max_tokens: 2200,
+      max_tokens: 3600,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
@@ -826,7 +819,7 @@ Rules:
         titles.add(id);return true;
       }):[];
       if(!valid(data.summary)||!actions.length)throw aiOutput.fault('AI_OUTPUT');
-      return {...data,actions};
+      return {...data,actions:quality.actions(actions,live?.postsMedia||[])};
     });
 
     const mediaPosts = (live && !live.error && Array.isArray(live.postsMedia)) ? live.postsMedia : [];
@@ -839,7 +832,7 @@ Rules:
       const m = r.match(/^post:(\d+)$/);
       if (m) {
         const n = Number(m[1]);
-        const p = mediaPosts.find((x) => x.index === n) || mediaPosts[n - 1];
+        const p = mediaPosts.find((x) => x.index === n);
         return p && p.imageUrl ? p.imageUrl : null;
       }
       return null;
@@ -855,7 +848,7 @@ Rules:
       const mm = String(ref || '').match(/^post:(\d+)$/i);
       if (mm) {
         const n = Number(mm[1]);
-        const p = mediaPosts.find((x) => x.index === n) || mediaPosts[n - 1];
+        const p = mediaPosts.find((x) => x.index === n);
         if (p && p.caption) caption = String(p.caption).slice(0, 120);
       }
       return {
@@ -960,7 +953,7 @@ function isWeakIdea(idea) {
   const hasQuote = /[«"„].{3,}[»"“]/.test(blob) || /'[^']{4,}'/.test(blob);
   const hasScreen = /экран|надпись|текст:|on.?screen|ui|интерфейс|0:\d{2}/i.test(blob);
   const hasPhysical = /берёт|кидает|открывает|закрывает|режет|монтирует|смотрит в|поворачивается|телефон|камеру/i.test(blob);
-  if (!hasQuote && !hasScreen && !hasPhysical) return true;
+  if (!hasQuote && !hasScreen && !hasPhysical && !idea.onScreenText && !/camera|phone|kamera|ekran|opens|turns/i.test(blob)) return true;
   let abstractHits = 0;
   for (const p of ABSTRACT_PHRASES) {
     if (blob.includes(p)) abstractHits++;
@@ -1018,7 +1011,7 @@ function selectDiverse(ideas, count) {
       weak.push(idea);
       continue;
     }
-    if (used.has(key) && strong.length + weak.length > count) {
+    if (used.has(key)) {
       // allow limited duplicates only if short on ideas
       weak.push(idea);
       continue;
@@ -1084,10 +1077,10 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       goal ? `GOAL: ${goal}` : '',
       format ? `PREFERRED FORMAT: ${format}` : 'PREFERRED FORMAT: Auto — pick fitting diverse mechanics',
       tone ? `TONE: ${tone}` : '',
-      `TARGET DURATION: ~${duration}s (memes may be shorter)`,
+      `TARGET DURATION: ${duration}s exactly`,
       resources ? `PRODUCTION: ${resources}` : 'PRODUCTION: phone, 1–2 people, 1 room',
       ideaSeed ? `BASE IDEA TO DEVELOP (keep genre & twist):\n${ideaSeed}` : '',
-      productFacts
+      /viral\s*clip/i.test(topic)?productFacts:''
     ].filter(Boolean).join('\n');
 
     async function chatJson(system, userContent, temperature, maxTokens) {
@@ -1106,14 +1099,14 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
         }else{
           const value=(...fields)=>fields.find(v=>typeof v==='string'&&v.trim())?.trim()||'';
           const sceneList=rows=>Array.isArray(rows)?rows.filter(x=>x&&typeof x==='object').map((x,i)=>({
-            ...x,startSec:Number.isFinite(x.startSec)?x.startSec:i*3,
-            endSec:Number.isFinite(x.endSec)?x.endSec:(Number.isFinite(x.startSec)?x.startSec:i*3)+3,
+            ...x,startSec:x.startSec,
+            endSec:x.endSec,
             shot:value(x.shot,x.visual),dialogue:value(x.dialogue,x.audio),
             onScreenText:value(x.onScreenText,x.text_on_screen,x.on_screen_text),edit:value(x.edit)
           })).filter(x=>x.shot||x.dialogue||x.onScreenText):[];
           raw.scenes=sceneList(raw.scenes);
           if(!raw.scenes.length)raw.scenes=sceneList(raw.script_table);
-          if(!raw.scenes.length)throw aiOutput.fault('AI_OUTPUT');
+          quality.script(raw,duration);
         }
         return raw;
       });
@@ -1170,21 +1163,20 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
         }
       }
 
-      // Final pad from candidates if still short
-      if (selected.length < count) {
-        for (const c of candidates) {
-          if (selected.length >= count) break;
-          if (!selected.find((x) => x.title === c.title)) selected.push(c);
-        }
-      }
-
+      const hooks=new Set(),titles=new Set();
+      selected=selectDiverse([...selected,...candidates].filter(x=>{
+        const key=x.hook.toLowerCase().trim(),title=x.title.toLowerCase().trim();
+        if(isWeakIdea(x)||hooks.has(key)||titles.has(title))return false;
+        hooks.add(key);titles.add(title);return true;
+      }),count);
+      if(selected.length<count)throw aiOutput.fault('AI_OUTPUT');
       selected = selected.slice(0, count).map((x, i) => ({ ...x, id: i + 1 }));
       const weakFinal = selected.filter(isWeakIdea).length;
       console.log('[script-generate] final', selected.length, 'weak', weakFinal);
 
       if(!selected.length)throw aiOutput.fault('AI_OUTPUT');
       if(req.aborted||res.destroyed)return;
-      const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia) || paidUser);
+      const updated = publicUser(commitFeatureUse(paidUser.email, 'script', chargeVia,true) || paidUser);
       return res.json({
         user: updated,
         charged: chargeVia === 'coins' ? COINS_PER_ANALYSIS : 0,
@@ -1204,7 +1196,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
       SCRIPTWRITER_PROMPT,
       [
         'MODE: SCRIPT — one full shoot-ready script',
-        'Keep the given idea genre and central twist. Do not invent a different story.',
+        'Return two openings in openings[] and exact timings. Keep the given idea genre and central twist. Do not invent a different story.',
         'Scenes with startSec/endSec covering full duration. Exact dialogue. Filmable shots.',
         baseContext,
         'Return script JSON with scenes[]. JSON only.'
@@ -1230,26 +1222,7 @@ FORBIDDEN: creativity test, guaranteed views, fake metrics, invented buttons.`;
   }
 }));
 
-app.get('/api/admin/users', (req, res) => {
-  if (!requireAdmin(req, res)) return;
-  const users = readJson('users.json', []);
-  const list = users
-    .map((u) => ({
-      email: u.email,
-      name: u.name || '',
-      coins: Number(u.coins) || 0,
-      plan: u.plan || 'free',
-      provider: u.provider || 'password',
-      analysesUsed: u.analysesUsed || 0,
-      createdAt: u.createdAt || null,
-      lastLoginAt: u.lastLoginAt || null,
-      isAdmin: isAdminUser(u)
-    }))
-    .sort((a, b) => String(b.lastLoginAt || b.createdAt || '').localeCompare(String(a.lastLoginAt || a.createdAt || '')));
-  
-  res.json({ ok: true, total: list.length, users: list });
-});
-
+owner.install(app,{requireAdmin,read:()=>readJson('users.json',[]),update:updateUser,plan:activePlan,admin:isAdminUser,reserved:isAdminEmail,products:PRODUCTS,locks:activeFeatureUsers,paddle,limit:rateLimit('owner_manage',30,60000)});
 app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res) => {
   if (!requireAdmin(req, res)) return;
   const email = String((req.body && req.body.email) || '').trim().toLowerCase();
@@ -1268,6 +1241,7 @@ app.post('/api/admin/grant-coins', rateLimit('admin', 30, 60 * 1000), (req, res)
   }
   if(activeFeatureUsers.has(email))return res.status(409).json({error:'Account busy'});
   const updated = updateUser(email, (u) => {
+    owner.log(u,'coins',Math.max(-(Number(u.coins)||0),coins));
     u.coins = Math.max(0, (Number(u.coins) || 0) + coins);
   });
   console.info('[security] Admin balance adjustment', JSON.stringify({userId:updated.id,delta:coins}));
@@ -1300,16 +1274,16 @@ function studioAccount(req,res,cost) {
   const user=authUser(req);
   if(!user){res.status(401).json({error:'Login required', error_ru:'Войдите в аккаунт',code:'AUTH'});return null;}
   if(!hasStudioAccess(user)){res.status(403).json({error:'Studio plan required',error_ru:'Требуется активная подписка Studio ($24).',code:'STUDIO'});return null;}
-  if(!isAdminUser(user) && (Number(user.coins)||0)<cost){
-    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет: нужно '+cost+'.',code:'COINS',need:cost,have:Number(user.coins)||0});return null;
+  if(!isAdminUser(user) && owner.balance(user)<cost){
+    res.status(402).json({error:'Not enough coins',error_ru:'Недостаточно монет: нужно '+cost+'.',code:'COINS',need:cost,have:owner.balance(user)});return null;
   }
   return user;
 }
 function finishStudio(user,cost,field,artId){
   const updated=updateUser(user.email,u=>{
     if(!isAdminUser(u)){
-      if(!hasStudioAccess(u)||(Number(u.coins)||0)<cost)throw new Error('Balance or plan changed during generation');
-      u.coins=(Number(u.coins)||0)-cost;
+      if(!hasStudioAccess(u)||owner.balance(u)<cost)throw new Error('Balance or plan changed during generation');
+      owner.spend(u,cost);
     }
     if(artId){
       const recent=u.recentCoverJobs||[];
@@ -1394,9 +1368,9 @@ app.post('/api/smm-cover',rateLimit('smm_cover',8,60*60*1000),lockedFeature(asyn
 
 app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use(security.handleError);
-const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.1.1';
+const host=process.env.RENDER==='true'||process.env.RENDER_EXTERNAL_URL||process.env.NODE_ENV==='production'||process.env.LISTEN_PUBLIC==='1'?'0.0.0.0':'127.0.0.1';
 const server=app.listen(PORT, host, () => {
-  console.log('ViralClip 7.0.1 listening on port '+PORT);
+  console.log('ViralClip 7.1.0 listening on port '+PORT);
   if(!accounts.persistent)console.warn('[auth] Temporary session key. Set a dedicated random TOKEN_SECRET (32+ characters) to retain sessions across restarts.');
   if(process.env.AI_PAUSED==='1'||process.env.REGISTRATION_PAUSED==='1')console.warn('[security] Emergency restrictions enabled');
   if(!process.env.DATA_DIR)console.warn('[storage] Using local data directory. Configure durable storage before production.');

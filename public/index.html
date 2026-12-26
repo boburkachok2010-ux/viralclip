@@ -2095,44 +2095,36 @@
 </section>
 
 
-<section class="wrap" id="admin-panel" style="display:none;padding-top:48px;padding-bottom:80px;">
-  <div style="border:1px solid rgba(255,59,92,0.35);border-radius:20px;padding:28px 22px;background:linear-gradient(180deg,rgba(255,59,92,0.08),transparent);">
-    <span class="kicker" data-i18n="admin_nav" style="color:var(--accent);">ADMIN</span>
-    <h2 style="margin:8px 0 6px;font-size:clamp(26px,4vw,40px);" data-i18n="extra_35">Панель админа</h2>
-    <p style="color:var(--muted);max-width:560px;margin:0 0 20px;" data-i18n="extra_36">Кто зарегистрировался / заходил. Выдача монет после оплаты в Telegram.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:end;">
-      <div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="extra_37">Email пользователя</label>
-        <input id="adminGrantEmail" type="email" placeholder="user@gmail.com" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);min-width:240px;">
-      </div>
-      <div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="extra_38">Монеты (+ или −)</label>
-        <input id="adminGrantCoins" type="number" value="100" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c10;color:var(--ink);width:120px;">
-      </div>
-      <button type="button" class="btn-primary" id="adminGrantBtn" style="border:none;padding:10px 18px;cursor:pointer;" data-i18n="extra_39">Выдать монеты</button>
-      <button type="button" class="btn-ghost" id="adminRefreshBtn" style="padding:10px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;" data-i18n="extra_40">Обновить</button>
-    </div>
-    <div style="overflow:auto;border:1px solid var(--line);border-radius:16px;">
-      <table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead>
-          <tr style="text-align:left;color:var(--muted);border-bottom:1px solid var(--line);">
-            <th data-i18n="auth_email" style="padding:10px 12px;">Email</th>
-            <th style="padding:10px 12px;" data-i18n="rail_44">Имя</th>
-            <th style="padding:10px 12px;" data-i18n="rail_45">Монеты</th>
-            <th style="padding:10px 12px;" data-i18n="rail_46">План</th>
-            <th style="padding:10px 12px;" data-i18n="rail_47">Вход</th>
-            <th style="padding:10px 12px;" data-i18n="rail_48">Последний логин</th>
-            <th style="padding:10px 12px;"></th>
-          </tr>
-        </thead>
-        <tbody id="adminUsersBody">
-          <tr><td colspan="7" style="padding:16px;color:var(--muted);" data-i18n="rail_49">Загрузка…</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p id="adminMeta" style="margin-top:10px;font-size:12px;color:var(--muted);"></p>
-  </div>
+<section class="wrap" id="admin-panel" style="display:none;padding:55px 16px 100px">
+<style>
+#admin-panel{max-width:1180px;color:#f8f4ff;overflow-wrap:anywhere}
+#admin-panel :is(input,select,button){font:inherit;color:inherit;border:1px solid #ffffff32;background:#211a30;border-radius:14px;padding:11px 14px;max-width:100%;min-height:42px}
+#admin-panel button{cursor:pointer}#admin-panel button:hover{background:#493363}
+#admin-panel button:disabled{opacity:.5}
+#admin-panel .danger{color:#ffbbbd;border-color:#ec788966}
+#admin-panel small,#admin-panel p{color:#c9c0d8;line-height:1.6}
+#admin-panel summary{display:block;cursor:pointer;padding:18px}
+#admin-panel details{border:1px solid #ffffff22;background:#120f1ef5;border-radius:20px;margin:10px 0}
+#admin-panel details[open] summary{background:#be8bff15;border-radius:20px 20px 0 0}
+#admin-panel .line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#admin-panel .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px;margin:14px 0}
+#admin-panel .tile{padding:14px;background:linear-gradient(125deg,#38284f99,#191524ee);border-radius:16px}
+#admin-panel .tile b{display:block;font-size:24px;color:#edcaff}
+#admin-panel .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:12px}
+@media(max-width:650px){#admin-panel .row{grid-template-columns:1fr 1fr}#admin-panel .row strong{grid-column:1/-1}}
+</style>
+<small>VIRALCLIP　 /　 OWNER</small>
+<h1 style="font-size:clamp(28px,4vw,48px);margin:10px 0">Управление аккаунтами</h1>
+<div class="stats" id="vcStats"></div>
+<div class="line">
+<input id="vcSearch" type="search" placeholder="Имя или почта" aria-label="Поиск аккаунта" style="flex:1;min-width:180px">
+<select id="vcFilter" aria-label="Фильтр"><option value="">Все аккаунты</option><option value="paid">Покупатели Live</option><option value="gift">Подарки</option><option value="ban">Заблокированы</option><option value="studio">Studio</option></select>
+<button id="vcReload">Обновить</button></div>
+<p id="adminMeta" role="status"></p>
+<div id="adminUsersBody"></div>
+<small>Покупки отображаются по сохранённым событиям Paddle. Sandbox — тесты. Сценарии и идеи учитываются вместе, черновики SMM и бесплатные превью платных обложек исключены.</small>
 </section>
+
 
 <footer class="wrap">
   <div class="logo"><img class="logo-img" src="/logo.png?v=20261217-3" alt="" width="28" height="28" style="width:28px;height:28px"><span>ViralClip</span></div>
@@ -2844,6 +2836,7 @@
     if(accountView&&accountView.email!==user?.email)try{sessionStorage.removeItem(analysisKey());}catch(e){}
     sessionKnown=true;sessionRevision++;
     accountView=user||null;
+    if(!accountView?.isAdmin)forgetOwner();
     try { refreshAuthUI();syncLoginWarnings(); } catch(e){}
     if(!accountView){
       ['adminUsersBody','adminMeta','adminEmail'].forEach(function(key){
@@ -3097,6 +3090,7 @@
       var js = await res.json().catch(function(){ return {}; });
       if(!res.ok) throw new Error(localizedError(js) || 'Google login failed');
       setAuth(js.user,true);
+      if(js.user.isAdmin)location.hash="admin";
       closeModal(getAuthModal());
       showToast(t3('Signed in','Вход выполнен','Kirish OK'));
         try{ var ab=document.getElementById('analyzeBtn'); if(ab){ ab.textContent=(I18N[LANG]&&I18N[LANG].analyze_btn)||'Analyze video'; } }catch(e){}
@@ -3104,66 +3098,130 @@
       showAuthErr(err.message || 'Google error');
     }
   }
+  function shootingTools(out,r){
+    const scenes=r.scenes;
+    const make=(p,tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;p.append(n);return n};
+    const box=make(out,'div','','script-card');out.prepend(box);box.style.gridColumn='1/-1';
+    make(box,'h4',t3('Opening lines to test','Два начала для теста','Ikki xil kirish'));
+    r.openings.forEach((x,i)=>make(box,'p',(i?'B · ':'A · ')+x));
+    const actions=make(box,'div','','line');actions.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin-top:16px';
+    function button(p,name,fn){const n=make(p,'button',name,'btn-ghost');n.type='button';n.onclick=fn;return n}
+    const lines=scenes.map(s=>[s.startSec+'–'+s.endSec,s.shot,s.dialogue,s.onScreenText,s.edit].filter(Boolean).join(' / '));
+    function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    button(actions,t3('Shot list','Съёмочный лист','Suratga olish rejasi'),()=>save('ViralClip.txt',[r.title,...r.openings,...lines].join('\n\n')));
+    const time=n=>new Date(Math.round(n*1000)).toISOString().slice(11,23).replace('.',',');
+    const captions=[];
+    for(const s of scenes){
+      const words=(s.dialogue||s.onScreenText||'').trim().split(/\s+/).filter(Boolean),n=Math.ceil(words.length/7);
+      const mark=j=>time(s.startSec+(s.endSec-s.startSec)*j/n);
+      for(let i=0;i<n;i++)captions.push((captions.length+1)+'\n'+mark(i)+' --> '+mark(i+1)+'\n'+words.slice(i*7,i*7+7).join(' '));
+    }
+    if(captions.length)button(actions,t3('Draft subtitles · SRT','Черновик субтитров · SRT','Subtitrlar · SRT'),()=>save('ViralClip.srt',captions.join('\n\n')+'\n'));
+    button(actions,t3('Rehearse','Репетировать','Mashq qilish'),()=>{
+      const d=make(document.body,'dialog');d.style.cssText='color:white;background:#110d1c;border:1px solid #644589;border-radius:24px;padding:24px;width:min(680px,92vw);box-sizing:border-box;overflow-wrap:anywhere';
+      const clock=make(d,'small'),speech=make(d,'h2'),shot=make(d,'p');speech.style.fontSize='clamp(24px,5vw,44px)';
+      const bar=make(d,'progress');bar.max=r.durationSec;bar.style.cssText='width:100%;margin:24px 0';
+      let elapsed=0,start=0,running=false;
+      const play=t3('Start','Старт','Boshlash');
+      const toggle=button(d,play,()=>{if(elapsed>=bar.max)elapsed=0;running=!running;start=performance.now()-elapsed*1000;tick()});
+      button(d,t3('Restart','Сначала','Qayta'),()=>{elapsed=0;start=performance.now();tick()});
+      button(d,t3('Close','Закрыть','Yopish'),()=>d.close());
+      function tick(){
+        if(running)elapsed=Math.min(bar.max,(performance.now()-start)/1000);
+        if(elapsed>=bar.max)running=false;
+        const s=scenes.find(x=>x.endSec>elapsed)||scenes.at(-1);
+        clock.textContent=elapsed.toFixed(1)+' / '+bar.max+' s';bar.value=elapsed;
+        speech.textContent=s.dialogue||s.onScreenText||s.shot;shot.textContent=[s.shot,s.edit].filter(Boolean).join(' · ');
+        toggle.textContent=running?t3('Pause','Пауза','Pauza'):play;
+      }
+      const interval=setInterval(()=>{if(!out.contains(box))d.close();else if(running)tick()},100);
+      d.onclose=()=>{clearInterval(interval);d.remove()};tick();d.showModal()
+    })
+  }
+  let adminItems=[],seqOwner=0,writingOwner=false;
+  const admEl=id=>document.getElementById(id);
+  function forgetOwner(){
+    seqOwner++;adminItems=[];
+    for(const id of ['adminUsersBody','vcStats','adminMeta'])admEl(id).replaceChildren();
+    admEl('vcSearch').value=admEl('vcFilter').value='';
+  }
   async function loadAdminUsers(){
-    var body = document.getElementById('adminUsersBody');
-    var meta = document.getElementById('adminMeta');
-    if(!body) return;
-    try {
-      var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/admin/users', { headers: authHeaders() });
-      var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(localizedError(js) || 'Admin load failed');
-      if(!getUser()?.isAdmin)return;
-      var rows = (js.users || []).map(function(u){
-        return '<tr style="border-bottom:1px solid var(--line);">'
-          + '<td style="padding:10px 12px;">'+String(u.email).replace(/</g,'&lt;')+(u.isAdmin?' <b>· admin</b>':'')+'</td>'
-          + '<td style="padding:10px 12px;">'+String(u.name||'—').replace(/</g,'&lt;')+'</td>'
-          + '<td style="padding:10px 12px;">'+u.coins+'</td>'
-          + '<td style="padding:10px 12px;">'+escapeHtmlAi(u.plan||'free')+'</td>'
-          + '<td style="padding:10px 12px;">'+escapeHtmlAi(u.provider||'password')+'</td>'
-          + '<td style="padding:10px 12px;font-size:11px;color:var(--muted);">'+String(u.lastLoginAt||u.createdAt||'—').replace('T',' ').slice(0,19)+'</td>'
-          + '<td style="padding:10px 12px;"><button type="button" class="btn-ghost admin-quick" data-email="'+escapeHtmlAi(u.email)+'" style="padding:4px 10px;font-size:12px;border:1px solid var(--line);border-radius:999px;">+100</button></td>'
-          + '</tr>';
-      }).join('');
-      body.innerHTML = rows || '<tr><td colspan="7" style="padding:16px;color:var(--muted);">Пока нет пользователей</td></tr>';
-      if(meta) meta.textContent = t3('Total accounts: ','Всего аккаунтов: ','Jami hisoblar: ') + (js.total || 0);
-      body.querySelectorAll('.admin-quick').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          var em = btn.getAttribute('data-email');
-          var inp = document.getElementById('adminGrantEmail');
-          if(inp) inp.value = em;
-          grantCoinsTo(em, 100);
+    if(!getUser()?.isAdmin)return;
+    const seq=++seqOwner;
+    try{
+      const r=await fetch('/api/admin/users',{headers:authHeaders(),cache:'no-store'});
+      const data=await r.json();
+      if(seq!==seqOwner||!getUser()?.isAdmin)return;
+      if(!r.ok)throw Error();
+      adminItems=data.users;paintOwner();
+    }catch{if(seq===seqOwner){forgetOwner();admEl('adminMeta').textContent='Нет доступа или связи с сервером. Войди через Google заново.'}}
+  }
+  function paintOwner(){
+    const root=admEl('adminUsersBody'),stats=admEl('vcStats'),q=admEl('vcSearch').value.trim().toLowerCase(),filter=admEl('vcFilter').value;
+    const paid=u=>u.payments.some(p=>p.env==='live'&&!p.refunded);
+    const date=x=>x?new Date(x).toLocaleDateString('ru-RU'):'—';
+    function add(parent,tag,text,cls){
+      const el=document.createElement(tag);el.textContent=text??'';el.className=cls||'';parent.append(el);return el
+    }
+    function tile(parent,label,count){
+      const box=add(parent,'div','','tile');add(box,'small',label);add(box,'b',count)
+    }
+    const sum=k=>adminItems.reduce((v,u)=>v+Number(u[k]||0),0);
+    root.replaceChildren();stats.replaceChildren();
+    tile(stats,'Аккаунты',adminItems.length);tile(stats,'Покупатели Live',adminItems.filter(paid).length);
+    tile(stats,'Разборы видео',sum('analysesUsed'));tile(stats,'Аудиты профиля',sum('account'));tile(stats,'Сценарии и идеи',sum('scripts'));tile(stats,'SMM',sum('plans'));tile(stats,'Обложки',sum('covers'));
+    const filtered=adminItems.filter(u=>(u.email+' '+u.name).toLowerCase().includes(q)&&(!filter||({paid:paid(u),gift:u.gift,ban:u.blocked,studio:u.plan==='studio'})[filter]));
+    admEl('adminMeta').textContent='Найдено '+filtered.length+' · Нажми на аккаунт для управления';
+    const labels={ban:'Заблокировать',unban:'Разблокировать',coins:'Изменить баланс',gift:'Подарить тариф',revoke:'Отозвать подарок',cancel:'Отключить продление Paddle'};
+    for(const u of filtered){
+      const panel=add(root,'details'),top=add(panel,'summary','','row');
+      add(top,'strong',u.email);add(top,'span',u.blocked?'Блокировка':u.isAdmin?'Владелец':u.plan+(u.gift?' · подарок':''));
+      add(top,'small',u.coins+' монет · '+u.analysesUsed+' видео');add(top,'small',paid(u)?'Live ＋':'＋');
+      const card=add(panel,'div');card.style.padding='18px';
+      add(card,'p',[u.name,u.provider,'Регистрация '+date(u.createdAt),'Вход '+date(u.lastLoginAt),'Доступ до '+date(u.until)].join(' · '));
+      add(card,'p','Видео '+u.analysesUsed+' · Аудиты '+u.account+' · Сценарии и идеи '+u.scripts+' · SMM '+u.plans+' · Обложки '+u.covers);
+      add(card,'strong','История платежей');
+      if(!u.payments.length)add(card,'p','Подтверждённых платежей в хранилище нет');
+      for(const p of u.payments)add(card,'p',[p.env.toUpperCase(),p.plan,date(p.start)+' — '+date(p.end),p.refunded?'Возврат / оспаривание':'Оплачено',p.currency==='USD'&&p.amount!=null?'$'+(Number(p.amount)/100).toFixed(2):p.amount!=null?p.amount+' '+p.currency+' (мин. ед.)':'',p.id].join(' · '));
+      const sub=u.subscription;
+      if(sub)add(card,'p','Paddle '+u.mode+' · '+sub.status+(sub.stop?' · Отмена '+date(sub.stop):''));
+      if(u.isAdmin)continue;
+      function action(line,key,payload=()=>({}),danger=false){
+        const btn=add(line,'button',labels[key],danger?'danger':'');btn.type='button';
+        btn.onclick=async()=>{
+          if(writingOwner)return;
+          const values=payload();
+          if(key==='coins'&&(!Number.isInteger(values.coins)||!values.coins||Math.abs(values.coins)>10000))return alert('Укажи целое число от −10000 до 10000, кроме нуля');
+          const info=key==='cancel'?'Продление будет отменено в Paddle '+u.mode+' с конца оплаченного срока. Возврата не будет.':key==='ban'?'Выйдет со всех устройств. Оплата Paddle продолжится до отдельной отмены.':key==='gift'?values.tier+' · '+values.days+' дней с монетами тарифа':key==='coins'?values.coins+' монет из основного баланса':key==='revoke'?'Остаток подарочных монет сгорит.':'';
+          if(!confirm(labels[key]+' — '+u.email+'?\n'+info))return;
+          writingOwner=true;btn.disabled=true;
+          try{
+            const r=await fetch('/api/admin/'+(key==='coins'?'grant-coins':'manage'),{method:'POST',headers:{...authHeaders(),'Content-Type':'application/json','X-ViralClip':'1'},body:JSON.stringify({email:u.email,action:key,...values})});
+            const data=await r.json();if(!r.ok)throw Error(data.error_ru||data.error||'Ошибка');
+            await loadAdminUsers();
+          }catch(e){alert(e.message)}finally{writingOwner=false;btn.disabled=false}
+        }
+      }
+      const coins=add(card,'div','','line');
+      add(coins,'small','Основной баланс '+u.regular+' · Подарок '+(u.gift?.left||0));
+      const amount=add(coins,'input');amount.type='number';amount.placeholder='Например, 50 или −10';amount.setAttribute('aria-label','Изменение баланса');
+      action(coins,'coins',()=>({coins:Number(amount.value)}));
+      const access=add(card,'div','','line');
+      if(u.gift)action(access,'revoke',undefined,true);
+      if(!u.blocked&&u.plan==='free'&&!sub){
+        const menus=[['starter','pro','studio'],[7,14,30,90]].map((opts,i)=>{
+          const m=add(access,'select');m.setAttribute('aria-label',i?'Срок':'Тариф');
+          for(const v of opts)m.add(new Option(v+(i?' дней':''),v));return m
         });
-      });
-    } catch(err){
-      body.innerHTML = '<tr><td colspan="7" style="padding:16px;color:#f66;">'+String(err.message||err).replace(/</g,'&lt;')+'</td></tr>';
+        action(access,'gift',()=>({tier:menus[0].value,days:Number(menus[1].value)}));
+      }
+      if(sub&&!sub.stop)action(access,'cancel',()=>({confirmSub:sub.id}),true);
+      action(access,u.blocked?'unban':'ban',undefined,true);
+      for(const ev of u.events)add(card,'p',date(ev.at)+' · '+labels[ev.action]+' '+ev.value);
     }
   }
-  async function grantCoinsTo(email, coins){
-    try {
-      var res = await fetch((typeof API_BASE!=='undefined'?API_BASE:'') + '/api/admin/grant-coins', {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
-        body: JSON.stringify({ email: email, coins: coins })
-      });
-      var js = await res.json().catch(function(){ return {}; });
-      if(!res.ok) throw new Error(localizedError(js) || 'Grant failed');
-      showToast(js.message || 'OK');
-      loadAdminUsers();
-    } catch(err){
-      showToast(String(err.message || err));
-    }
-  }
-  var agr = document.getElementById('adminGrantBtn');
-  if(agr){
-    agr.addEventListener('click', function(){
-      var em = (document.getElementById('adminGrantEmail') || {}).value || '';
-      var c = Number((document.getElementById('adminGrantCoins') || {}).value || 0);
-      if(!em){ showToast('Email?'); return; }
-      grantCoinsTo(em.trim(), c);
-    });
-  }
-  var arf = document.getElementById('adminRefreshBtn');
-  if(arf) arf.addEventListener('click', function(){ loadAdminUsers(); });
+  admEl('vcSearch').oninput=admEl('vcFilter').onchange=paintOwner;
+  admEl('vcReload').onclick=loadAdminUsers;
   loadAuthConfig();
 
   /* session boot */
@@ -4660,21 +4718,11 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
                 var mm = ref.match(/^post:(\d+)$/);
                 if(mm){
                   var n = Number(mm[1]);
-                  var p = shots.find(function(x){ return Number(x.index) === n; }) || shots[n-1];
+                  var p = shots.find(function(x){ return Number(x.index) === n; });
                   if(p && p.imageUrl) img = takeUnique(p.imageUrl);
                 }
               }
             }
-            // unique fallback: next unused post image
-            if(!img){
-              for(var si=0; si<shots.length; si++){
-                if(shots[si].imageUrl && !used[shots[si].imageUrl]){
-                  img = takeUnique(shots[si].imageUrl);
-                  break;
-                }
-              }
-            }
-            if(!img && profilePic && !used[profilePic]) img = takeUnique(profilePic);
             var cap = a.post_caption || '';
             if(!cap && img){
               for(var ci=0;ci<shots.length;ci++){
@@ -4689,7 +4737,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
             return '<div class="acc-action acc-action--'+pr+'">'+imgHtml+
               '<div class="acc-action-body"><h4><span class="acc-pr">'+pr+'</span> '+String(a.title||'').replace(/</g,'&lt;')+'</h4>'+
               capHtml+
-              '<p>'+String(a.detail||'').replace(/</g,'&lt;')+'</p></div></div>';
+              '<p>'+escapeHtmlAi(a.detail||'')+'</p><small>KPI · '+escapeHtmlAi(a.kpi||'')+'</small></div></div>';
           }).join('') || '<p style="color:var(--muted)">—</p>';
         }
         // optional strip of screenshots row
@@ -5063,6 +5111,7 @@ function runResults(frames, scores, motion, audio, transcript, aiPack){
           '<p style="margin-top:10px"><b>'+t3('Payoff','Финал','Yakun')+':</b> '+escapeHtmlAi(r.payoff||'')+'</p>'+
           ((r.notes||r.production_notes||[]).length ? '<p><b>'+t3('Notes','Заметки','Izohlar')+':</b> '+escapeHtmlAi((r.notes||r.production_notes||[]).join(' · '))+'</p>' : '')+
           '</div>';
+        if(r.openings?.length===2)shootingTools(out,r);
       }
       showToast(t3('Done','Готово',"Tayyor"));
     } catch(err){
@@ -5162,10 +5211,10 @@ if ('serviceWorker' in navigator) {
 <script src="/assets/frame-ranker.js?v=20261220-62" defer></script>
 <script src="/assets/frame-weights.js?v=20261220-62" defer></script>
 <script src="/assets/cover-library.js?v=70" defer></script>
-<script src="/assets/cover-art.js?v=20261222-701" defer></script>
-<script src="/assets/cover-studio.js?v=20261222-701" defer></script>
-<script src="/assets/campaign-ui.js?v=20261220-621" defer></script>
-<script src="/assets/studio-workspace.js?v=20261222-701" defer></script>
+<script src="/assets/cover-art.js?v=20261226-710" defer></script>
+<script src="/assets/cover-studio.js?v=20261226-710" defer></script>
+<script src="/assets/campaign-ui.js?v=20261226-710" defer></script>
+<script src="/assets/studio-workspace.js?v=20261226-710" defer></script>
 
 <script src="/assets/paddle-checkout.js?v=20261218-51" defer></script>
 </body>

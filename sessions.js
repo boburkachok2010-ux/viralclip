@@ -25,6 +25,7 @@ function sessions({read,update,isAdmin,isReserved,publicUser}) {
     for(const user of read()){
       const session=user.sessions?.find(s=>s.hash===hash);
       if(!session)continue;
+      if(user.blocked)return null;
       if(!user.id||session.uid!==user.id||session.email!==user.email||!Number.isFinite(session.expires)||session.expires<=Date.now())return null;
       if(session.provider!==user.provider||session.sub!==(user.googleSub||null))return null;
       if(isReserved(user.email)&&(!session.admin||!isAdmin(user)))return null;
@@ -33,6 +34,7 @@ function sessions({read,update,isAdmin,isReserved,publicUser}) {
     return null;
   }
   function issue(req,res,user) {
+    if(user.blocked)return res.status(403).json({error:'Account blocked',error_ru:'Доступ приостановлен. Обратись в поддержку.'});
     const admin=isAdmin(user);
     if(isReserved(user.email)&&!admin)return res.status(403).json({code:'ADMIN_GOOGLE'});
     const id=crypto.randomBytes(32).toString('hex'), now=Date.now(), ttl=admin?8*hour:7*24*hour;

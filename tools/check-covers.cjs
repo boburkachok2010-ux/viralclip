@@ -7,11 +7,11 @@ const {randomUUID}=require('node:crypto'),{PNG}=require('pngjs');
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'vc-poster-'));
 const userFile=path.join(work,'users.json'),appDir=path.resolve(__dirname,'..');
 const secret=randomUUID()+randomUUID();
-Object.assign(process.env,{DATA_DIR:work,TOKEN_SECRET:secret,AI_PAUSED:'0',REGISTRATION_PAUSED:'0',ADMIN_EMAILS:'owner@example.test',
+Object.assign(process.env,{DATA_DIR:work,TOKEN_SECRET:secret,AI_PAUSED:'0',REGISTRATION_PAUSED:'0',ADMIN_EMAILS:'oyisonn@gmail.com',
   OPENAI_API_KEY:'sk-local-offline-test-xxxxxxxxxx',OPENAI_VIDEO_MODEL:'mock-video',OPENAI_VISION_MODEL:'mock-alt',
   OPENAI_IMAGE_MODEL:'gpt-image-1',COVER_IMAGE_PROVIDER:'openai',PADDLE_ENABLED:'0',GOOGLE_CLIENT_ID:'local-only'});
 const users=[['owner','free',0],['paid','studio',100],['poor','studio',19],['basic','pro',100]].map(([id,plan,coins])=>({
-  email:id+'@example.test',id,name:id,coins,plan,planExpires:new Date(Date.now()+86400000).toISOString()
+  email:id==='owner'?'oyisonn@gmail.com':id+'@example.test',id,name:id,coins,plan,planExpires:new Date(Date.now()+86400000).toISOString()
 }));
 fs.writeFileSync(userFile,JSON.stringify(users));
 const wallet=id=>JSON.parse(fs.readFileSync(userFile,'utf8')).find(u=>u.name===id);
@@ -43,7 +43,7 @@ class AI{
  constructor(){this.chat={completions:{create:async req=>{
    analyses++;
    const [sys,msg]=req.messages;
-   if(sys.content.startsWith('Compare three poster'))return {choices:[{message:{content:JSON.stringify({distinct:mode!=='similar'})}}]};
+   if(sys.content.startsWith('Compare three poster'))return {choices:[{message:{content:JSON.stringify({distinct:mode!=='similar',grounded:mode!=='offtopic'&&msg.content.filter(c=>c.type==='image_url').length===6})}}]};
    if(sys.content===director.reviewSystem){
      checks.push(req.model==='mock-video'&&msg.content.filter(c=>c.type==='image_url').length===2);
      if(mode==='review_timeout')throw Error('Test busy');
@@ -67,7 +67,7 @@ const http=global.fetch;
 global.fetch=async(url,options)=>{
  if(url.startsWith('https://oauth2.googleapis.com/tokeninfo?')){
    const id=new URL(url).searchParams.get('id_token');
-   return {ok:true,json:async()=>({email:id+'@example.test',email_verified:true,sub:id+'-sub',aud:'local-only',iss:'https://accounts.google.com',name:id,exp:Math.floor(Date.now()/1000)+300})};
+   return {ok:true,json:async()=>({email:id==='owner'?'oyisonn@gmail.com':id+'@example.test',email_verified:true,sub:id+'-sub',aud:'local-only',iss:'https://accounts.google.com',name:id,exp:Math.floor(Date.now()/1000)+300})};
  }
  draws++;
  const form=options.body;
@@ -138,6 +138,8 @@ async function test(){
  assert.throws(()=>director.parse({...adv(),quotedCost:20}));
  mode='ok';let out=await director.create(new AI(),director.parse(adv()),process.env,global.fetch,'local');
  assert(out.preview&&!out.images);
+ mode='offtopic';out=await director.create(new AI(),director.parse(adv()),process.env,global.fetch,'local');
+ assert(out.preview&&!out.images&&out.reason==='ART_REJECTED');
  mode='similar';out=await director.create(new AI(),director.parse(adv()),process.env,global.fetch,'local');
  assert(out.preview&&!out.images);
  mode='advanced';r=await charge('paid',adv());

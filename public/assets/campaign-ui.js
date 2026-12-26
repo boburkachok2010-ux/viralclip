@@ -200,6 +200,32 @@ window.VCCampaign=function(B,download){
   }
   const info=e('div','vc-campaign-info');info.append(e('span','',t(a.vertical)),e('span','',fmt(p.start)+' – '+fmt(dated(p.start,p.calendar.length-1))));
   box.append(info,e('h3','',t('focus')),e('p','vc-focus-text',a.priority));part(box,'validation',a.validation);
+  const tr=(ru,en,uz)=>B.lang()==='ru'?ru:B.lang()==='uz'?uz:en;
+  const next=e('section','vc-priority');next.id='vcNextDay';box.append(next);
+  next.refresh=()=>{
+    next.replaceChildren();
+    const todo=p.calendar.filter(x=>!p.done.includes(x.day));
+    const item=todo.find(x=>dated(p.start,x.day-1)===today())||todo[0];
+    if(!item){next.append(e('h3','',tr('План выполнен','Plan complete','Reja bajarildi')));return}
+    next.append(e('small','',tr('Следующая задача','Up next','Keyingi vazifa')+' · '+fmt(dated(p.start,item.day-1))+' · '+item.minutes+' '+t('minutes')),e('h3','',item.topic));
+    for(const v of [item.hook,item.execution,item.cta,item.kpi])if(v)next.append(e('p','',v));
+    next.append(buttonCopy([item.topic,item.hook,item.execution,item.copy,item.cta,item.kpi].filter(Boolean).join('\n\n')));
+    next.append(action(tr('Выполнено','Done','Bajarildi'),()=>{
+      const cb=document.querySelector('#vcDayCheck'+item.day);if(cb&&!cb.checked)cb.click();
+    }));
+    const reminder=e('div','vc-duration');
+    reminder.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0';
+    const input=e('input');input.type='time';input.value='18:00';input.setAttribute('aria-label',tr('Местное время','Local time','Mahalliy vaqt'));
+    reminder.append(input,action(tr('Напоминание в календарь','Add calendar reminder','Taqvimga eslatma'),()=>{
+      if(!input.value)return input.focus();
+      const dt=new Date(dated(p.start,item.day-1)+'T'+input.value);
+      const iso=date=>date.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ViralClip//Studio//EN','BEGIN:VEVENT','UID:'+p.uid+'-'+item.day+'-reminder@viralclip','DTSTAMP:'+iso(new Date()),'DTSTART:'+iso(dt),'DTEND:'+iso(new Date(+dt+Math.max(1,item.minutes)*60000)),'SUMMARY:'+safe(item.topic),'DESCRIPTION:'+safe([item.hook,item.execution,item.copy,item.cta,item.kpi].join('\n')),'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:ViralClip','END:VALARM','END:VEVENT','END:VCALENDAR',''];
+      download(new Blob([lines.map(fold).join('\r\n')],{type:'text/calendar;charset=utf-8'}),'ViralClip-'+item.day+'.ics')
+    }));
+    next.append(reminder,e('small','',tr('Местное время. Публикуешь вручную.','Local time. Publish manually.','Mahalliy vaqt. Qo‘lda joylang.')));
+  };
+  next.refresh();
   const track=e('div','vc-track');track.id='vcDone';box.append(track);
   const bar=e('progress','vc-progress');bar.max=p.calendar.length;bar.id='vcDoneProgress';box.append(bar,e('p','vcs-note vc-resume',t('resume')));
   if(p.compact){root.append(box);progress(p);return}
@@ -209,7 +235,7 @@ window.VCCampaign=function(B,download){
   for(const k of ['first','qualify','next','followup'])part(messages,k,a.conversation[k],true);
   const cols=e('div','vc-insights');cols.append(audience,objections,messages);box.append(cols);root.append(box);progress(p);
  }
- function progress(p){if(!$('vcDone'))return;$('vcDone').textContent=t('completed')+' '+p.done.length+' / '+p.calendar.length;$('vcDoneProgress').value=p.done.length}
+ function progress(p){$('vcNextDay')?.refresh?.();if(!$('vcDone'))return;$('vcDone').textContent=t('completed')+' '+p.done.length+' / '+p.calendar.length;$('vcDoneProgress').value=p.done.length}
  function addWeek(week,p,i){
   if(!p.campaign)return;
   const data=p.campaign.weeks[i],sum=p.calendar.slice(i*7,i*7+7).reduce((v,x)=>v+x.minutes,0);
@@ -224,7 +250,7 @@ window.VCCampaign=function(B,download){
   const summary=day.querySelector('summary');summary.firstElementChild.textContent=fmt(dated(p.start,row.day-1));
   body.prepend(e('div','vc-duration',(row.publish?t('publish'):t('work'))+' · '+row.minutes+' '+t('minutes')));
   part(body,row.publish?'copyReady':'note',row.copy,true);part(body,'proofLabel',row.proof);
-  const label=e('label','vc-task');const input=e('input');input.type='checkbox';input.checked=p.done.includes(row.day);
+  const label=e('label','vc-task');const input=e('input');input.type='checkbox';input.id='vcDayCheck'+row.day;input.checked=p.done.includes(row.day);
   day.classList.toggle('vc-finished',input.checked);
   input.onchange=()=>{p.done=p.done.filter(x=>x!==row.day);if(input.checked)p.done.push(row.day);day.classList.toggle('vc-finished',input.checked);progress(p)};
   label.append(input,e('span','',t('completed')));body.append(label);

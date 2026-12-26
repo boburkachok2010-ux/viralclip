@@ -19,7 +19,13 @@ const opt={products,readUsers:()=>structuredClone(users),writeUsers:u=>{users=st
     else if(o.method==='PATCH'){data=txs[path[1]];data.status='canceled';}
     else data=txs[path[1]];
   }
-  if(path[0]==='subscriptions')data=subs[path[1]];
+  if(path[0]==='subscriptions'){
+    data=subs[path[1]];
+    if(path[2]==='cancel'){
+      assert.equal(o.method,'POST');assert.equal(JSON.parse(o.body).effective_from,'next_billing_period');
+      data={...data,scheduled_change:{action:'cancel',effective_at:new Date(end).toISOString()}};
+    }
+  }
   if(path[0]==='customers')data={urls:{general:{overview:'https://sandbox-customer-portal.paddle.com/session/mock'}}};
   return {ok:!!data,status:data?200:404,json:async()=>({data})};
 }};
@@ -48,6 +54,8 @@ function webhook(e,good=true,old=false){const raw=Buffer.from(JSON.stringify(e))
  locks.add('test@example.com');assert.equal((await webhook(event(d))).statusCode,503);locks.clear();
  assert.equal((await webhook(event(d))).statusCode,200);assert.equal(users[0].coins,110);assert.equal(users[0].plan,'starter');assert.equal(users[0].planExpires,new Date(end).toISOString());
  await webhook(event(d));assert.equal(users[0].coins,110);
+ assert.equal(await b.stopRenewal(users[0],subId),new Date(end).toISOString());
+ await assert.rejects(b.stopRenewal(users[0],id('sub',98)));
  assert.equal((await checkout('test@example.com','studio')).statusCode,409);
  const r=response();await b.portal({email:'test@example.com'},r);assert.equal(r.statusCode,200);assert.match(r.body.url,/paddle\.com/);
  // Simulate renewal (allowance resets to monthly grant).

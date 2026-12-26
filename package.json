@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node tools/check-studio.cjs && node tools/check-services.cjs && node tools/check-covers.cjs && node tools/check-billing.cjs && node tools/check-billing-config.cjs && node tools/check-security.cjs"
+    "test": "node tools/check-studio.cjs && node tools/check-services.cjs && node tools/check-covers.cjs && node tools/check-billing.cjs && node tools/check-billing-config.cjs && node tools/check-security.cjs && node tools/check-product.cjs"
   },
   "engines": {
     "node": ">=22 <27"

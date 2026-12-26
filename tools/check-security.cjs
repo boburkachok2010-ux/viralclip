@@ -10,7 +10,7 @@ const secret=()=>crypto.randomBytes(40).toString('hex');
 const key=secret();
 Object.assign(process.env,{DATA_DIR:dir,OPENAI_API_KEY:'',NODE_ENV:'production',RENDER:'true',
   RENDER_EXTERNAL_URL:'https://example.test',TOKEN_SECRET:secret(),GOOGLE_CLIENT_ID:'local-only',
-  ADMIN_EMAILS:'owner@example.test',PADDLE_WEBHOOK_SECRET:key,PADDLE_ENV:'sandbox',
+  ADMIN_EMAILS:'oyisonn@gmail.com',PADDLE_WEBHOOK_SECRET:key,PADDLE_ENV:'sandbox',
   PADDLE_API_KEY:'mock',PADDLE_ENABLED:'1',PADDLE_CLIENT_TOKEN:'test_local',
   REGISTRATION_PAUSED:'0',AI_PAUSED:'0',MAX_ACTIVE_AI:'2',LIMIT_TRANSCRIBE_PER_HOUR:'20',LIMIT_ANALYZE_PER_HOUR:'20',LIMIT_ANALYZE_PER_DAY:'60'});
 require('dotenv').config=()=>({});
@@ -20,7 +20,7 @@ global.fetch=async (url,opts)=>{
   assert.equal(new URL(url).origin,'https://oauth2.googleapis.com');
   assert.equal(opts.redirect,'error');
   return {ok:true,json:async()=>({aud:'local-only',iss:'https://accounts.google.com',exp:Math.floor(Date.now()/1000)+300,
-    sub:'local-sub',email_verified:true,email:'owner@example.test',name:'Tester'})};
+    sub:'local-sub',email_verified:true,email:'oyisonn@gmail.com',name:'Tester'})};
 };
 async function run(){
   require('../server');
@@ -48,7 +48,7 @@ async function run(){
     await response.arrayBuffer();
   }
   const health=await get('/api/health');
-  assert.equal((await health.json()).version,'7.0.1');
+  assert.equal((await health.json()).version,'7.1.0');
   assert(health.headers.get('cache-control').includes('no-store'));
   assert(health.headers.get('strict-transport-security'));
   assert.equal(health.headers.get('x-powered-by'),null);
@@ -102,6 +102,21 @@ async function run(){
   const actor=admin.headers.get('set-cookie').split(';')[0];
   assert.equal((await get('/api/admin/users',actor)).status,200);
   assert.equal((await post('admin/grant-coins',{email:account.email,coins:1},actor)).status,200);
+  const manage=(action,extra={})=>post('admin/manage',{email:account.email,action,...extra},actor);
+  assert.equal((await manage('ban',{email:'oyisonn@gmail.com'})).status,403);
+  const sign=await post('auth/login',account);
+  assert.equal(sign.status,200);
+  const session=sign.headers.get('set-cookie').split(';')[0];
+  assert.equal((await post('admin/manage',{email:account.email,action:'ban'},session)).status,403);
+  assert.equal((await manage('gift',{tier:'studio',days:14})).status,200);
+  assert.equal((await (await get('/api/auth/me',session)).json()).user.plan,'studio');
+  assert.equal((await manage('revoke')).status,200);
+  assert.equal((await manage('ban')).status,200);
+  assert.equal((await get('/api/auth/me',session)).status,401);
+  assert.equal((await post('auth/login',account)).status,403);
+  assert.equal((await manage('unban')).status,200);
+  assert.equal((await get('/api/auth/me',session)).status,401);
+  assert.equal((await post('auth/login',account)).status,200);
   assert.equal((await post('auth/logout',{},actor)).status,200);
   assert.equal((await get('/api/admin/users',actor)).status,403);
   const raw=JSON.stringify({event_type:'test',data:{}},null,2);
@@ -114,7 +129,7 @@ async function run(){
   const res={set(){return this},status(n){this.n=n;return this},json(){return this.n}};
   const consume=id=>take({id},res,()=>200);
   assert.equal(consume('A'),200);assert.equal(consume('A'),429);assert.equal(consume('B'),200);assert.equal(consume('C'),429);
-  console.log('PASS: 6.7 security, sessions, admin, request limits, media, permissions and Paddle');
+  console.log('PASS: 7.1 security, sessions, admin, request limits, media, permissions and Paddle');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>{
   global.fetch=localFetch;express.application.listen=listen;

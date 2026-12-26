@@ -65,7 +65,7 @@ function storyCanvas(canvas,assets,d,s,r){
  const palette=stageColours;
  const a=s.accent||plate?.ink||d.color||palette[stage],dark='#100e16',paper='#fff9ee',accent=colour(a);
  const print=stage===3||stage===4,film=stage===5,blue=stage===1;
- const top=r.placed?s.align==='top':!r.preview&&variant===0?d.titleY<.5:plate?layout%2===1:(stage===2||stage===3||variant===2);
+ const top=r.placed?s.align==='top':!plate&&!d.paper?d.titleY<.5:!r.preview&&variant===0?d.titleY<.5:plate?layout%2===1:(stage===2||stage===3||variant===2);
  const middle=r.placed&&s.align==='center';
  const ty=middle?990:top?439:stage===4?1285:stage===1?1290:1340,cy=(middle?525:top?1060:731)+s.pan*730;
  const side=variant===1?-1:1, cx=plate?540+[0,0,-120,115,0,0,115,-94,0,0,0,0][layout]:540+side*([0,-48,35,66,0,-42][stage]+(variant?50:0));
@@ -82,6 +82,46 @@ function storyCanvas(canvas,assets,d,s,r){
  const name=s.brand.trim(),str=(s.title.trim()||r.headline).toUpperCase();
  c.save();c.scale(canvas.width/1080,canvas.height/1920);c.clearRect(0,0,1080,1920);
  c.textAlign='center';c.textBaseline='middle';c.imageSmoothingQuality='high';
+ // A cover starts from the customer's own frames. The stock gallery is opt-in.
+ const contextual=!plate&&!d.paper;
+ const source=assets.sources[r.designs.indexOf(d)];
+ if(contextual){
+   const photo=(shot,x,y,w,h,angle=0,zoom=1)=>withAt(x,y,angle,()=>{
+     c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();crop(shot,w,h,zoom);
+   });
+   const hero={...source,y:clamp(source.y-s.pan*.45,0,1)};
+   const art=r.preview||d.local?assets.details[0]:assets.main;
+   const [first,last]=assets.details;
+   const y=top?1200:698;
+   const mode=variant%3;
+   if(mode===0){
+     // Full-bleed documentary portrait with a strip of real evidence.
+     photo(hero,540,960,1080,1920,0,s.zoom);
+     const edge=top?1740:174;
+     withAt(540,edge,0,()=>{
+       box(-540,-161,1080,322,dark);
+       for(let i=0;i<25;i++)for(const k of [-1,1])box(-535+i*44,k*145-6,21,12,paper);
+       [first,art,last].forEach((pic,i)=>photo(pic,(i-1)*361,0,352,251))
+     });
+   }else if(mode===1){
+     // Warm paper, two supporting prints and one real cut-out.
+     box(0,0,1080,1920,paper);
+     box(0,top?0:1010,1080,910,a);
+     withAt(540,y,-.055,()=>{shadow('#130e183f',42,15);box(-463,-580,926,1160,'#fff');shadow('transparent',0);
+       photo(hero,0,0,886,1118,0,s.zoom)});
+     [[first,148,-.13],[r.preview||d.local?last:art,933,.105]].forEach(([pic,x,angle])=>{
+       withAt(x,top?1630:987,angle,()=>{shadow('#10092670',32,12);box(-163,-166,326,352,'#fff');shadow('transparent',0);photo(pic,0,-5,298,292)})
+     });
+   }else{
+     // Split-screen: subject, detail, reveal.
+     box(0,0,1080,1920,dark);
+     photo(hero,365,y,722,1370,0,s.zoom);
+     photo(r.preview||d.local?first:art,911,y-346,332,678);
+     photo(last,911,y+347,332,675);
+     box(0,top?0:1383,1080,537,a);
+     box(0,top?524:1370,1080,13,paper);
+   }
+ }else{
  const set=assets.sets[stage<3?0:1],w=set?.width/3;
  if(!set)box(0,0,1080,1920,dark);else
  c.drawImage(set,(stage%3)*w+3,4,w-6,set.height-8,0,0,1080,1920);
@@ -198,9 +238,10 @@ function storyCanvas(canvas,assets,d,s,r){
    });
  }
  if(top||middle)shots();
+ }
  const g=c.createLinearGradient(0,ty-500,0,ty+500);
  for(const [p,opacity] of [[0,0],[.44,.82],[.68,.78],[1,0]])g.addColorStop(p,'rgba(8,5,10,'+opacity+')');
- if(!print||plate)box(0,ty-500,1080,1000,g);
+ if(contextual||!print||plate)box(0,ty-500,1080,1000,g);
  // Topic artwork is drawn independently of the video and the title.
  const marks={
   book:'M0 -28 Q-30 -48 -65 -38 V39 Q-33 28 0 49 Q33 28 65 39 V-38 Q30 -48 0 -28 V49',
@@ -211,13 +252,13 @@ function storyCanvas(canvas,assets,d,s,r){
   camera:'M-60 -32 H-25 L-14 -47 H14 L25 -32 H60 V44 H-60Z M0 -18 A23 23 0 1 0 1 -18',
   sound:'M-50 -12 V12 M-25 -32 V32 M0 -56 V56 M25 -24 V24 M50 -13 V13'
  };
- if(plate?[1,4,10].includes(layout):[0,1,3].includes(stage))withAt(side===1?950:130,top?774:middle?365:stage===1?450:stage===5?365:897,side*.17,()=>{
+ if(!contextual&&(plate?[1,4,10].includes(layout):[0,1,3].includes(stage)))withAt(side===1?950:130,top?774:middle?365:stage===1?450:stage===5?365:897,side*.17,()=>{
    shadow('#08050988',30,14);c.fillStyle=a;c.beginPath();c.roundRect(-86,-86,172,172,42);c.fill();
    shadow('transparent',0);c.lineJoin='round';c.lineCap='round';c.lineWidth=11;c.strokeStyle=accent.ink;
    c.stroke(new Path2D(marks[d.prop]||marks.play))
  });
- const type=plate?['condensed','serif','sans','condensed','condensed','sans','serif','condensed','sans','condensed','serif','condensed'][layout]:stage===4?'serif':stage===1?'sans':stage===3?'condensed':d.font==='serif'&&film?'serif':'condensed';
- const angle=plate?[0,-.04,0,-.094,.046,0,0,.065,-.05,0,.022,-.032][layout]:stage===3?-.092:blue?-.052:clamp(d.angle,-3,3)*Math.PI/180;
+ const type=contextual?['condensed','serif','sans'][variant]:plate?['condensed','serif','sans','condensed','condensed','sans','serif','condensed','sans','condensed','serif','condensed'][layout]:stage===4?'serif':stage===1?'sans':stage===3?'condensed':d.font==='serif'&&film?'serif':'condensed';
+ const angle=contextual?[0,-.045,0][variant]:plate?[0,-.04,0,-.094,.046,0,0,.065,-.05,0,.022,-.032][layout]:stage===3?-.092:blue?-.052:clamp(d.angle,-3,3)*Math.PI/180;
  withAt(540,ty,angle,()=>{
    let size=clamp(s.size/128*(type==='condensed'?212:148),58,248),lines;
    do{
@@ -236,6 +277,12 @@ function storyCanvas(canvas,assets,d,s,r){
    lines.forEach((l,j)=>{
      const m=c.measureText(l),len=Math.min(928,m.width)+52,y=step*(j-(lines.length-1)/2);
      withAt(0,y,0,()=>{
+       if(contextual){
+         if(variant===1){box(-len/2,-step*.515,len,step*1.04,paper);c.fillStyle=dark}
+         else if(variant===2){box(-len/2,-step*.515,len,step*1.04,dark);c.fillStyle=j===lines.length-1?accent.bright:paper}
+         else{shadow('#060411cc',26,9);c.fillStyle=j===0?paper:accent.bright}
+         c.fillText(l,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,916);return;
+       }
        if(plate&&[2,3,5,7,8,11].includes(layout)){
          const bg=layout===2||layout===7?paper:layout===3||layout===8?a:dark;
          box(-len/2,-step*.51,len,step*1.02,bg);
@@ -539,7 +586,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    if(button.disabled)return;
    button.disabled=picker.disabled=true;
    try{
-     const next=id??deck.pick([d.stage],r.designs.map(x=>x.plate?.id))[0];
+     const next=id;
      const plate=await deck.load(next,loadImage);
      if(state.art!==r||r.active!==i)return;
      Object.assign(d,{plate,stage:plate.stage,mix:plate.k%3,paper:null});
@@ -560,13 +607,13 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    $('vcLocalHero').parentElement.hidden=!design||r.preview;
    $('vcLocalHero').checked=!!design?.local;
    $('vcResetPaper').hidden=!design?.paper;
-   $('vcTraceToggle').hidden=!design||(!r.preview&&!design.local);
+   $('vcTraceToggle').hidden=!design||(!design.paper&&!design.plate)||(!r.preview&&!design.local);
    if(design){
      const names=t('remixNames').split('|');
      const labels=t('plateFamilies').split('|');
      if(picker.dataset.labels!==labels.join('|')){
        let id=0;
-       picker.replaceChildren(...window.VCPlates.flatMap((n,g)=>Array.from({length:n},()=>new Option(String(id+1).padStart(3,'0')+' · '+labels[g],String(id++)))));
+       picker.replaceChildren(new Option(t('realMedia'),''),...window.VCPlates.flatMap((n,g)=>Array.from({length:n},()=>new Option(String(id+1).padStart(3,'0')+' · '+labels[g],String(id++)))));
        picker.dataset.labels=labels.join('|');
      }
      picker.value=design.paper?'':String(design.plate?.id??'');
@@ -574,7 +621,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
      select.replaceChildren(...names.map((name,i)=>new Option(name,String(i))));
      select.value=String(design.stage);
      $('vcSilhouette').checked=design.mask!==false;
-     $('vcSilhouette').parentElement.hidden=(!r.preview&&!design.local)||!design.outline;
+     $('vcSilhouette').parentElement.hidden=(!design.paper&&!design.plate)||(!r.preview&&!design.local)||!design.outline;
    }
    $('vcCut').parentElement.hidden=false;
    $('vcCutShots').hidden=false;
@@ -607,21 +654,26 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
      const scale=Math.min(1,2100/Math.max(im.width,im.height)),target=document.createElement('canvas');
      target.width=Math.max(1,Math.round(im.width*scale));target.height=Math.max(1,Math.round(im.height*scale));
      target.getContext('2d').drawImage(im,0,0,target.width,target.height);
-     d.paper=target;d.local=true;choose(r.active)
+     d.paper=target;d.plate=null;d.local=true;choose(r.active)
    }catch{if(state.art===r)notify(t('invalidFile'),true)}
    finally{URL.revokeObjectURL(url)}
  };
  $('vcStage').onchange=()=>{
    const r=state.art;if(!r?.designs)return;
-   const d=r.designs[r.active];d.stage=Number($('vcStage').value);d.plate=null;d.paper=null;d.mix=0;
+   const d=r.designs[r.active];d.stage=Number($('vcStage').value);d.color=stageColours[d.stage];d.mix=d.stage%3;
    choose(r.active);
  };
  $('vcSilhouette').onchange=()=>{
    const r=state.art;if(!r?.designs)return;
    r.designs[r.active].mask=$('vcSilhouette').checked;draw()
  };
- $('vcShuffle').onclick=()=>applyPlate();
- picker.onchange=()=>applyPlate(Number(picker.value));
+ function original(next){
+   const r=state.art;if(!r?.designs)return;
+   const d=r.designs[r.active];d.plate=null;d.paper=null;d.stage=d.baseStage;
+   d.mix=next?(d.mix+1)%3:r.active;r.placed=false;choose(r.active)
+ }
+ $('vcShuffle').onclick=()=>original(true);
+ picker.onchange=()=>picker.value===''?original(false):applyPlate(Number(picker.value));
  const trace=$('vcTrace'),pad=$('vcTracePad');
  let points=[];
  function tracePaint(){
@@ -659,7 +711,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const settings={zoom:+value('vcPunch')/100,pan:+value('vcEye')/100,title:head.value,brand:value('vcsCoverBrand'),align:value('vcsCoverAlign'),size:Number(value('vcsCoverFont')),accent:customColour?accent.value:null};
    if(r.designs){
      const paint=(node,i)=>storyCanvas(node,{...r.assets,main:r.assets.plates[i]},r.designs[i],settings,r);
-     if(!r.placed)$('vcsCoverAlign').value=!r.preview&&!r.designs[r.active].mix?(r.designs[r.active].titleY<.5?'top':'bottom'):r.designs[r.active].plate?(r.designs[r.active].plate.shape%2?'top':'bottom'):[2,3].includes(r.designs[r.active].stage)||r.designs[r.active].mix===2?'top':'bottom';
+     if(!r.placed)$('vcsCoverAlign').value=!r.designs[r.active].plate&&!r.designs[r.active].paper?(r.designs[r.active].titleY<.5?'top':'bottom'):!r.preview&&!r.designs[r.active].mix?(r.designs[r.active].titleY<.5?'top':'bottom'):r.designs[r.active].plate?(r.designs[r.active].plate.shape%2?'top':'bottom'):[2,3].includes(r.designs[r.active].stage)||r.designs[r.active].mix===2?'top':'bottom';
      paint(canvas,r.active);choices.querySelectorAll('canvas').forEach(paint);
      return;
    }
@@ -720,7 +772,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
    const video=await analyse(file,B.footage,t,(s)=>{if(valid())notify(s)},valid,$('vcUseSpeech').checked,loadImage);
    if(!valid())return;
    notify(t(video.photo?'photoWork':mode==='advanced'?'storyWorking':'artWork'));
-   const sets=mode==='advanced'?await Promise.all(['/assets/sets69.webp','/assets/print69.webp'].map(path=>loadImage(path).catch(()=>null))):null;
+   const sets=[];
    if(!valid())return;
    const data=await api('/api/smm-cover',{...brief,video},owner);
    if(!valid())return;
@@ -732,15 +784,7 @@ window.VCCoverArt=function({state,t,api,loadImage,setStatus,B,price}){
      if(!source)throw Error(t('incomplete'));
      return {time:shot.time,im:await localStill(file,shot.time,source.dataUrl,loadImage,video.photo),x:shot.x,y:shot.y,floor:shot.floor};
    };
-   if(r.designs&&deck){
-     const ids=deck.pick(r.designs.map(d=>d.stage));
-     await Promise.all(r.designs.map(async(d,i)=>{
-       try{
-         const plate=await deck.load(ids[i],loadImage);
-         Object.assign(d,{plate,stage:plate.stage,mix:plate.k%3});
-       }catch{/* Keep original artwork if the extra background could not load. */}
-     }));
-   }
+   if(r.designs)r.designs.forEach((d,i)=>{d.mix=i;d.baseStage=d.stage});
    const sources=[];
    if(r.designs)for(const d of r.designs){
      if(!valid())return;

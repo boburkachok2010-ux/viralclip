@@ -181,7 +181,8 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
       s.customerId=d.customer_id;
       s.activeSub=d.subscription_id;
       s.subs[d.subscription_id]={plan,status:sub.status,lastPaidStart:starts,lastPaidEnd:ends,eventAt};
-      s.paid[d.id]={subscriptionId:d.subscription_id,plan,start:starts,end:ends,coins:products[plan].coins};
+      delete u.gift;
+      s.paid[d.id]={total:d.details?.totals?.grand_total??null,currency:d.currency_code||null,subscriptionId:d.subscription_id,plan,start:starts,end:ends,coins:products[plan].coins};
       if(initial)s.pending=null;
       u.plan=plan;u.planExpires=new Date(ends).toISOString();
       // Monthly allowance is renewed, not stacked. Keep any pre-existing balance as
@@ -206,7 +207,7 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
       writeUsers(users);return;
     }
     const sub=s.subs[d.id];if(!sub||eventAt<(sub.eventAt||0))return;
-    sub.eventAt=eventAt;sub.status=d.status;
+    sub.eventAt=eventAt;sub.status=d.status;sub.stop=d.scheduled_change?.action==='cancel'?d.scheduled_change.effective_at:null;
     if(['canceled','paused'].includes(d.status))clearEntitlement(u,s,d.id);
     // "scheduled_change" cancellation leaves access until end; past_due does not
     // extend any entitlement. Only a paid transaction extends planExpires.
@@ -219,6 +220,15 @@ function createBilling({products,readUsers,writeUsers,authUser,publicUser,isAdmi
     let event;try{event=JSON.parse(req.body.toString('utf8'))}catch{throw fail(400,'PADDLE_EVENT')}
     await applyEvent(event);res.json({ok:true});
   });
-  return {configured,configurationIssues,mode,token,allowed,current,config:u=>({configured,configurationIssues:[...configurationIssues],enabled:configured&&(mode==='live'||!!u&&allowed(u)),environment:mode,clientToken:configured&&allowed(u)?token:null,subscription:current(u)}),checkout:wrap(checkout),portal:wrap(portal),webhook,applyEvent,prices};
+  async function stopRenewal(u,id){
+    if(!configured||!validId(id,'sub')||id!==current(u)?.subscriptionId)throw fail(409,'PADDLE_MANAGE');
+    const sub=await api('/subscriptions/'+id);
+    if(!sub?.customer_id||sub.id!==id||sub.customer_id!==u.paddle[mode].customerId||sub.status!=='active')throw fail(409,'PADDLE_MANAGE');
+    const result=sub.scheduled_change?sub:await api('/subscriptions/'+id+'/cancel','POST',{effective_from:'next_billing_period'});
+    const change=result?.scheduled_change;
+    if(result?.id!==id||change?.action!=='cancel'||!Number.isFinite(Date.parse(change.effective_at)))throw fail(409,'PADDLE_MANAGE');
+    return change.effective_at;
+  }
+  return {stopRenewal,configured,configurationIssues,mode,token,allowed,current,config:u=>({configured,configurationIssues:[...configurationIssues],enabled:configured&&(mode==='live'||!!u&&allowed(u)),environment:mode,clientToken:configured&&allowed(u)?token:null,subscription:current(u)}),checkout:wrap(checkout),portal:wrap(portal),webhook,applyEvent,prices};
 }
 module.exports={createBilling,verifySignature,SANDBOX_PRODUCTS};

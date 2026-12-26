@@ -71,7 +71,7 @@ const uploadPath='/transcribe';
 const large = new Map([['/advise',12],['/studio/frame-cover',4],['/smm-cover',12]]);
 const ai=new Set([...large.keys(),uploadPath,'/script-generate','/account-audit','/smm-plan']);
 const publicWrites=new Set(['/auth/google','/auth/register','/auth/login','/auth/logout','/waitlist']);
-const extraWrites=new Set(['/admin/grant-coins','/billing/portal','/billing/checkout']);
+const extraWrites=new Set(['/admin/manage','/admin/grant-coins','/billing/portal','/billing/checkout']);
 const json=limit=>express.json({limit,inflate:false,strict:true});
 const small=json(16*1024), normal=json(64*1024);
 const parsers=new Map([...large].map(([url,mb])=>[url,json(mb*1024*1024)]));
